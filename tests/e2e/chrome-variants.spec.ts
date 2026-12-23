@@ -142,3 +142,22 @@ test("the active pill follows variant changes and does not slide under reduced m
   await expect.poll(async () => Math.abs(((await pill.boundingBox())?.x ?? 0) - ((await settings.boundingBox())?.x ?? 999))).toBeLessThan(1);
   expect(await pill.evaluate((element) => Number.parseFloat(getComputedStyle(element).transitionDuration))).toBeLessThanOrEqual(0.001);
 });
+
+test("floating tabs are roomy and shrink to fit five on a narrow phone", async ({ page }) => {
+  const bar = page.locator('[data-slot="tab-bar"]');
+  const item = await bar.locator('[data-slot="tab-bar-item"]').first().boundingBox();
+  expect(item?.width).toBeGreaterThanOrEqual(80);
+  expect(item?.height).toBeGreaterThanOrEqual(52);
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const fit = await bar.evaluate((element) => {
+    const items = element.querySelectorAll('[data-slot="tab-bar-item"]');
+    for (let index = items.length; index < 5; index += 1) element.append(items[1].cloneNode(true));
+    const { left, right } = element.getBoundingClientRect();
+    return { left, right, overflow: element.scrollWidth - element.clientWidth, width: items[0].getBoundingClientRect().width };
+  });
+  expect(fit.left).toBeGreaterThanOrEqual(16);
+  expect(fit.right).toBeLessThanOrEqual(304);
+  expect(fit.overflow).toBeLessThanOrEqual(0);
+  expect(fit.width).toBeGreaterThanOrEqual(44);
+});

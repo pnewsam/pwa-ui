@@ -20,7 +20,7 @@ const overlayMargin = "mx-auto mb-[max(0px,calc(0.75rem-var(--pwa-safe-bottom,0p
 
 const variantClassNames: Record<TabBarVariant, string> = {
   default: "min-h-[var(--pwa-tab-bar-height,4rem)] border-t border-border/70 bg-background/94 px-3 py-2 backdrop-blur-xl",
-  floating: `${overlayMargin} w-fit max-w-[calc(100%-2rem)] rounded-full border border-border/70 bg-background/80 p-1 shadow-lg backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-background`,
+  floating: `${overlayMargin} w-fit max-w-[calc(100%-2rem)] auto-cols-[minmax(0,5.5rem)] rounded-full border border-border/70 bg-background/80 p-1 shadow-lg backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-background`,
   plain: `${overlayMargin} w-full max-w-sm px-4 pt-1`,
 };
 
@@ -74,7 +74,7 @@ export function TabBarItem({ icon, activeIcon, label, active = false, badge, bad
     </>
   );
   const baseClassName = "relative flex min-h-12 min-w-[var(--pwa-touch-target,2.75rem)] cursor-pointer flex-col items-center justify-center gap-1 rounded-[0.625rem] px-2 py-1 text-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.98] active:bg-accent data-[active]:bg-accent/55 data-[active]:text-foreground disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100";
-  const overlayClassName = "group-data-[chrome=overlay]/tab-bar:rounded-full group-data-[chrome=overlay]/tab-bar:data-[active]:bg-foreground/8 group-data-[indicator]/tab-bar:data-[active]:!bg-transparent group-data-[variant=floating]/tab-bar:min-w-18 group-data-[variant=plain]/tab-bar:w-18 group-data-[variant=plain]/tab-bar:justify-self-center group-data-[chrome=overlay]/tab-bar:group-data-[labels=hidden]/tab-bar:min-h-11";
+  const overlayClassName = "group-data-[chrome=overlay]/tab-bar:rounded-full group-data-[chrome=overlay]/tab-bar:data-[active]:bg-foreground/8 group-data-[indicator]/tab-bar:data-[active]:!bg-transparent group-data-[variant=floating]/tab-bar:min-h-13 group-data-[variant=floating]/tab-bar:py-1.5 group-data-[variant=plain]/tab-bar:w-18 group-data-[variant=plain]/tab-bar:justify-self-center group-data-[chrome=overlay]/tab-bar:group-data-[labels=hidden]/tab-bar:min-h-11";
   const classes = cn(baseClassName, overlayClassName, typeof className === "function" ? className({ active }) : className);
 
   return useRender<TabBarItemState, HTMLElement>({
