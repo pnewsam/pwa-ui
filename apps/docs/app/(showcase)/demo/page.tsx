@@ -182,10 +182,10 @@ function ChromePicker({ chrome, showLabels, onChromeChange, onShowLabelsChange }
     <div className="rounded-2xl border border-border/70 bg-background p-4">
       <fieldset>
         <legend className="text-sm font-medium">Navigation style</legend>
-        <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+        <div className="demo-segmented mt-3">
           {chromeOptions.map((option) => (
-            <label className="relative grid min-h-11 cursor-pointer place-items-center rounded-lg text-sm font-medium has-checked:bg-background has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-ring" key={option.value}>
-              <input checked={chrome === option.value} className="absolute inset-0 cursor-pointer appearance-none outline-none" name="demo-chrome" onChange={() => onChromeChange(option.value)} type="radio" value={option.value} />
+            <label key={option.value}>
+              <input checked={chrome === option.value} name="demo-chrome" onChange={() => onChromeChange(option.value)} type="radio" value={option.value} />
               {option.label}
             </label>
           ))}
@@ -275,7 +275,7 @@ export default function DemoPage() {
   const [selected, setSelected] = React.useState<Project | null>(null);
   const [projects, setProjects] = React.useState(initialProjects);
   const [refreshCount, setRefreshCount] = React.useState(0);
-  const [chrome, setChrome] = React.useState<DemoChrome>("default");
+  const [chrome, setChrome] = React.useState<DemoChrome>("floating");
   const [showLabels, setShowLabels] = React.useState(true);
   const network = useNetworkStatus();
   const haptics = useHaptics();

@@ -27,7 +27,12 @@ test.beforeEach(async ({ page }) => {
   await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
 });
 
+test("the demo opens with floating navigation", async ({ page }) => {
+  await expect(page.getByRole("navigation", { name: "Primary" })).toHaveAttribute("data-variant", "floating");
+});
+
 test("default chrome stays docked and leaves scroll views unpadded", async ({ page }) => {
+  await chooseChrome(page, "Default");
   await page.getByRole("button", { name: "Activity" }).click();
   const activity = page.getByTestId("activity-scroll");
   expect((await edges(activity)).top).toBeCloseTo((await edges(header(page))).bottom, 0);
@@ -92,4 +97,67 @@ test("hidden tab labels keep their accessible names", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   const box = await page.getByRole("button", { name: "Home" }).boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(44);
+});
+
+test("the TabBar page previews every variant", async ({ page }) => {
+  await page.goto("/components/tab-bar");
+  const tabBar = page.locator(".demo-phone").getByRole("navigation", { name: "Primary" });
+  await expect(tabBar).toHaveAttribute("data-variant", "floating");
+  for (const variant of ["Plain", "Default"]) {
+    await page.getByRole("radio", { name: variant }).check();
+    await expect(tabBar).toHaveAttribute("data-variant", variant.toLowerCase());
+  }
+});
+
+test("the active pill slides to the chosen tab and labels are not clipped", async ({ page }) => {
+  const bar = page.locator('[data-slot="tab-bar"]');
+  const pill = bar.locator('[data-slot="tab-bar-indicator"]');
+  const start = (await pill.boundingBox())?.x ?? 0;
+  const frames = await bar.evaluate(async (element) => {
+    const seen: number[] = [];
+    const indicator = element.querySelector('[data-slot="tab-bar-indicator"]');
+    element.querySelector<HTMLElement>('[data-slot="tab-bar-item"]:last-child')?.click();
+    const until = performance.now() + 600;
+    while (performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      seen.push(indicator?.getBoundingClientRect().left ?? 0);
+    }
+    return seen;
+  });
+  const end = frames.at(-1) ?? 0;
+  const target = await page.getByRole("button", { name: "Settings" }).boundingBox();
+  expect(end).toBeCloseTo(target?.x ?? 0, 0);
+  expect(frames.some((left) => left > start + 5 && left < end - 5)).toBe(true);
+
+  const clipped = await bar.locator('[data-slot="tab-bar-item"] > span:last-child').evaluateAll((labels) => labels.filter((label) => label.scrollHeight > label.clientHeight).length);
+  expect(clipped).toBe(0);
+});
+
+test("the active pill follows variant changes and does not slide under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await chooseChrome(page, "Plain");
+  const pill = page.locator('[data-slot="tab-bar-indicator"]');
+  const settings = page.getByRole("button", { name: "Settings" });
+  // Item offsets are whole pixels, so allow for rounding.
+  await expect.poll(async () => Math.abs(((await pill.boundingBox())?.x ?? 0) - ((await settings.boundingBox())?.x ?? 999))).toBeLessThan(1);
+  expect(await pill.evaluate((element) => Number.parseFloat(getComputedStyle(element).transitionDuration))).toBeLessThanOrEqual(0.001);
+});
+
+test("floating tabs are roomy and shrink to fit five on a narrow phone", async ({ page }) => {
+  const bar = page.locator('[data-slot="tab-bar"]');
+  const item = await bar.locator('[data-slot="tab-bar-item"]').first().boundingBox();
+  expect(item?.width).toBeGreaterThanOrEqual(80);
+  expect(item?.height).toBeGreaterThanOrEqual(52);
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const fit = await bar.evaluate((element) => {
+    const items = element.querySelectorAll('[data-slot="tab-bar-item"]');
+    for (let index = items.length; index < 5; index += 1) element.append(items[1].cloneNode(true));
+    const { left, right } = element.getBoundingClientRect();
+    return { left, right, overflow: element.scrollWidth - element.clientWidth, width: items[0].getBoundingClientRect().width };
+  });
+  expect(fit.left).toBeGreaterThanOrEqual(16);
+  expect(fit.right).toBeLessThanOrEqual(304);
+  expect(fit.overflow).toBeLessThanOrEqual(0);
+  expect(fit.width).toBeGreaterThanOrEqual(44);
 });

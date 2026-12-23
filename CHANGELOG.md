@@ -13,7 +13,13 @@ Notable changes to PWA UI will be documented here. The project follows semantic 
 ### Changed
 
 - `NavigationBar.BackButton` draws its default chevron as an SVG instead of a text glyph.
+- `TabBar` slides its highlight to the active item, and installs a second file, `tab-bar-indicator.tsx`.
 - `AppShell` installs a second file, `app-shell-region.tsx`. Update `styles/pwa.css` along with it.
+
+### Fixed
+
+- `TabBar` labels no longer clip letters that drop below the line.
+- `TabBar` badge text is white, so it stays readable in themes without a `destructive-foreground` token.
 
 ## 0.1.0-beta.1 — 2026-08-15
 
