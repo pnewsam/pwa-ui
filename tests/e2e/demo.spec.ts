@@ -110,3 +110,41 @@ test("keeps showcase navigation functional with reduced motion", async ({ page }
   await page.getByRole("button", { name: "Back to projects" }).click();
   await expect(stack).toHaveAttribute("data-depth", "1");
 });
+
+for (const { name, path, trigger } of [
+  { name: "BottomSheet", path: "/components/bottom-sheet", trigger: '[data-slot="bottom-sheet-trigger"]' },
+  { name: "ActionSheet", path: "/components/action-sheet", trigger: '[data-slot="bottom-sheet-trigger"]' },
+]) {
+  test(`${name} slides away from where a closing swipe is released`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.locator(trigger).first().click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    await sheet.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+    const box = await sheet.boundingBox();
+    if (!box) throw new Error("The sheet is not visible.");
+
+    const distance = box.height * 0.6;
+    await page.mouse.move(195, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(195, box.y + 10 + distance, { steps: 10 });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    const released = (await sheet.boundingBox())?.y ?? 0;
+    expect(released).toBeGreaterThan(box.y + distance / 2);
+    await sheet.evaluate((element) => {
+      const tops: number[] = [];
+      (window as unknown as { sheetTops: number[] }).sheetTops = tops;
+      const sample = () => {
+        if (!element.isConnected) return;
+        tops.push(element.getBoundingClientRect().top);
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    await page.mouse.up();
+    await expect(sheet).toBeHidden();
+    const tops = await page.evaluate(() => (window as unknown as { sheetTops: number[] }).sheetTops);
+    expect(tops.some((top) => top > released + 5 && top < 844 - 5)).toBe(true);
+  });
+}
