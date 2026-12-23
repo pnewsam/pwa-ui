@@ -152,6 +152,18 @@ Purpose: present a short set of immediate touch actions rather than a generic co
 
 Items close the sheet by default; set `closeOnSelect={false}` for an action that needs to keep it open. Groups, items, and Cancel provide deliberate 56px touch targets.
 
+## List
+
+Purpose: present touch-sized rows that follow the active style.
+
+```tsx
+<List>
+  <List.Item icon={<Folder />} title="Projects" description="12 open" onClick={open} trailing={<ChevronRight />} />
+</List>
+```
+
+A row is a button with `onClick`, a link with `href` or `render`, and otherwise plain content. Classic outlines each row; soft drops the outline and the gap.
+
 ## NavigationBar
 
 Purpose: render mobile application top chrome without owning routing.

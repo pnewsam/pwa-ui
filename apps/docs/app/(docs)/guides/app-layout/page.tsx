@@ -252,7 +252,7 @@ export default function AppLayoutGuidePage() {
 
       <nav className="docs-pagination" aria-label="Documentation pagination">
         <a href="/"><small>Previous</small><strong>← Introduction</strong></a>
-        <a href="/components/pwa-provider"><small>Next</small><strong>PWAProvider →</strong></a>
+        <a href="/guides/styles"><small>Next</small><strong>Styles →</strong></a>
       </nav>
     </article>
   );

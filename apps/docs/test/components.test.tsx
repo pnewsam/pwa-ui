@@ -5,8 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ActionSheet } from "../../../registry/components/action-sheet/action-sheet";
 import { AppShell } from "../../../registry/components/app-shell/app-shell";
-import { BottomSheet } from "../../../registry/components/bottom-sheet/bottom-sheet";
+import { BottomSheet, BottomSheetContent } from "../../../registry/components/bottom-sheet/bottom-sheet";
 import { InstallPrompt } from "../../../registry/components/install-prompt/install-prompt";
+import { List } from "../../../registry/components/list/list";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
 import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
@@ -162,6 +163,29 @@ describe("PWA UI components", () => {
     expect(backLink).toHaveAttribute("href", "/settings");
     expect(backLink).toHaveClass("consumer-back");
     expect(ref.current).toBe(backLink);
+  });
+
+  it("makes list rows interactive only when they have an action", () => {
+    const onClick = vi.fn();
+    const view = render(
+      <List aria-label="Rows">
+        <List.Item title="Plain row" description="No action" />
+        <List.Item title="Button row" onClick={onClick} />
+        <List.Item title="Link row" href="/somewhere" />
+      </List>,
+    );
+    const list = within(view.container);
+    expect(list.getAllByRole("listitem")).toHaveLength(3);
+    expect(list.queryByRole("button", { name: /Plain row/ })).not.toBeInTheDocument();
+    list.getByRole("button", { name: "Button row" }).click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(list.getByRole("link", { name: "Link row" })).toHaveAttribute("href", "/somewhere");
+  });
+
+  it("keeps BottomSheet parts separate from ActionSheet parts", () => {
+    expect(ActionSheet).not.toBe(BottomSheet);
+    expect(BottomSheet.Content).toBe(BottomSheetContent);
+    expect(ActionSheet.Content).not.toBe(BottomSheet.Content);
   });
 
   it("identifies action sheet items for consistent styling", () => {

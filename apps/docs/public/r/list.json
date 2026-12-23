@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "list",
+  "title": "List",
+  "description": "Touch-sized rows with an icon, title, description, and trailing content.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/components/list/list.tsx",
+      "content": "import * as React from \"react\";\nimport { useRender } from \"@base-ui/react/use-render\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport function ListRoot({ className, ...props }: React.ComponentPropsWithoutRef<\"ul\">) {\n  return (\n    // Safari drops list semantics when list-style is none, so state the role.\n    <ul role=\"list\" data-slot=\"list\" className={cn(\"flex list-none flex-col gap-[var(--pwa-list-gap,0.5rem)] p-0\", className)} {...props} />\n  );\n}\n\nexport type ListItemState = Record<string, never>;\n\nexport type ListItemProps = Omit<useRender.ComponentProps<\"button\", ListItemState>, \"className\" | \"ref\" | \"title\"> & {\n  className?: string | ((state: ListItemState) => string | undefined);\n  icon?: React.ReactNode;\n  title: React.ReactNode;\n  description?: React.ReactNode;\n  trailing?: React.ReactNode;\n  href?: string;\n  ref?: React.Ref<HTMLElement>;\n};\n\nexport function ListItem({ icon, title, description, trailing, href, render, ref, className, ...props }: ListItemProps) {\n  const interactive = Boolean(render || href || props.onClick);\n  const element = useRender<ListItemState, HTMLElement>({\n    defaultTagName: href ? \"a\" : interactive ? \"button\" : \"div\",\n    render,\n    ref,\n    props: {\n      ...(interactive && !render && !href ? { type: \"button\" } : {}),\n      ...(href ? { href } : {}),\n      ...props,\n      \"data-slot\": \"list-item\",\n      className: cn(\n        \"flex min-h-[var(--pwa-list-item-height,4.5rem)] w-full items-center gap-3 rounded-[var(--pwa-surface-radius,1rem)] border-[length:var(--pwa-surface-border-width,1px)] border-border/70 bg-background px-[var(--pwa-list-item-padding,1rem)] py-2 text-left\",\n        interactive && \"cursor-pointer outline-none transition-colors duration-150 ease-out hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-accent disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none\",\n        typeof className === \"function\" ? className({}) : className,\n      ),\n      children: (\n        <>\n          {icon != null ? (\n            <span data-slot=\"list-item-icon\" className=\"grid size-[var(--pwa-list-icon-size,2.25rem)] shrink-0 place-items-center rounded-xl bg-[var(--pwa-list-icon-background,var(--muted))] text-xs font-medium [&>svg]:size-[var(--pwa-list-glyph-size,1.125rem)]\">\n              {icon}\n            </span>\n          ) : null}\n          <span className=\"min-w-0 flex-1\">\n            <span data-slot=\"list-item-title\" className=\"block truncate text-[length:var(--pwa-text-size,0.875rem)] font-[number:var(--pwa-text-weight,500)] leading-snug\">{title}</span>\n            {description != null ? <span data-slot=\"list-item-description\" className=\"mt-0.5 block truncate text-[length:var(--pwa-text-size-secondary,0.75rem)] leading-snug text-muted-foreground\">{description}</span> : null}\n          </span>\n          {trailing != null ? <span data-slot=\"list-item-trailing\" className=\"flex shrink-0 items-center text-muted-foreground [&>svg]:size-4\">{trailing}</span> : null}\n        </>\n      ),\n    },\n  });\n\n  return <li>{element}</li>;\n}\n\nexport const List = Object.assign(ListRoot, { Item: ListItem });\n",
+      "type": "registry:component",
+      "target": "components/ui/list.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

@@ -33,7 +33,7 @@ export function NavigationBarLeading({ className, ...props }: React.ComponentPro
 }
 
 export function NavigationBarTitle({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
-  return <div data-slot="navigation-bar-title" className={cn("max-w-[min(60vw,22rem)] truncate text-center text-[0.95rem] font-medium tracking-[-0.015em]", className)} {...props} />;
+  return <div data-slot="navigation-bar-title" className={cn("max-w-[min(60vw,22rem)] truncate text-center text-[length:var(--pwa-title-size,0.95rem)] font-medium tracking-[-0.015em]", className)} {...props} />;
 }
 
 export function NavigationBarTrailing({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
