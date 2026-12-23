@@ -170,6 +170,18 @@
       "files": [{ "path": "components/list/list.tsx", "type": "registry:component", "target": "components/ui/list.tsx" }]
     },
     {
+      "name": "side-menu",
+      "type": "registry:component",
+      "title": "Side Menu",
+      "description": "Full-height navigation that slides in over the app from the left.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["utils", "https://pwaui.com/r/pwa-base.json"],
+      "files": [
+        { "path": "components/side-menu/side-menu.tsx", "type": "registry:component", "target": "components/ui/side-menu.tsx" },
+        { "path": "components/list/list.tsx", "type": "registry:component", "target": "components/ui/list.tsx" }
+      ]
+    },
+    {
       "name": "bottom-sheet",
       "type": "registry:component",
       "title": "Bottom Sheet",

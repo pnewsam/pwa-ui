@@ -334,6 +334,31 @@
       "type": "registry:component"
     },
     {
+      "name": "side-menu",
+      "title": "Side Menu",
+      "description": "Full-height navigation that slides in over the app from the left.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://pwaui.com/r/pwa-base.json"
+      ],
+      "files": [
+        {
+          "path": "registry/components/side-menu/side-menu.tsx",
+          "type": "registry:component",
+          "target": "components/ui/side-menu.tsx"
+        },
+        {
+          "path": "registry/components/list/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        }
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "bottom-sheet",
       "title": "Bottom Sheet",
       "description": "A swipeable, keyboard-aware mobile bottom sheet built on Base UI Drawer.",
