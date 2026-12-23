@@ -28,7 +28,7 @@ import { PullToRefresh } from "../../../registry/components/pull-to-refresh/pull
 import { ResponsiveDialog } from "../../../registry/components/responsive-dialog/responsive-dialog";
 import { SafeArea } from "../../../registry/components/safe-area/safe-area";
 import { StackNavigator, useStackNavigator, type StackNavigatorEntry } from "../../../registry/components/stack-navigator/stack-navigator";
-import { TabBar } from "../../../registry/components/tab-bar/tab-bar";
+import { TabBar, type TabBarVariant } from "../../../registry/components/tab-bar/tab-bar";
 import { UpdatePrompt } from "../../../registry/components/update-prompt/update-prompt";
 import type { ComponentSlug } from "@/lib/component-docs";
 
@@ -257,8 +257,15 @@ function NavigationBarDemo() {
   );
 }
 
+const tabBarVariants: { value: TabBarVariant; label: string }[] = [
+  { value: "default", label: "Default" },
+  { value: "floating", label: "Floating" },
+  { value: "plain", label: "Plain" },
+];
+
 function TabBarDemo() {
   const [active, setActive] = React.useState("Home");
+  const [variant, setVariant] = React.useState<TabBarVariant>("floating");
   const items = [
     { label: "Home", icon: <Home size={20} /> },
     { label: "Search", icon: <Search size={20} /> },
@@ -266,10 +273,31 @@ function TabBarDemo() {
     { label: "Profile", icon: <User size={20} /> },
   ];
   return (
-    <DemoPhone className="demo-phone-short tab-bar-demo-phone">
-      <div className="tab-demo-content"><small>Selected destination</small><strong>{active}</strong></div>
-      <TabBar>{items.map((item) => <TabBar.Item key={item.label} icon={item.icon} label={item.label} badge={item.badge} badgeLabel={item.badgeLabel} active={active === item.label} onClick={() => setActive(item.label)} />)}</TabBar>
-    </DemoPhone>
+    <div className="tab-bar-demo">
+      <fieldset className="demo-segmented">
+        <legend className="sr-only">Tab bar variant</legend>
+        {tabBarVariants.map((option) => (
+          <label key={option.value}>
+            <input checked={variant === option.value} name="tab-bar-variant" onChange={() => setVariant(option.value)} type="radio" value={option.value} />
+            {option.label}
+          </label>
+        ))}
+      </fieldset>
+      <DemoPhone className="demo-phone-tall">
+        <AppShell className="demo-app-shell">
+          {/* A plain scroll view: the docs page already owns the main landmark. */}
+          <div aria-label="Example content" className="min-h-0 flex-1 overflow-y-auto" data-pwa-scroll-view="" role="region" tabIndex={0}>
+            <div className="tab-demo-feed">
+              <strong>{active}</strong>
+              {Array.from({ length: 9 }, (_, index) => <span key={index}>Row {index + 1}</span>)}
+            </div>
+          </div>
+          <AppShell.Footer>
+            <TabBar variant={variant}>{items.map((item) => <TabBar.Item key={item.label} icon={item.icon} label={item.label} badge={item.badge} badgeLabel={item.badgeLabel} active={active === item.label} onClick={() => setActive(item.label)} />)}</TabBar>
+          </AppShell.Footer>
+        </AppShell>
+      </DemoPhone>
+    </div>
   );
 }
 

@@ -184,6 +184,7 @@ Items render buttons by default or anchors when `href` is supplied. Place TabBar
 
 - `variant="default"` is a full-width bar, `"floating"` an inset capsule, and `"plain"` has no surface. The last two overlay content inside AppShell.
 - `labels="hidden"` hides labels visually and keeps them as accessible names. Visible labels are the default because icons alone are harder to understand.
+- The highlight slides to the active item, and moves without animation when the user prefers reduced motion.
 - `activeIcon` on an item replaces `icon` while it is active, such as a filled version.
 
 ## KeyboardAvoidingView
