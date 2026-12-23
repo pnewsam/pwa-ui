@@ -48,12 +48,17 @@ pnpm dlx shadcn@latest add pnewsam/pwa-ui/app-shell#v0.1.0-beta.1
 - `BottomSheet` — swipeable, keyboard-aware Base UI Drawer composition.
 - `ResponsiveDialog` — Dialog on wide screens and BottomSheet on narrow screens.
 - `ActionSheet` — grouped touch actions with destructive and cancel treatments.
+- `List` — touch-sized rows with icons, descriptions, and trailing content.
 - `NavigationBar` — router-composable top application chrome.
 - `TabBar` — router-composable bottom navigation with labels and badges.
 - `KeyboardAvoidingView` — Visual Viewport-aware form and composer layout.
 - `InstallPrompt`, `UpdatePrompt`, and `OfflineBanner` — PWA lifecycle feedback.
 
 Supporting hooks cover display mode, Visual Viewport state, media queries, install availability, service-worker updates, network status, and page visibility.
+
+## Styles
+
+A style changes the shape, type size, and depth of every component at once. Classic is the default. Install `@pwa-ui/style-soft`, import `styles/pwa-soft.css` after `styles/pwa.css`, and set `data-pwa-style="soft"` on `<html>` for larger type, plain rows, and inset sheets. See the [styles guide](https://pwaui.com/guides/styles).
 
 ## Develop
 

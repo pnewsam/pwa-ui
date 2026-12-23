@@ -21,6 +21,7 @@ import { AppShell } from "../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../registry/components/bottom-sheet/bottom-sheet";
 import { KeyboardAvoidingView } from "../../../registry/components/keyboard-avoiding-view/keyboard-avoiding-view";
 import { InstallPrompt } from "../../../registry/components/install-prompt/install-prompt";
+import { List } from "../../../registry/components/list/list";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
 import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
@@ -263,6 +264,26 @@ const tabBarVariants: { value: TabBarVariant; label: string }[] = [
   { value: "plain", label: "Plain" },
 ];
 
+function ListDemo() {
+  const [soft, setSoft] = React.useState(true);
+  return (
+    <div className="tab-bar-demo" data-pwa-style={soft ? "soft" : undefined}>
+      <fieldset className="demo-segmented" data-count="2">
+        <legend className="sr-only">Style</legend>
+        <label><input checked={!soft} name="list-style" onChange={() => setSoft(false)} type="radio" />Classic</label>
+        <label><input checked={soft} name="list-style" onChange={() => setSoft(true)} type="radio" />Soft</label>
+      </fieldset>
+      <DemoPhone className="demo-phone-list">
+        <List className="p-3">
+          <List.Item description="3 unread updates" icon={<Bell />} onClick={() => undefined} title="Notifications" trailing="›" />
+          <List.Item description="Name and photo" icon={<User />} onClick={() => undefined} title="Profile" trailing="›" />
+          <List.Item description="Saved filters" icon={<Search />} onClick={() => undefined} title="Search" trailing="›" />
+        </List>
+      </DemoPhone>
+    </div>
+  );
+}
+
 function TabBarDemo() {
   const [active, setActive] = React.useState("Home");
   const [variant, setVariant] = React.useState<TabBarVariant>("floating");
@@ -375,6 +396,7 @@ function ComponentDemo({ slug }: { slug: ComponentSlug }) {
     case "safe-area": return <SafeAreaDemo />;
     case "pull-to-refresh": return <PullToRefreshDemo />;
     case "stack-navigator": return <StackNavigatorDemo />;
+    case "list": return <ListDemo />;
     case "bottom-sheet": return <BottomSheetDemo />;
     case "responsive-dialog": return <ResponsiveDialogDemo />;
     case "action-sheet": return <ActionSheetDemo />;

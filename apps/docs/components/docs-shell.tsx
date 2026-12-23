@@ -43,6 +43,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
             <div className="docs-nav-group">
               <p>Guides</p>
               <a className={pathname === "/guides/app-layout" ? "is-active" : ""} href="/guides/app-layout" onClick={() => setMenuOpen(false)}>App layout</a>
+              <a className={pathname === "/guides/styles" ? "is-active" : ""} href="/guides/styles" onClick={() => setMenuOpen(false)}>Styles</a>
             </div>
             <div className="docs-nav-group">
               <p>Components</p>

@@ -6,6 +6,8 @@ Notable changes to PWA UI will be documented here. The project follows semantic 
 
 ### Added
 
+- `style-soft`, a stylesheet that restyles every component. Shape, type size, and depth are now CSS variables whose defaults keep the classic look.
+- `List`, touch-sized rows that follow the active style.
 - `TabBar` variants (`default`, `floating`, `plain`), a `labels` option, and `activeIcon` on items.
 - `NavigationBar` `plain` variant and `NavigationBar.Action`.
 - Overlay chrome in `AppShell`: measured content insets for `AppShell.Main`, `StackNavigator`, `PullToRefresh`, and any `data-pwa-scroll-view` element.
@@ -18,6 +20,8 @@ Notable changes to PWA UI will be documented here. The project follows semantic 
 
 ### Fixed
 
+- `ActionSheet` no longer replaces `BottomSheet.Content` and other parts when an app uses both, which gave bottom sheets the action sheet background and padding.
+- `ActionSheet` has a solid background, so the page no longer shows through.
 - `TabBar` labels no longer clip letters that drop below the line.
 - `TabBar` badge text is white, so it stays readable in themes without a `destructive-foreground` token.
 
