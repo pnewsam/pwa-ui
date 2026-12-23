@@ -36,7 +36,7 @@ export default function PlatformLimitationsPage() {
         <h2>Connectivity signal</h2>
         <ul>
           <li><code>navigator.onLine</code> is a hint, not proof of connectivity. It can report online behind a captive portal with no working internet, and it can report offline while requests still succeed.</li>
-          <li>Never gate a critical action on the reported status. Always handle failed requests directly and treat <code>OfflineBanner</code> as context for the user rather than a guard.</li>
+          <li>Never gate a critical action on the reported status. Always handle failed requests directly and treat any offline message as context for the user rather than a guard.</li>
         </ul>
       </section>
 
@@ -44,7 +44,7 @@ export default function PlatformLimitationsPage() {
         <h2>Safe-area availability</h2>
         <ul>
           <li><code>env(safe-area-inset-*)</code> only reports non-zero values when the page sets <code>viewport-fit=cover</code> on a device with display cutouts, or on an installed or otherwise edge-to-edge surface.</li>
-          <li>Everywhere else — including an ordinary desktop or mobile browser tab — these values resolve to 0 by design. <code>SafeArea</code> and the <code>AppShell</code> chrome regions degrade to no padding rather than guessing at device models.</li>
+          <li>Everywhere else — including an ordinary desktop or mobile browser tab — these values resolve to 0 by design. The <code>AppShell</code> chrome regions degrade to no padding rather than guessing at device models.</li>
           <li><code>--pwa-viewport-height</code> tracks the visual viewport and shrinks when the keyboard opens. Anchor fixed chrome with the safe-area padding these components apply rather than with <code>100vh</code>.</li>
         </ul>
       </section>
@@ -52,7 +52,7 @@ export default function PlatformLimitationsPage() {
       <section className="docs-section" id="base-ui-drawer">
         <h2>Base UI Drawer dependency</h2>
         <ul>
-          <li>Gesture physics, snap points, dismissal, and focus management for <code>BottomSheet</code>, <code>ActionSheet</code>, and the mobile presentation of <code>ResponsiveDialog</code> come from Base UI&apos;s Drawer. These components target <code>@base-ui/react</code> 1.x.</li>
+          <li>Gesture physics, snap points, dismissal, and focus management for <code>BottomSheet</code>, <code>ActionSheet</code>, and <code>SideMenu</code> come from Base UI&apos;s Drawer. These components target <code>@base-ui/react</code> 1.x.</li>
           <li>Drawer&apos;s interaction details remain an external behavioral dependency: pin the version you tested, and re-run your gesture and snap checks when you upgrade it.</li>
           <li>The drag handle is decorative and is not operable by assistive technology. Provide a visible Close, or rely on Escape and backdrop dismissal, for users who cannot perform the gesture.</li>
         </ul>
@@ -61,8 +61,7 @@ export default function PlatformLimitationsPage() {
       <section className="docs-section" id="display-mode">
         <h2>Display-mode detection</h2>
         <ul>
-          <li>Display mode and breakpoint checks are media queries resolved on the client. <code>useDisplayMode</code> reports <code>unknown</code> during server rendering, and the responsive presentation assumes the desktop case until hydration.</li>
-          <li>Crossing the <code>ResponsiveDialog</code> breakpoint while the overlay is open swaps implementations and remounts the content subtree, resetting uncontrolled state and focus. Lift state you must preserve above <code>Content</code>.</li>
+          <li>Display mode is a media query resolved on the client, so <code>StackNavigator</code> treats it as unknown during server rendering and enables its automatic back gesture after hydration.</li>
           <li>Standalone detection varies by browser: iOS reports it through a non-standard <code>navigator.standalone</code> flag, and Firefox&apos;s installed-app support is limited.</li>
         </ul>
       </section>

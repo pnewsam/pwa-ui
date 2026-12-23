@@ -30,8 +30,6 @@ const sections = [
       "Backdrop and Escape dismiss once, then focus returns to the trigger.",
       "Slow and fast downward swipes feel controlled without scrolling the page behind the sheet.",
       "Long sheet content scrolls without starting a dismissal gesture unexpectedly.",
-      "ResponsiveDialog uses a sheet on narrow screens and a centered dialog on wide screens.",
-      "Resizing an open ResponsiveDialog leaves one focus trap and preserves its open state.",
       "ActionSheet groups are clear, destructive actions are distinct, and Cancel is easy to reach.",
     ],
   },

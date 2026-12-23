@@ -8,11 +8,11 @@ body:
     attributes:
       label: Registry item
       options:
-        - PWAProvider / viewport hooks
-        - AppShell / SafeArea / KeyboardAvoidingView
-        - BottomSheet / ResponsiveDialog / ActionSheet
-        - NavigationBar / TabBar
-        - InstallPrompt / UpdatePrompt / OfflineBanner
+        - PWAProvider
+        - AppShell / KeyboardAvoidingView
+        - BottomSheet / ActionSheet
+        - NavigationBar / TabBar / SideMenu
+        - InstallPrompt / UpdatePrompt
         - Other
     validations:
       required: true

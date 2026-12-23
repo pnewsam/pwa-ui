@@ -33,10 +33,10 @@ test("renders the documentation index with component and hook links", async ({ p
   await expect(page.getByRole("heading", { name: /Build mobile web apps/ })).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("link", { name: "App layout", exact: true })).toBeVisible();
-  for (const name of ["PWAProvider", "AppShell", "SafeArea", "BottomSheet", "ResponsiveDialog", "ActionSheet", "NavigationBar", "TabBar", "KeyboardAvoidingView", "InstallPrompt", "UpdatePrompt", "OfflineBanner"]) {
+  for (const name of ["PWAProvider", "AppShell", "BottomSheet", "ActionSheet", "NavigationBar", "TabBar", "SideMenu", "List", "KeyboardAvoidingView", "InstallPrompt", "UpdatePrompt"]) {
     await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
   }
-  for (const name of ["useDisplayMode", "useVisualViewport", "useMediaQuery", "useInstallPrompt", "useServiceWorkerUpdate", "useNetworkStatus", "usePageVisibility"]) {
+  for (const name of ["useNetworkStatus", "useScrollRestoration"]) {
     await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
   }
 });
@@ -93,7 +93,7 @@ test("clips every phone example to its simulated device corners", async ({ page 
 });
 
 test("has no automatically detectable accessibility violations on core surfaces", async ({ page }) => {
-  for (const path of ["/", "/demo", "/guides/app-layout", "/components/tab-bar", "/hooks/use-display-mode", "/resources/browser-support"]) {
+  for (const path of ["/", "/demo", "/guides/app-layout", "/components/tab-bar", "/hooks/use-network-status", "/resources/browser-support"]) {
     await expect(async () => {
       await page.goto(path);
       expect(new URL(page.url()).pathname).toBe(path);
@@ -110,13 +110,13 @@ test("has no automatically detectable accessibility violations on core surfaces"
 });
 
 test("documents installable hook usage and source", async ({ page }) => {
-  await page.goto("/hooks/use-display-mode");
-  await expect(page.getByRole("heading", { name: "useDisplayMode", exact: true })).toBeVisible();
-  await expect(page.locator("#installation").getByText("pnpm dlx shadcn@latest add https://pwaui.com/r/use-display-mode.json")).toBeVisible();
+  await page.goto("/hooks/use-network-status");
+  await expect(page.getByRole("heading", { name: "useNetworkStatus", exact: true })).toBeVisible();
+  await expect(page.locator("#installation").getByText("pnpm dlx shadcn@latest add https://pwaui.com/r/use-network-status.json")).toBeVisible();
 
   await page.locator("#installation").getByRole("button", { name: "Manual", exact: true }).click();
   await expect(page.locator("#installation").getByText("Copy and paste the hook into your project.")).toBeVisible();
-  await expect(page.locator("#installation").getByRole("button", { name: "Copy hooks/use-display-mode.ts" })).toBeVisible();
+  await expect(page.locator("#installation").getByRole("button", { name: "Copy hooks/use-network-status.ts" })).toBeVisible();
 });
 
 test("documents the priority-one install prompt composition", async ({ page }) => {
@@ -199,18 +199,6 @@ test("restores each tab's scroll position", async ({ page }) => {
   await page.getByRole("button", { name: "Feed" }).click();
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeGreaterThanOrEqual(239);
   await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBeLessThanOrEqual(241);
-});
-
-test("communicates the haptics no-op when vibration is unavailable", async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "vibrate", { configurable: true, value: undefined });
-  });
-  await page.goto("/hooks/use-haptics");
-
-  await expect(page.getByRole("heading", { name: "useHaptics", exact: true })).toBeVisible();
-  await expect(page.getByText("Unavailable here", { exact: true })).toBeVisible();
-  await expect(page.getByText("This browser has no vibration capability, so every preset is a safe no-op.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Tap" })).toBeDisabled();
 });
 
 test("preserves covered stack state, scroll, inertness, and focus", async ({ page }) => {

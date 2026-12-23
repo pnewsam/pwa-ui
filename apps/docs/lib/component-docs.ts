@@ -52,29 +52,9 @@ export function Screen() {
   )
 }`,
     anatomy: ["AppShell", "AppShell.Header", "AppShell.Main", "AppShell.Footer"],
-    notes: ["Header and Footer are placement regions, not styled navigation components.", "The usual composition is NavigationBar inside Header and TabBar inside Footer.", "For a full-screen application, opt into root containment so Main is the only vertical scroll region.", "Header and Footer apply the relevant safe-area inset; do not wrap their children in another SafeArea for the same edge.", "Main owns scrolling and overscroll containment.", "Set variant on NavigationBar or TabBar to overlay content. AppShell measures that chrome and pads Main, StackNavigator views, and PullToRefresh so their first and last rows stay reachable.", "Add data-pwa-scroll-view to any other scroll container inside the shell, and leave Header and Footer without a background while their chrome overlays.", "Footer keyboardBehavior can leave chrome in place or hide it while the software keyboard is open when PWAProvider is mounted."],
+    notes: ["Header and Footer are placement regions, not styled navigation components.", "The usual composition is NavigationBar inside Header and TabBar inside Footer.", "For a full-screen application, opt into root containment so Main is the only vertical scroll region.", "Header and Footer apply the relevant safe-area inset; do not apply the same inset again inside them.", "Main owns scrolling and overscroll containment.", "Set variant on NavigationBar or TabBar to overlay content. AppShell measures that chrome and pads Main, StackNavigator views, and PullToRefresh so their first and last rows stay reachable.", "Add data-pwa-scroll-view to any other scroll container inside the shell, and leave Header and Footer without a background while their chrome overlays.", "Footer keyboardBehavior can leave chrome in place or hide it while the software keyboard is open when PWAProvider is mounted."],
     platformCaveats: ["`--pwa-viewport-height` tracks the visual viewport and shrinks when the software keyboard opens. Anchor chrome with the safe-area padding this component applies rather than `100vh`.", "Safe-area insets are only non-zero with `viewport-fit=cover` on edge-to-edge or installed surfaces. In an ordinary browser tab they resolve to 0."],
     accessibility: "Uses semantic header, main, and footer elements. Provide accessible navigation landmarks inside the chrome regions.",
-  },
-  {
-    slug: "safe-area",
-    name: "SafeArea",
-    summary: "Explicit safe-area padding powered by CSS environment variables.",
-    description: "SafeArea applies only the requested platform insets. It gracefully resolves to zero in ordinary browser tabs and never relies on model-specific device detection.",
-    install: `pnpm dlx shadcn@latest add ${registryUrl}/safe-area.json`,
-    usage: `import { SafeArea } from "@/components/ui/safe-area"
-
-export function Footer() {
-  return (
-    <SafeArea edges={["left", "right", "bottom"]}>
-      <nav>...</nav>
-    </SafeArea>
-  )
-}`,
-    anatomy: ["SafeArea"],
-    notes: ["Supported edges: top, right, bottom, and left.", "Uses env(safe-area-inset-*) with zero-value fallbacks.", "Combine it with your own spacing inside a nested child when padding must be additive."],
-    platformCaveats: ["`env(safe-area-inset-*)` only reports non-zero values when the page sets `viewport-fit=cover` on a device with display cutouts or an installed/edge-to-edge surface. Everywhere else these resolve to 0 by design."],
-    accessibility: "SafeArea is a layout-only div and does not alter the semantics of its children.",
   },
   {
     slug: "pull-to-refresh",
@@ -249,32 +229,6 @@ export function Filters() {
     accessibility: "Always include a Title. Include a Description when it adds meaningful context. Escape, focus trapping, restoration, and backdrop dismissal are provided by Base UI.",
   },
   {
-    slug: "responsive-dialog",
-    name: "ResponsiveDialog",
-    summary: "One content tree rendered as a desktop dialog or mobile bottom sheet.",
-    description: "ResponsiveDialog automatically selects the interaction appropriate to the current media query while retaining one owner for open state.",
-    install: `pnpm dlx shadcn@latest add ${registryUrl}/responsive-dialog.json`,
-    usage: `import { ResponsiveDialog } from "@/components/ui/responsive-dialog"
-
-export function EditProfile() {
-  return (
-    <ResponsiveDialog>
-      <ResponsiveDialog.Trigger>Edit profile</ResponsiveDialog.Trigger>
-      <ResponsiveDialog.Content>
-        <ResponsiveDialog.Header>
-          <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-          <ResponsiveDialog.Description>Update your details.</ResponsiveDialog.Description>
-        </ResponsiveDialog.Header>
-      </ResponsiveDialog.Content>
-    </ResponsiveDialog>
-  )
-}`,
-    anatomy: ["ResponsiveDialog", "Trigger", "Content", "Header", "Title", "Description", "Close"],
-    notes: ["Default breakpoint is max-width: 47.999rem.", "The open state remains valid when the presentation changes.", "Lift local form state above Content when it must survive a breakpoint remount."],
-    platformCaveats: ["Crossing the breakpoint while open swaps the dialog and sheet implementations, which remounts the content subtree and resets uncontrolled state and focus. Lift any state you must preserve above `Content`.", "The mobile/desktop choice is resolved on the client, so server-rendered markup assumes the desktop dialog until hydration."],
-    accessibility: "Both presentations use Base UI primitives. Only one dialog or drawer root is mounted at a time, avoiding duplicate focus traps.",
-  },
-  {
     slug: "action-sheet",
     name: "ActionSheet",
     summary: "Grouped, touch-first actions with destructive and cancel treatments.",
@@ -412,7 +366,7 @@ export function AppInstallPrompt() {
   )
 }`,
     anatomy: ["InstallPrompt", "title", "description", "install action", "manual steps", "optional dismiss action"],
-    notes: ["Render the default prompt mode after useInstallPrompt reports promptType \"native\".", "Render mode=\"manual\" when useInstallPrompt reports promptType \"ios-manual\"; iOS has no programmatic prompt, so the component shows Share → Add to Home Screen steps instead of an install button.", "The component never requests installation during render or without a user action.", "Use product-specific copy that explains the value of installing."],
+    notes: ["useInstallPrompt installs with this component. Mount it near the application root so it can capture the browser event.", "Render the default prompt mode after useInstallPrompt reports promptType \"native\".", "Render mode=\"manual\" when useInstallPrompt reports promptType \"ios-manual\"; iOS has no programmatic prompt, so the component shows Share → Add to Home Screen steps instead of an install button.", "The component never requests installation during render or without a user action.", "Use product-specific copy that explains the value of installing."],
     platformCaveats: ["iOS Safari never fires `beforeinstallprompt`, so the programmatic install flow is unavailable there — render manual \"Share → Add to Home Screen\" guidance for iOS. Firefox does not support programmatic PWA installation."],
     accessibility: "The prompt is a labelled section with visible text. Prompt mode adds touch-sized native buttons; manual mode presents an ordered list of steps and renders a button only when you supply onDismiss. Browser installation remains tied to an explicit user action.",
   },
@@ -442,32 +396,9 @@ export function AppUpdatePrompt() {
   )
 }`,
     anatomy: ["UpdatePrompt", "title", "status description", "update action", "optional defer action"],
-    notes: ["Use a persistent inline notice because the update remains available until activated.", "Set updating while activation is in progress to disable repeat clicks and show the built-in spinner.", "reload is opt-in so the application can protect unsaved work. For a less abrupt handoff, activate without automatic reload, show a brief app-level update state, then reload after status becomes updated.", "The service worker must respond to the SKIP_WAITING message."],
+    notes: ["useServiceWorkerUpdate installs with this component. It observes an existing registration and never creates one.", "It checks for an update when the app returns to the foreground, at most every 30 seconds. Set checkOnVisible to false to opt out.", "Use a persistent inline notice because the update remains available until activated.", "Set updating while activation is in progress to disable repeat clicks and show the built-in spinner.", "reload is opt-in so the application can protect unsaved work. For a less abrupt handoff, activate without automatic reload, show a brief app-level update state, then reload after status becomes updated.", "The service worker must respond to the SKIP_WAITING message."],
     platformCaveats: ["Requires a registered service worker that honors the `SKIP_WAITING` message. iOS PWAs can evict storage and constrain background work, so an update may not apply until the next foreground launch."],
     accessibility: "Status changes are announced politely, actions remain available to keyboard and touch users, and the notice does not steal focus.",
-  },
-  {
-    slug: "offline-banner",
-    name: "OfflineBanner",
-    summary: "Persistent, non-blocking feedback when the browser reports an offline state.",
-    description: "OfflineBanner keeps connectivity context close to the application without blocking work. Pair it with useNetworkStatus and treat the signal as a hint rather than proof that a server is reachable.",
-    install: `pnpm dlx shadcn@latest add ${registryUrl}/offline-banner.json`,
-    usage: `"use client"
-
-import { OfflineBanner } from "@/components/ui/offline-banner"
-import { useNetworkStatus } from "@/hooks/use-network-status"
-
-export function ConnectivityBanner() {
-  const { status } = useNetworkStatus()
-
-  if (status !== "offline") return null
-
-  return <OfflineBanner />
-}`,
-    anatomy: ["OfflineBanner", "status indicator", "message", "optional action"],
-    notes: ["Place it in normal document flow so it pushes content rather than covering it.", "Do not disable important actions solely because navigator.onLine reports offline.", "Use an action slot for a contextual retry or troubleshooting link when appropriate."],
-    platformCaveats: ["`navigator.onLine` is a hint, not proof of connectivity: it can report online with no working internet and vice versa. Never gate critical actions on it; always handle failed requests directly."],
-    accessibility: "The message uses a polite status live region, includes visible text rather than color alone, and does not interrupt the current task.",
   },
 ] as const;
 
