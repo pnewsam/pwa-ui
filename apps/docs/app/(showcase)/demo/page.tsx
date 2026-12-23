@@ -10,12 +10,10 @@ import { InstallPrompt } from "../../../../../registry/components/install-prompt
 import { List } from "../../../../../registry/components/list/list";
 import { SideMenu } from "../../../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../../../registry/components/navigation-bar/navigation-bar";
-import { OfflineBanner } from "../../../../../registry/components/offline-banner/offline-banner";
 import { PullToRefresh } from "../../../../../registry/components/pull-to-refresh/pull-to-refresh";
 import { StackNavigator, type StackNavigatorEntry } from "../../../../../registry/components/stack-navigator/stack-navigator";
 import { TabBar } from "../../../../../registry/components/tab-bar/tab-bar";
 import { UpdatePrompt } from "../../../../../registry/components/update-prompt/update-prompt";
-import { useHaptics } from "../../../../../registry/hooks/use-haptics";
 import { useInstallPrompt } from "../../../../../registry/hooks/use-install-prompt";
 import { useNetworkStatus } from "../../../../../registry/hooks/use-network-status";
 import { useScrollRestoration } from "../../../../../registry/hooks/use-scroll-restoration";
@@ -353,7 +351,6 @@ export default function DemoPage() {
   const [showLabels, setShowLabels] = React.useState(true);
   const [sideMenu, setSideMenu] = React.useState(true);
   const network = useNetworkStatus();
-  const haptics = useHaptics();
   const { ref: tabScrollRef } = useScrollRestoration(`demo:${tab}`, { storage: "session" });
 
   // Sheets render in a portal outside the frame, so the document carries the style too.
@@ -367,7 +364,6 @@ export default function DemoPage() {
     const next = refreshCount + 1;
     setRefreshCount(next);
     setProjects((current) => [{ id: `fresh-${next}`, title: `Fresh from refresh ${next}`, note: "New demo data arrived", status: "New" }, ...current]);
-    haptics.success();
   }
 
   function openProject(project: Project) {
@@ -377,7 +373,6 @@ export default function DemoPage() {
 
   function selectTab(next: DemoTab) {
     if (next === tab && !selected) return;
-    haptics.tap();
     setSelected(null);
     setTab(next);
   }
@@ -400,7 +395,7 @@ export default function DemoPage() {
       <SideMenu edgeSwipe={sideMenu && !selected}>
             <AppShell className={docked ? "h-full bg-zinc-50" : "h-full"}>
               <AppShell.Header className={docked ? "bg-background" : undefined}>
-                {network.status === "offline" ? <OfflineBanner>Offline demo mode. Your current view still works.</OfflineBanner> : null}
+                {network.status === "offline" ? <p className="flex min-h-11 items-center justify-center border-b border-border/70 bg-muted px-4 py-2 text-center text-sm text-muted-foreground" role="status">Offline demo mode. Your current view still works.</p> : null}
                 <NavigationBar variant={docked ? "default" : "plain"}>
                   <NavigationBar.Leading>
                     {selected ? <NavigationBar.BackButton aria-label="Back to projects" onClick={() => setSelected(null)} /> : sideMenu ? <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} /> : null}
