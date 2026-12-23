@@ -22,6 +22,7 @@ Notable changes to PWA UI will be documented here. The project follows semantic 
 ### Fixed
 
 - `ActionSheet` no longer replaces `BottomSheet.Content` and other parts when an app uses both, which gave bottom sheets the action sheet background and padding.
+- `BottomSheet` and `ActionSheet` slide away when a closing swipe is released, instead of disappearing.
 - `ActionSheet` has a solid background, so the page no longer shows through.
 - `TabBar` labels no longer clip letters that drop below the line.
 - `TabBar` badge text is white, so it stays readable in themes without a `destructive-foreground` token.
