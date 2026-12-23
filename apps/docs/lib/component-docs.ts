@@ -176,9 +176,51 @@ export function Projects({ projects }) {
   )
 }`,
     anatomy: ["List", "List.Item"],
-    notes: ["A row is a button when it has onClick, a link with href or render, and otherwise plain content.", "Titles and descriptions truncate to one line.", "Row shape, spacing, and type size come from the active style. See the styles guide."],
+    notes: ["A row is a button when it has onClick, a link with href or render, and otherwise plain content.", "Titles stay on one line. Descriptions wrap to two.", "Row shape, spacing, and type size come from the active style. See the styles guide."],
     platformCaveats: ["List renders every row. Use a virtualized list for very long collections."],
     accessibility: "Uses list semantics, including in Safari, which drops them when list markers are hidden. Icons are decorative; put meaning in the title or description.",
+  },
+  {
+    slug: "side-menu",
+    name: "SideMenu",
+    summary: "Full-height navigation that slides in over the app from the left.",
+    description: "SideMenu suits apps with more destinations than a tab bar can hold, such as a list of conversations. It opens from a button or a left-edge swipe, and closes with a swipe, an outside tap, Escape, or choosing an item.",
+    install: `pnpm dlx shadcn@latest add ${registryUrl}/side-menu.json`,
+    usage: `"use client"
+
+import { Home, Menu, Settings } from "lucide-react"
+import { NavigationBar } from "@/components/ui/navigation-bar"
+import { SideMenu } from "@/components/ui/side-menu"
+
+export function AppFrame({ children }) {
+  return (
+    <SideMenu>
+      <NavigationBar>
+        <NavigationBar.Leading>
+          <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu /></NavigationBar.Action>} />
+        </NavigationBar.Leading>
+        <NavigationBar.Title>Home</NavigationBar.Title>
+      </NavigationBar>
+      {children}
+      <SideMenu.Content>
+        <SideMenu.Body>
+          <SideMenu.Group>
+            <SideMenu.Item active href="/" icon={<Home />} title="Home" />
+          </SideMenu.Group>
+        </SideMenu.Body>
+        <SideMenu.Footer>
+          <SideMenu.Group>
+            <SideMenu.Item href="/settings" icon={<Settings />} title="Settings" />
+          </SideMenu.Group>
+        </SideMenu.Footer>
+      </SideMenu.Content>
+    </SideMenu>
+  )
+}`,
+    anatomy: ["SideMenu", "SideMenu.Trigger", "SideMenu.Content", "SideMenu.Header", "SideMenu.Body", "SideMenu.Group", "SideMenu.Item", "SideMenu.Footer", "SideMenu.Close"],
+    notes: ["Wrap the whole app in SideMenu. It fills its parent, so give that parent a height.", "Set edgeSwipe={false} on detail screens, where a left-edge swipe should go back.", "Items close the menu when chosen. Use keepOpen, or call preventDefault, to keep it open.", "Set --pwa-side-menu-width to change the width."],
+    platformCaveats: ["In a Safari tab, a left-edge swipe also triggers the browser's own back gesture. Always show a menu button."],
+    accessibility: "Opens as a modal dialog labelled Menu, moves focus inside, and returns it to the trigger. The current item uses aria-current. A close button is available to screen readers and on keyboard focus.",
   },
   {
     slug: "bottom-sheet",

@@ -13,6 +13,7 @@ import {
   Share2,
   Trash2,
   User,
+  Menu,
 } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
@@ -22,6 +23,7 @@ import { BottomSheet } from "../../../registry/components/bottom-sheet/bottom-sh
 import { KeyboardAvoidingView } from "../../../registry/components/keyboard-avoiding-view/keyboard-avoiding-view";
 import { InstallPrompt } from "../../../registry/components/install-prompt/install-prompt";
 import { List } from "../../../registry/components/list/list";
+import { SideMenu } from "../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
 import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
@@ -284,6 +286,36 @@ function ListDemo() {
   );
 }
 
+function SideMenuDemo() {
+  const [page, setPage] = React.useState("Home");
+  return (
+    <div className="tab-bar-demo">
+      <DemoPhone className="demo-phone-tall">
+        <SideMenu>
+          <NavigationBar>
+            <NavigationBar.Leading>
+              <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} />
+            </NavigationBar.Leading>
+            <NavigationBar.Title>{page}</NavigationBar.Title>
+          </NavigationBar>
+          <p className="p-5 text-sm leading-6 text-muted-foreground">Tap the menu button, or drag from the left edge.</p>
+          <SideMenu.Content>
+            <SideMenu.Body>
+              <SideMenu.Group>
+                <SideMenu.Item active={page === "Home"} icon={<Home />} onClick={() => setPage("Home")} title="Home" />
+                <SideMenu.Item active={page === "Search"} icon={<Search />} onClick={() => setPage("Search")} title="Search" />
+              </SideMenu.Group>
+            </SideMenu.Body>
+            <SideMenu.Footer>
+              <SideMenu.Group><SideMenu.Item active={page === "Profile"} icon={<User />} onClick={() => setPage("Profile")} title="Profile" /></SideMenu.Group>
+            </SideMenu.Footer>
+          </SideMenu.Content>
+        </SideMenu>
+      </DemoPhone>
+    </div>
+  );
+}
+
 function TabBarDemo() {
   const [active, setActive] = React.useState("Home");
   const [variant, setVariant] = React.useState<TabBarVariant>("floating");
@@ -397,6 +429,7 @@ function ComponentDemo({ slug }: { slug: ComponentSlug }) {
     case "pull-to-refresh": return <PullToRefreshDemo />;
     case "stack-navigator": return <StackNavigatorDemo />;
     case "list": return <ListDemo />;
+    case "side-menu": return <SideMenuDemo />;
     case "bottom-sheet": return <BottomSheetDemo />;
     case "responsive-dialog": return <ResponsiveDialogDemo />;
     case "action-sheet": return <ActionSheetDemo />;

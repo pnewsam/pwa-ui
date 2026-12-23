@@ -8,6 +8,7 @@ import { AppShell } from "../../../registry/components/app-shell/app-shell";
 import { BottomSheet, BottomSheetContent } from "../../../registry/components/bottom-sheet/bottom-sheet";
 import { InstallPrompt } from "../../../registry/components/install-prompt/install-prompt";
 import { List } from "../../../registry/components/list/list";
+import { SideMenu } from "../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
 import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
@@ -180,6 +181,30 @@ describe("PWA UI components", () => {
     list.getByRole("button", { name: "Button row" }).click();
     expect(onClick).toHaveBeenCalledOnce();
     expect(list.getByRole("link", { name: "Link row" })).toHaveAttribute("href", "/somewhere");
+  });
+
+  it("closes the side menu when an item is chosen, unless told to stay open", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <SideMenu defaultOpen onOpenChange={onOpenChange}>
+        <SideMenu.Trigger>Open menu</SideMenu.Trigger>
+        <SideMenu.Content>
+          <SideMenu.Body>
+            <SideMenu.Group label="Pages">
+              <SideMenu.Item active title="Home" />
+              <SideMenu.Item keepOpen title="Expand" />
+            </SideMenu.Group>
+          </SideMenu.Body>
+        </SideMenu.Content>
+      </SideMenu>,
+    );
+    expect(await screen.findByRole("dialog", { name: "Menu" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Pages" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("keeps BottomSheet parts separate from ActionSheet parts", () => {

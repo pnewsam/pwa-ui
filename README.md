@@ -49,6 +49,7 @@ pnpm dlx shadcn@latest add pnewsam/pwa-ui/app-shell#v0.1.0-beta.1
 - `ResponsiveDialog` — Dialog on wide screens and BottomSheet on narrow screens.
 - `ActionSheet` — grouped touch actions with destructive and cancel treatments.
 - `List` — touch-sized rows with icons, descriptions, and trailing content.
+- `SideMenu` — full-height navigation that slides in over the app.
 - `NavigationBar` — router-composable top application chrome.
 - `TabBar` — router-composable bottom navigation with labels and badges.
 - `KeyboardAvoidingView` — Visual Viewport-aware form and composer layout.

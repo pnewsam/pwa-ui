@@ -47,7 +47,7 @@ export function ListItem({ icon, title, description, trailing, href, render, ref
           ) : null}
           <span className="min-w-0 flex-1">
             <span data-slot="list-item-title" className="block truncate text-[length:var(--pwa-text-size,0.875rem)] font-[number:var(--pwa-text-weight,500)] leading-snug">{title}</span>
-            {description != null ? <span data-slot="list-item-description" className="mt-0.5 block truncate text-[length:var(--pwa-text-size-secondary,0.75rem)] leading-snug text-muted-foreground">{description}</span> : null}
+            {description != null ? <span data-slot="list-item-description" className="mt-0.5 line-clamp-2 text-[length:var(--pwa-text-size-secondary,0.75rem)] leading-snug text-muted-foreground">{description}</span> : null}
           </span>
           {trailing != null ? <span data-slot="list-item-trailing" className="flex shrink-0 items-center text-muted-foreground [&>svg]:size-4">{trailing}</span> : null}
         </>
