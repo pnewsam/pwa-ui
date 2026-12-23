@@ -334,6 +334,7 @@ export function StackNavigator({
               data-under={under ? "" : undefined}
               data-revealing={revealing ? "" : undefined}
               data-slot="stack-view"
+              data-pwa-scroll-view=""
               data-view-key={entry.key}
               inert={covered || undefined}
               key={entry.key}

@@ -20,6 +20,13 @@ import { useScrollRestoration } from "../../../../../registry/hooks/use-scroll-r
 import { useServiceWorkerUpdate } from "../../../../../registry/hooks/use-service-worker-update";
 
 type DemoTab = "home" | "activity" | "settings";
+type DemoChrome = "default" | "floating" | "plain";
+
+const chromeOptions: { value: DemoChrome; label: string }[] = [
+  { value: "default", label: "Default" },
+  { value: "floating", label: "Floating" },
+  { value: "plain", label: "Plain" },
+];
 
 type Project = {
   id: string;
@@ -163,12 +170,42 @@ function NoteSheet() {
   );
 }
 
-function SettingsTab() {
+type ChromeSettings = {
+  chrome: DemoChrome;
+  showLabels: boolean;
+  onChromeChange: (chrome: DemoChrome) => void;
+  onShowLabelsChange: (showLabels: boolean) => void;
+};
+
+function ChromePicker({ chrome, showLabels, onChromeChange, onShowLabelsChange }: ChromeSettings) {
+  return (
+    <div className="rounded-2xl border border-border/70 bg-background p-4">
+      <fieldset>
+        <legend className="text-sm font-medium">Navigation style</legend>
+        <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+          {chromeOptions.map((option) => (
+            <label className="relative grid min-h-11 cursor-pointer place-items-center rounded-lg text-sm font-medium has-checked:bg-background has-checked:shadow-sm has-focus-visible:ring-2 has-focus-visible:ring-ring" key={option.value}>
+              <input checked={chrome === option.value} className="absolute inset-0 cursor-pointer appearance-none outline-none" name="demo-chrome" onChange={() => onChromeChange(option.value)} type="radio" value={option.value} />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium">
+        Show tab labels
+        <input checked={showLabels} className="size-5 accent-primary" onChange={(event) => onShowLabelsChange(event.target.checked)} type="checkbox" />
+      </label>
+    </div>
+  );
+}
+
+function SettingsTab(chromeSettings: ChromeSettings) {
   return (
     <>
       <FeelCaption href="/components/bottom-sheet">Open the form to feel a keyboard-aware sheet composed from the same registry source.</FeelCaption>
       <div className="space-y-4 px-4 pb-8 pt-5">
         <div><p className="text-xs font-medium text-muted-foreground">Demo controls</p><h1 className="mt-1 text-2xl font-medium tracking-[-0.035em]">Settings</h1></div>
+        <ChromePicker {...chromeSettings} />
         <NoteSheet />
         <InstallExperience />
         <Link className="flex min-h-12 items-center gap-3 rounded-2xl border border-border/70 bg-background px-4 text-sm font-medium" href="/guides/app-layout">
@@ -238,6 +275,8 @@ export default function DemoPage() {
   const [selected, setSelected] = React.useState<Project | null>(null);
   const [projects, setProjects] = React.useState(initialProjects);
   const [refreshCount, setRefreshCount] = React.useState(0);
+  const [chrome, setChrome] = React.useState<DemoChrome>("default");
+  const [showLabels, setShowLabels] = React.useState(true);
   const network = useNetworkStatus();
   const haptics = useHaptics();
   const { ref: tabScrollRef } = useScrollRestoration(`demo:${tab}`, { storage: "session" });
@@ -265,31 +304,33 @@ export default function DemoPage() {
     },
     ...(selected ? [{ key: selected.id, label: selected.title, content: <ProjectDetail project={selected} /> }] : []),
   ];
+  // The page background shows through overlay chrome, so only docked chrome paints its own.
+  const docked = chrome === "default";
   const title = selected ? selected.title : tab === "home" ? "PWA UI Demo" : tab === "activity" ? "Activity" : "Settings";
 
   return (
     <div className="relative h-full w-full sm:h-[min(52rem,calc(100dvh-3rem))] sm:max-w-[27rem] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-zinc-300 sm:shadow-[0_24px_80px_rgb(0_0_0/0.16)]" data-testid="demo-frame">
-      <AppShell className="h-full bg-zinc-50">
-        <AppShell.Header className="bg-background">
+      <AppShell className={docked ? "h-full bg-zinc-50" : "h-full"}>
+        <AppShell.Header className={docked ? "bg-background" : undefined}>
           {network.status === "offline" ? <OfflineBanner>Offline demo mode. Your current view still works.</OfflineBanner> : null}
-          <NavigationBar>
+          <NavigationBar variant={docked ? "default" : "plain"}>
             <NavigationBar.Leading>
               {selected ? <NavigationBar.BackButton aria-label="Back to projects" onClick={() => setSelected(null)} /> : <SlidersHorizontal aria-hidden="true" className="ml-3 size-4 text-muted-foreground" />}
             </NavigationBar.Leading>
             <NavigationBar.Title>{title}</NavigationBar.Title>
-            <NavigationBar.Trailing><Link className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-medium text-muted-foreground" href="/">Docs</Link></NavigationBar.Trailing>
+            <NavigationBar.Trailing><NavigationBar.Action className="px-3 text-xs text-muted-foreground" render={<Link href="/" />}>Docs</NavigationBar.Action></NavigationBar.Trailing>
           </NavigationBar>
         </AppShell.Header>
         <AppShell.Main className="overflow-hidden">
           {tab === "home" ? <StackNavigator backGesture="auto" entries={entries} onPop={() => setSelected(null)} /> : null}
           {tab === "home" ? null : (
-            <section className="h-full overflow-y-auto" data-testid={`${tab}-scroll`} ref={tabScrollRef}>
-              {tab === "activity" ? <ActivityTab /> : <SettingsTab />}
+            <section className="h-full overflow-y-auto" data-pwa-scroll-view="" data-testid={`${tab}-scroll`} ref={tabScrollRef}>
+              {tab === "activity" ? <ActivityTab /> : <SettingsTab chrome={chrome} onChromeChange={setChrome} onShowLabelsChange={setShowLabels} showLabels={showLabels} />}
             </section>
           )}
         </AppShell.Main>
-        <AppShell.Footer keyboardBehavior="hide" className="bg-background">
-          <TabBar>
+        <AppShell.Footer keyboardBehavior="hide" className={docked ? "bg-background" : undefined}>
+          <TabBar labels={showLabels ? "visible" : "hidden"} variant={chrome}>
             <TabBar.Item active={tab === "home"} icon={<Home />} label="Home" onClick={() => selectTab("home")} />
             <TabBar.Item active={tab === "activity"} icon={<Inbox />} label="Activity" onClick={() => selectTab("activity")} />
             <TabBar.Item active={tab === "settings"} icon={<Settings />} label="Settings" onClick={() => selectTab("settings")} />

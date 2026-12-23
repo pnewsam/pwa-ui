@@ -2,6 +2,19 @@
 
 Notable changes to PWA UI will be documented here. The project follows semantic versioning after the first stable release.
 
+## Unreleased
+
+### Added
+
+- `TabBar` variants (`default`, `floating`, `plain`), a `labels` option, and `activeIcon` on items.
+- `NavigationBar` `plain` variant and `NavigationBar.Action`.
+- Overlay chrome in `AppShell`: measured content insets for `AppShell.Main`, `StackNavigator`, `PullToRefresh`, and any `data-pwa-scroll-view` element.
+
+### Changed
+
+- `NavigationBar.BackButton` draws its default chevron as an SVG instead of a text glyph.
+- `AppShell` installs a second file, `app-shell-region.tsx`. Update `styles/pwa.css` along with it.
+
 ## 0.1.0-beta.1 — 2026-08-15
 
 ### Added

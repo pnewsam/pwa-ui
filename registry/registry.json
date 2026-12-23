@@ -107,7 +107,10 @@
       "title": "App Shell",
       "description": "A dynamic-viewport application frame with independently scrolling content.",
       "registryDependencies": ["utils", "https://pwaui.com/r/pwa-base.json"],
-      "files": [{ "path": "components/app-shell/app-shell.tsx", "type": "registry:component", "target": "components/ui/app-shell.tsx" }]
+      "files": [
+        { "path": "components/app-shell/app-shell.tsx", "type": "registry:component", "target": "components/ui/app-shell.tsx" },
+        { "path": "components/app-shell/app-shell-region.tsx", "type": "registry:component", "target": "components/ui/app-shell-region.tsx" }
+      ]
     },
     {
       "name": "pull-to-refresh",
