@@ -214,6 +214,7 @@ export function PullToRefresh({
     <div
       ref={rootRef}
       data-slot="pull-to-refresh"
+      data-pwa-scroll-view=""
       data-state={state}
       data-disabled={disabled ? "" : undefined}
       aria-busy={state === "refreshing" || undefined}
@@ -235,7 +236,10 @@ export function PullToRefresh({
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-14 items-center justify-center gap-2 text-xs font-medium text-muted-foreground transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-opacity"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-[var(--pwa-content-inset-top,0px)] z-10 flex h-14 items-center justify-center gap-2 text-xs font-medium text-muted-foreground transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-opacity",
+          state === "idle" && "opacity-0",
+        )}
         style={{ transform: "translateY(calc(-100% + var(--pwa-pull-distance)))" }}
       >
         {indicator ?? (

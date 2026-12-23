@@ -87,6 +87,16 @@ export function ApplicationLayout({ children }) {
   )
 }`;
 
+const overlayExample = `<AppShell>
+  <AppShell.Header>
+    <NavigationBar variant="plain">...</NavigationBar>
+  </AppShell.Header>
+  <AppShell.Main>{children}</AppShell.Main>
+  <AppShell.Footer keyboardBehavior="hide">
+    <TabBar variant="floating">...</TabBar>
+  </AppShell.Footer>
+</AppShell>`;
+
 const stateDrivenStack = `"use client"
 
 import * as React from "react"
@@ -181,6 +191,18 @@ export default function AppLayoutGuidePage() {
         <h2>Compose the shell</h2>
         <p>Place visual navigation inside the shell regions. Keep routed screen content inside Main so navigation remains anchored while content changes and scrolls.</p>
         <CodeBlock code={shellExample} language="tsx" label="application-layout.tsx" />
+      </section>
+
+      <section className="docs-section" id="overlay-chrome">
+        <h2>Overlay the navigation</h2>
+        <p>Set <code>variant</code> on NavigationBar or TabBar to float it over the content. AppShell measures the chrome and pads the scroll view, so the first and last rows stay reachable when a banner appears or the keyboard hides the footer.</p>
+        <CodeBlock code={overlayExample} language="tsx" label="application-layout.tsx" />
+        <ul>
+          <li><code>AppShell.Main</code>, StackNavigator views, and PullToRefresh are padded automatically. Add <code>data-pwa-scroll-view</code> to any other scroll container inside the shell.</li>
+          <li>The inset replaces the scroll view&apos;s own vertical padding. Put additive spacing on a child element.</li>
+          <li>Leave <code>AppShell.Header</code> and <code>AppShell.Footer</code> without a background while their chrome overlays.</li>
+        </ul>
+        <p>Compare the variants under Settings in the <a href="/demo">demo</a>.</p>
       </section>
 
       <section className="docs-section" id="safe-areas">

@@ -206,6 +206,11 @@
           "path": "registry/components/app-shell/app-shell.tsx",
           "type": "registry:component",
           "target": "components/ui/app-shell.tsx"
+        },
+        {
+          "path": "registry/components/app-shell/app-shell-region.tsx",
+          "type": "registry:component",
+          "target": "components/ui/app-shell-region.tsx"
         }
       ],
       "type": "registry:component"

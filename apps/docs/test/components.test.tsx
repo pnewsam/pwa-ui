@@ -74,6 +74,33 @@ describe("PWA UI components", () => {
     expect(screen.getByRole("button", { name: "Home" })).toHaveClass("consumer-active");
   });
 
+  it("keeps tab names available when labels are visually hidden", () => {
+    render(<TabBar aria-label="Unlabelled tabs" labels="hidden"><TabBar.Item icon={<span />} label="Library" /></TabBar>);
+    expect(screen.getByRole("navigation", { name: "Unlabelled tabs" })).toHaveAttribute("data-labels", "hidden");
+    expect(screen.getByRole("button", { name: "Library" })).toBeInTheDocument();
+  });
+
+  it("swaps in the active icon only while a tab is active", () => {
+    const item = (active: boolean) => <TabBar><TabBar.Item active={active} activeIcon={<span data-testid="filled" />} icon={<span data-testid="outline" />} label="Home" /></TabBar>;
+    const { rerender } = render(item(false));
+    expect(screen.getByTestId("outline")).toBeInTheDocument();
+    expect(screen.queryByTestId("filled")).not.toBeInTheDocument();
+    rerender(item(true));
+    expect(screen.getByTestId("filled")).toBeInTheDocument();
+    expect(screen.queryByTestId("outline")).not.toBeInTheDocument();
+  });
+
+  it("marks only non-default navigation variants as overlay chrome", () => {
+    const { rerender } = render(<><NavigationBar aria-label="Variant top" /><TabBar aria-label="Variant tabs" /></>);
+    const top = screen.getByRole("navigation", { name: "Variant top" });
+    const tabs = screen.getByRole("navigation", { name: "Variant tabs" });
+    expect(top).not.toHaveAttribute("data-chrome");
+    expect(tabs).not.toHaveAttribute("data-chrome");
+    rerender(<><NavigationBar aria-label="Variant top" variant="plain" /><TabBar aria-label="Variant tabs" variant="floating" /></>);
+    expect(top).toHaveAttribute("data-chrome", "overlay");
+    expect(tabs).toHaveAttribute("data-chrome", "overlay");
+  });
+
   it("passes props and events through both tab item variants", async () => {
     const user = userEvent.setup();
     const onAnchorClick = vi.fn((event: React.MouseEvent) => event.preventDefault());

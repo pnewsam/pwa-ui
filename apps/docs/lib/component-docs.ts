@@ -52,7 +52,7 @@ export function Screen() {
   )
 }`,
     anatomy: ["AppShell", "AppShell.Header", "AppShell.Main", "AppShell.Footer"],
-    notes: ["Header and Footer are placement regions, not styled navigation components.", "The usual composition is NavigationBar inside Header and TabBar inside Footer.", "For a full-screen application, opt into root containment so Main is the only vertical scroll region.", "Header and Footer apply the relevant safe-area inset; do not wrap their children in another SafeArea for the same edge.", "Main owns scrolling and overscroll containment.", "Footer keyboardBehavior can leave chrome in place or hide it while the software keyboard is open when PWAProvider is mounted."],
+    notes: ["Header and Footer are placement regions, not styled navigation components.", "The usual composition is NavigationBar inside Header and TabBar inside Footer.", "For a full-screen application, opt into root containment so Main is the only vertical scroll region.", "Header and Footer apply the relevant safe-area inset; do not wrap their children in another SafeArea for the same edge.", "Main owns scrolling and overscroll containment.", "Set variant on NavigationBar or TabBar to overlay content. AppShell measures that chrome and pads Main, StackNavigator views, and PullToRefresh so their first and last rows stay reachable.", "Add data-pwa-scroll-view to any other scroll container inside the shell, and leave Header and Footer without a background while their chrome overlays.", "Footer keyboardBehavior can leave chrome in place or hide it while the software keyboard is open when PWAProvider is mounted."],
     platformCaveats: ["`--pwa-viewport-height` tracks the visual viewport and shrinks when the software keyboard opens. Anchor chrome with the safe-area padding this component applies rather than `100vh`.", "Safe-area insets are only non-zero with `viewport-fit=cover` on edge-to-edge or installed surfaces. In an ordinary browser tab they resolve to 0."],
     accessibility: "Uses semantic header, main, and footer elements. Provide accessible navigation landmarks inside the chrome regions.",
   },
@@ -251,8 +251,8 @@ export function Header() {
     </NavigationBar>
   )
 }`,
-    anatomy: ["NavigationBar", "Leading", "Title", "Trailing", "BackButton"],
-    notes: ["Inside AppShell, place NavigationBar within AppShell.Header.", "Use BackButton with onClick for history-based navigation or render with your router's Link when the destination is known.", "The render prop follows the Base UI composition convention and preserves the router link's handlers, classes, and ref.", "Long titles truncate without displacing adjacent controls."],
+    anatomy: ["NavigationBar", "Leading", "Title", "Trailing", "Action", "BackButton"],
+    notes: ["variant=\"plain\" removes the bar and overlays content inside AppShell.Header. BackButton and Action then carry their own round surface.", "Inside AppShell, place NavigationBar within AppShell.Header.", "Use BackButton with onClick for history-based navigation or render with your router's Link when the destination is known.", "The render prop follows the Base UI composition convention and preserves the router link's handlers, classes, and ref.", "Long titles truncate without displacing adjacent controls."],
     platformCaveats: ["Back navigation is application-controlled. The OS/browser back gesture and the platform back stack are not managed by this component."],
     accessibility: "The root is a named navigation landmark. BackButton supplies a default Back label when it renders only the built-in icon; use a more specific aria-label when context helps.",
   },
@@ -282,7 +282,7 @@ export function Navigation() {
   )
 }`,
     anatomy: ["TabBar", "TabBar.Item"],
-    notes: ["Inside AppShell, place TabBar within AppShell.Footer.", "Use render={<Link href=\"/search\" />} with Next.js, or render={<NavLink to=\"/search\" />} with React Router. TanStack Router follows the same render pattern.", "Items render buttons by default. href remains available for external links and no-router apps, but performs a document navigation.", "Active items expose aria-current=page. Use three to five stable application destinations."],
+    notes: ["variant is \"default\" for a full-width bar, \"floating\" for an inset capsule, or \"plain\" for no surface. The last two overlay content inside AppShell.Footer.", "labels=\"hidden\" hides labels visually but keeps them as accessible names. activeIcon replaces an item's icon while it is active.", "Inside AppShell, place TabBar within AppShell.Footer.", "Use render={<Link href=\"/search\" />} with Next.js, or render={<NavLink to=\"/search\" />} with React Router. TanStack Router follows the same render pattern.", "Items render buttons by default. href remains available for external links and no-router apps, but performs a document navigation.", "Active items expose aria-current=page. Use three to five stable application destinations."],
     platformCaveats: ["This is web navigation chrome, not native tabs. It does not integrate with OS gesture navigation, and in an installed iOS PWA the home-indicator area must be handled with the footer safe-area inset."],
     accessibility: "Every item requires a visible label. Supply badgeLabel whenever badge conveys information so assistive technology hears what the value means.",
   },

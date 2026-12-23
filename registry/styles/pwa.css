@@ -35,6 +35,71 @@ html[data-pwa-keyboard-open]
   display: none;
 }
 
+/*
+ * Overlay chrome. NavigationBar and TabBar variants other than "default" set
+ * data-chrome="overlay", which lifts their AppShell region over the content.
+ * AppShell publishes each region's measured height; the token-based fallbacks
+ * cover the first server-rendered paint. Header and footer are independent.
+ */
+[data-slot="app-shell"] {
+  --pwa-content-inset-top: 0px;
+  --pwa-content-inset-bottom: 0px;
+}
+
+[data-slot="app-shell"]:has(> [data-slot="app-shell-header"] [data-chrome="overlay"]) {
+  --pwa-content-inset-top: var(
+    --pwa-app-header-height,
+    calc(var(--pwa-navigation-bar-height) + var(--pwa-safe-top))
+  );
+  position: relative;
+}
+
+[data-slot="app-shell"]:has(> [data-slot="app-shell-footer"] [data-chrome="overlay"]) {
+  --pwa-content-inset-bottom: var(
+    --pwa-app-footer-height,
+    calc(var(--pwa-tab-bar-height) + var(--pwa-safe-bottom))
+  );
+  position: relative;
+}
+
+[data-slot="app-shell-header"]:has([data-chrome="overlay"]),
+[data-slot="app-shell-footer"]:has([data-chrome="overlay"]) {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+[data-slot="app-shell-header"]:has([data-chrome="overlay"]) {
+  top: 0;
+}
+
+[data-slot="app-shell-footer"]:has([data-chrome="overlay"]) {
+  bottom: 0;
+}
+
+/* Only the controls take touches; the gaps between them reach the content. */
+:is([data-slot="app-shell-header"], [data-slot="app-shell-footer"]):has([data-chrome="overlay"]) > *,
+[data-slot="navigation-bar"][data-chrome="overlay"] > * {
+  pointer-events: auto;
+}
+
+[data-slot="app-shell-header"] > [data-slot="navigation-bar"][data-chrome="overlay"] {
+  pointer-events: none;
+}
+
+/* The innermost scroll view clears the chrome, so nested ones never double up. */
+[data-slot="app-shell"]:has(> [data-slot="app-shell-header"] [data-chrome="overlay"])
+  [data-pwa-scroll-view]:not(:has([data-pwa-scroll-view])) {
+  padding-top: var(--pwa-content-inset-top);
+  scroll-padding-top: var(--pwa-content-inset-top);
+}
+
+[data-slot="app-shell"]:has(> [data-slot="app-shell-footer"] [data-chrome="overlay"])
+  [data-pwa-scroll-view]:not(:has([data-pwa-scroll-view])) {
+  padding-bottom: var(--pwa-content-inset-bottom);
+  scroll-padding-bottom: var(--pwa-content-inset-bottom);
+}
+
 @supports not (height: 100dvh) {
   :root {
     --pwa-viewport-height: 100vh;

@@ -1,0 +1,95 @@
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const header = (page: Page) => page.locator('[data-slot="app-shell-header"]');
+const footer = (page: Page) => page.locator('[data-slot="app-shell-footer"]');
+
+async function chooseChrome(page: Page, name: "Default" | "Floating" | "Plain") {
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("radio", { name }).check();
+}
+
+async function edges(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("Element is not visible.");
+  return { top: box.y, bottom: box.y + box.height };
+}
+
+async function scrollToEnd(region: Locator) {
+  await region.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo");
+  // Next's development badge sits on top of the first tab.
+  await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
+});
+
+test("default chrome stays docked and leaves scroll views unpadded", async ({ page }) => {
+  await page.getByRole("button", { name: "Activity" }).click();
+  const activity = page.getByTestId("activity-scroll");
+  expect((await edges(activity)).top).toBeCloseTo((await edges(header(page))).bottom, 0);
+  expect((await edges(activity)).bottom).toBeCloseTo((await edges(footer(page))).top, 0);
+  await expect(activity).toHaveCSS("padding-bottom", "0px");
+});
+
+for (const name of ["Floating", "Plain"] as const) {
+  test(`${name} chrome overlays content without hiding its first or last row`, async ({ page }) => {
+    await chooseChrome(page, name);
+    await page.getByRole("button", { name: "Activity" }).click();
+    const activity = page.getByTestId("activity-scroll");
+
+    expect((await edges(activity)).top).toBe(0);
+    expect((await edges(activity)).bottom).toBe(844);
+    expect((await edges(activity.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
+    await scrollToEnd(activity);
+    expect((await edges(activity.getByText("Native-feel checkpoint 22"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+
+    await page.getByRole("button", { name: "Home" }).click();
+    const list = page.getByTestId("demo-refresh");
+    await expect(page.locator('[data-view-key="projects"]')).toHaveCSS("padding-top", "0px");
+    expect((await edges(list.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
+    await scrollToEnd(list);
+    expect((await edges(list.getByRole("button").last())).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  });
+}
+
+test("content insets follow chrome that changes height", async ({ page, context }) => {
+  await chooseChrome(page, "Floating");
+  await page.getByRole("button", { name: "Activity" }).click();
+  const activity = page.getByTestId("activity-scroll");
+  const padding = (side: "Top" | "Bottom") => activity.evaluate((element, key) => Number.parseFloat(getComputedStyle(element)[`padding${key}`]), side);
+  const initialTop = await padding("Top");
+
+  await context.setOffline(true);
+  await expect(page.getByText("Offline demo mode. Your current view still works.")).toBeVisible();
+  await expect.poll(() => padding("Top")).toBeGreaterThan(initialTop + 40);
+  await context.setOffline(false);
+  await expect.poll(() => padding("Top")).toBe(initialTop);
+
+  expect(await padding("Bottom")).toBeGreaterThan(0);
+  await page.evaluate(() => document.documentElement.setAttribute("data-pwa-keyboard-open", ""));
+  await expect.poll(() => padding("Bottom")).toBe(0);
+});
+
+test("touches between plain header controls reach the content", async ({ page }) => {
+  await chooseChrome(page, "Plain");
+  const slotAt = (x: number, y: number) => page.evaluate(([left, top]) => Boolean(document.elementFromPoint(left, top)?.closest('[data-slot="app-shell-main"]')), [x, y]);
+  expect(await slotAt(90, 28)).toBe(true);
+  await expect(page.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Docs", exact: true }).click({ trial: true });
+});
+
+test("hidden tab labels keep their accessible names", async ({ page }) => {
+  await chooseChrome(page, "Plain");
+  await page.getByRole("checkbox", { name: "Show tab labels" }).uncheck();
+  await page.getByRole("button", { name: "Home" }).click();
+  await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
+  const box = await page.getByRole("button", { name: "Home" }).boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+});

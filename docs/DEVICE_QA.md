@@ -28,6 +28,8 @@ Run this checklist against a production build. Record the device, OS/browser ver
 - Content scrolls between fixed application chrome without scrolling the document unexpectedly.
 - Browser-mode and standalone-mode height both recover after rotation.
 - No component assumes a named device or hard-coded phone dimension.
+- With the Floating and Plain navigation styles in the demo, the first and last rows clear the chrome in browser and standalone modes, including after rotation.
+- Floating and plain chrome clears the status bar and home indicator, and stays legible while content scrolls beneath it.
 
 ## Overlays
 
