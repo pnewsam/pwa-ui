@@ -92,21 +92,28 @@ test("clips every phone example to its simulated device corners", async ({ page 
   }
 });
 
-test("has no automatically detectable accessibility violations on core surfaces", async ({ page }) => {
-  for (const path of ["/", "/introduction", "/demo", "/demo/money", "/demo/social", "/test-fixtures/field-notes", "/guides/app-layout", "/components/tab-bar", "/hooks/use-network-status", "/resources/browser-support"]) {
+// One test per page, so that slow machines stay within the time limit.
+for (const path of ["/", "/introduction", "/demo", "/demo/money", "/demo/social", "/test-fixtures/field-notes", "/guides/app-layout", "/components/tab-bar", "/hooks/use-network-status", "/resources/browser-support"]) {
+  test(`${path} has no automatically detectable accessibility violations`, async ({ page }) => {
     await expect(async () => {
       await page.goto(path);
       expect(new URL(page.url()).pathname).toBe(path);
     }).toPass();
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) }))).toEqual([]);
-  }
+  });
+}
 
+test("an open sheet has no automatically detectable accessibility violations", async ({ page }) => {
   await page.goto("/components/bottom-sheet");
-  await page.getByRole("button", { name: "Open bottom sheet" }).click();
-  await expect(page.getByRole("dialog", { name: "Choose a workspace" })).toBeVisible();
-  const overlayResults = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
-  expect(overlayResults.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) }))).toEqual([]);
+  const dialog = page.getByRole("dialog", { name: "Choose a workspace" });
+  // Repeat until the page has hydrated and the button responds.
+  await expect(async () => {
+    if (!await dialog.isVisible()) await page.getByRole("button", { name: "Open bottom sheet" }).click({ timeout: 1000 });
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+  expect(results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) }))).toEqual([]);
 });
 
 test("documents installable hook usage and source", async ({ page }) => {
