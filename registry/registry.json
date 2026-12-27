@@ -147,7 +147,10 @@
       "description": "Router-composable bottom navigation with touch targets, labels, and accessible badges.",
       "dependencies": ["@base-ui/react"],
       "registryDependencies": ["utils", "https://pwaui.com/r/pwa-base.json"],
-      "files": [{ "path": "components/tab-bar/tab-bar.tsx", "type": "registry:component", "target": "components/ui/tab-bar.tsx" }]
+      "files": [
+        { "path": "components/tab-bar/tab-bar.tsx", "type": "registry:component", "target": "components/ui/tab-bar.tsx" },
+        { "path": "components/tab-bar/tab-bar-indicator.tsx", "type": "registry:component", "target": "components/ui/tab-bar-indicator.tsx" }
+      ]
     },
     {
       "name": "bottom-sheet",
