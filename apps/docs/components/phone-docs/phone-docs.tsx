@@ -24,6 +24,10 @@ function viewFromHash(): PanelView | null {
   return getDoc(id) ? { kind: "doc", slug: id } : null;
 }
 
+function pathFor(app: DemoAppId) {
+  return demoApps.find(({ id }) => id === app)?.path ?? demoApps[0].path;
+}
+
 function appFromHash() {
   return demoApps.find(({ id }) => id === window.location.hash.slice(1))?.id;
 }
@@ -41,6 +45,7 @@ export function PhoneDocs() {
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const revealRef = React.useRef<AbortController | null>(null);
   const titleRef = React.useRef<HTMLElement>(null);
+  const switcherRef = React.useRef<HTMLFieldSetElement>(null);
   /** Which app the phone shows. Listeners inside the phone read the ref. */
   const [app, setApp] = React.useState<DemoAppId>(demoApps[0].id);
   const appRef = React.useRef(app);
@@ -87,8 +92,7 @@ export function PhoneDocs() {
     revealRef.current?.abort();
     show(null);
     // Replacing the page inside the phone keeps the browser's back button for this page.
-    const path = demoApps.find(({ id }) => id === next)?.path;
-    if (path) frameRef.current?.contentWindow?.location.replace(path);
+    frameRef.current?.contentWindow?.location.replace(pathFor(next));
   }, [show]);
 
   const chooseApp = React.useCallback((next: DemoAppId) => {
@@ -144,6 +148,8 @@ export function PhoneDocs() {
       const frameWindow = frame?.contentWindow;
       const frameDocument = frame?.contentDocument;
       if (!frameWindow || !frameDocument || frameDocument.URL === "about:blank") return;
+      // The previous app stays in place until the next one has loaded.
+      if (frameWindow.location.pathname !== pathFor(appRef.current)) return;
       const controller = new AbortController();
       const options = { capture: true, signal: controller.signal };
       const media = window.matchMedia(desktop);
@@ -201,7 +207,9 @@ export function PhoneDocs() {
       if (hasLoadedRef.current) return;
       hasLoadedRef.current = true;
       const initial = viewFromHash();
-      const initialApp = appFromHash();
+      // The switcher may have been used before this page was ready to respond.
+      const chosen = switcherRef.current?.querySelector<HTMLInputElement>("input:checked")?.value;
+      const initialApp = appFromHash() ?? demoApps.find(({ id }) => id === chosen)?.id;
       if (initial) navigate(initial);
       else if (initialApp && initialApp !== appRef.current) loadApp(initialApp);
     }
@@ -213,6 +221,8 @@ export function PhoneDocs() {
       detach?.();
       clearTimeout(timerRef.current);
       revealRef.current?.abort();
+      // In development, React runs this effect twice. Start over the second time.
+      hasLoadedRef.current = false;
     };
   }, [chooseApp, loadApp, navigate, scheduleTarget, show]);
 
@@ -274,7 +284,7 @@ export function PhoneDocs() {
       <header aria-label="PWA UI" className="pd-title" ref={titleRef}>
         <h1>PWA UI</h1>
         <p>React components for web apps that feel installed.</p>
-        <fieldset className="pd-apps">
+        <fieldset className="pd-apps" ref={switcherRef}>
           <legend className="sr-only">Example app</legend>
           {demoApps.map(({ id, label }) => (
             <label key={id}><input checked={app === id} name="example-app" onChange={() => chooseApp(id)} type="radio" value={id} />{label}</label>

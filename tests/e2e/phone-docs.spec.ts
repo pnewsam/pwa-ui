@@ -178,6 +178,22 @@ test.describe("desktop", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
+  test("choosing an app before the page is ready still opens it", async ({ page }) => {
+    await page.goto("about:blank");
+    // Hold the scripts back, as a slow connection would, until the choice is made.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/*.js*", async (route) => {
+      if (route.request().frame() === page.mainFrame()) await held;
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "commit" });
+    await page.getByRole("radio", { name: "Social" }).check();
+    release();
+    await expect(page.frameLocator(phone).getByRole("button", { name: "New post" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Social" })).toBeChecked();
+  });
+
   test("the back button leaves the page rather than going back through apps", async ({ page }) => {
     await page.goto("/introduction");
     await page.getByRole("link", { name: /PWA UI.*home/ }).click();
