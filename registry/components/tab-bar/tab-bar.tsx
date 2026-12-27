@@ -4,38 +4,26 @@ import { useRender } from "@base-ui/react/use-render";
 import { cn } from "@/lib/utils";
 import { TabBarIndicator } from "./tab-bar-indicator";
 
-export type TabBarVariant = "default" | "floating" | "plain";
-
 export type TabBarProps = React.ComponentPropsWithoutRef<"nav"> & {
-  /**
-   * "default" is a full-width bar. "floating" is an inset capsule and "plain"
-   * has no surface; both overlay content inside AppShell.Footer.
-   */
-  variant?: TabBarVariant;
   /** "hidden" keeps labels available to assistive technology only. */
   labels?: "visible" | "hidden";
 };
 
-const overlayMargin = "mx-auto mb-[max(0px,calc(0.75rem-var(--pwa-safe-bottom,0px)))]";
-
-const variantClassNames: Record<TabBarVariant, string> = {
-  default: "min-h-[var(--pwa-tab-bar-height,4rem)] border-t border-border/70 bg-background/94 px-3 py-2 backdrop-blur-xl",
-  floating: `${overlayMargin} w-fit max-w-[calc(100%-2rem)] auto-cols-[minmax(0,5.5rem)] rounded-full border border-border/70 bg-background/80 p-1 shadow-lg backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-background`,
-  plain: `${overlayMargin} w-full max-w-sm px-4 pt-1`,
-};
-
-export function TabBarRoot({ variant = "default", labels = "visible", className, children, ...props }: TabBarProps) {
+/** A floating capsule. Inside AppShell.Footer it overlays the content. */
+export function TabBarRoot({ labels = "visible", className, children, ...props }: TabBarProps) {
   return (
     <nav
       aria-label="Primary"
       data-slot="tab-bar"
-      data-variant={variant}
-      data-chrome={variant === "default" ? undefined : "overlay"}
+      data-chrome="overlay"
       data-labels={labels}
-      className={cn("group/tab-bar relative grid auto-cols-fr grid-flow-col items-center gap-1", variantClassNames[variant], className)}
+      className={cn(
+        "group/tab-bar relative mx-auto mb-[max(0px,calc(0.75rem-var(--pwa-safe-bottom,0px)))] grid w-fit max-w-[calc(100%-2rem)] auto-cols-[minmax(0,5.5rem)] grid-flow-col items-center gap-1 rounded-full border border-border/70 bg-background/80 p-1 shadow-lg backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:bg-background",
+        className,
+      )}
       {...props}
     >
-      <TabBarIndicator className="pointer-events-none absolute left-0 top-0 rounded-[0.625rem] bg-accent/55 transition-[transform,width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] group-data-[chrome=overlay]/tab-bar:rounded-full group-data-[chrome=overlay]/tab-bar:bg-foreground/8 motion-reduce:transition-none" />
+      <TabBarIndicator className="pointer-events-none absolute left-0 top-0 rounded-full bg-foreground/8 transition-[transform,width] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none" />
       {children}
     </nav>
   );
@@ -73,9 +61,8 @@ export function TabBarItem({ icon, activeIcon, label, active = false, badge, bad
       <span className="max-w-full truncate text-[length:var(--pwa-tab-label-size,0.65rem)] font-medium leading-tight group-data-[labels=hidden]/tab-bar:sr-only">{label}</span>
     </>
   );
-  const baseClassName = "relative flex min-h-12 min-w-[var(--pwa-touch-target,2.75rem)] cursor-pointer flex-col items-center justify-center gap-1 rounded-[0.625rem] px-2 py-1 text-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.98] active:bg-accent data-[active]:bg-accent/55 data-[active]:text-foreground disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100";
-  const overlayClassName = "group-data-[chrome=overlay]/tab-bar:rounded-full group-data-[chrome=overlay]/tab-bar:data-[active]:bg-foreground/8 group-data-[indicator]/tab-bar:data-[active]:!bg-transparent group-data-[variant=floating]/tab-bar:min-h-13 group-data-[variant=floating]/tab-bar:py-1.5 group-data-[variant=plain]/tab-bar:w-18 group-data-[variant=plain]/tab-bar:justify-self-center group-data-[chrome=overlay]/tab-bar:group-data-[labels=hidden]/tab-bar:min-h-11";
-  const classes = cn(baseClassName, overlayClassName, typeof className === "function" ? className({ active }) : className);
+  const baseClassName = "relative flex min-h-13 group-data-[labels=hidden]/tab-bar:min-h-11 min-w-[var(--pwa-touch-target,2.75rem)] cursor-pointer flex-col items-center justify-center gap-1 rounded-full px-2 py-1.5 text-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.98] active:bg-accent data-[active]:bg-foreground/8 group-data-[indicator]/tab-bar:data-[active]:!bg-transparent data-[active]:text-foreground disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100";
+  const classes = cn(baseClassName, typeof className === "function" ? className({ active }) : className);
 
   return useRender<TabBarItemState, HTMLElement>({
     defaultTagName: href ? "a" : "button",

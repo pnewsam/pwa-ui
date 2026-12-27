@@ -36,8 +36,8 @@ html[data-pwa-keyboard-open]
 }
 
 /*
- * Overlay chrome. NavigationBar and TabBar variants other than "default" set
- * data-chrome="overlay", which lifts their AppShell region over the content.
+ * Overlay chrome. NavigationBar and TabBar set data-chrome="overlay", which
+ * lifts their AppShell region over the content. Custom chrome can set it too.
  * AppShell publishes each region's measured height; the token-based fallbacks
  * cover the first server-rendered paint. Header and footer are independent.
  */

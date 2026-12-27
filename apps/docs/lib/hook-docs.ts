@@ -53,7 +53,7 @@ export function TabbedScreen() {
   return (
     <AppShell>
       <AppShell.Main className="overflow-hidden">
-        <div ref={scroll.ref} className="h-full overflow-y-auto">
+        <div ref={scroll.ref} data-pwa-scroll-view="" className="h-full overflow-y-auto">
           <TabContent tab={activeTab} />
         </div>
       </AppShell.Main>

@@ -32,11 +32,11 @@ The root uses the shared viewport-height token with a `100dvh` fallback and cons
 
 ### Overlay chrome
 
-A `NavigationBar` or `TabBar` with a `variant` other than `default` overlays the content instead of sitting beside it. Set the variant on the bar only: AppShell lifts that region, fades content out beneath it, and publishes its measured height as `--pwa-content-inset-top` or `--pwa-content-inset-bottom`. The two edges are independent.
+`NavigationBar` and `TabBar` overlay the content instead of sitting beside it. They need no configuration: AppShell lifts each region, fades content out beneath it, and publishes its measured height as `--pwa-content-inset-top` or `--pwa-content-inset-bottom`. The two edges are independent.
 
 `AppShell.Main`, `StackNavigator` views, and `PullToRefresh` pad themselves by those insets, so the first and last rows stay reachable. Add `data-pwa-scroll-view` to any other element that scrolls inside the shell. Only the innermost scroll view is padded. The inset replaces that element's own vertical padding, so put additive spacing on a child.
 
-Do not give `AppShell.Header` or `AppShell.Footer` a background while their chrome overlays. The layout uses `:has()`; browsers without it keep the regions docked.
+Do not give `AppShell.Header` or `AppShell.Footer` a background, so content shows through. Custom chrome can opt in with `data-chrome="overlay"`. The layout uses `:has()`; browsers without it place the regions beside the content.
 
 For a full-screen application, import `pwa-base` and opt into document containment so the outer page cannot become a second scroll region:
 
@@ -171,11 +171,11 @@ Purpose: render mobile application top chrome without owning routing.
 
 The three-column grid keeps the title centered even when leading and trailing controls differ in width. Place NavigationBar inside `AppShell.Header` when using the two together. For router links, compose `BackButton` with the router link through its `render` prop so client-side navigation, handlers, classes, and refs are preserved.
 
-`variant="plain"` removes the bar. `BackButton` and `NavigationBar.Action` then carry their own round surface, and touches between them reach the content. Use `Action` for leading and trailing buttons so they follow the variant.
+There is no bar surface. `BackButton` and `NavigationBar.Action` carry their own round surface, and touches between them reach the content. Use `Action` for leading and trailing buttons.
 
 ## TabBar
 
-Purpose: provide fixed or sticky application navigation without importing a router.
+Purpose: provide floating application navigation without importing a router.
 
 ```tsx
 <TabBar>
@@ -187,7 +187,7 @@ Purpose: provide fixed or sticky application navigation without importing a rout
 
 Items render buttons by default or anchors when `href` is supplied. Place TabBar inside `AppShell.Footer` when using the two together. Active items expose `aria-current="page"`; badges remain part of the accessible name.
 
-- `variant="default"` is a full-width bar, `"floating"` an inset capsule, and `"plain"` has no surface. The last two overlay content inside AppShell.
+- The bar is a floating capsule that overlays content inside AppShell. Tabs shrink together so five fit a narrow phone.
 - `labels="hidden"` hides labels visually and keeps them as accessible names. Visible labels are the default because icons alone are harder to understand.
 - The highlight slides to the active item, and moves without animation when the user prefers reduced motion.
 - `activeIcon` on an item replaces `icon` while it is active, such as a filled version.

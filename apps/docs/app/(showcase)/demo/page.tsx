@@ -20,14 +20,7 @@ import { useScrollRestoration } from "../../../../../registry/hooks/use-scroll-r
 import { useServiceWorkerUpdate } from "../../../../../registry/hooks/use-service-worker-update";
 
 type DemoTab = "home" | "activity" | "settings";
-type DemoChrome = "default" | "floating" | "plain";
 type DemoStyle = "classic" | "soft";
-
-const chromeOptions: { value: DemoChrome; label: string }[] = [
-  { value: "default", label: "Default" },
-  { value: "floating", label: "Floating" },
-  { value: "plain", label: "Plain" },
-];
 
 const styleOptions: { value: DemoStyle; label: string }[] = [
   { value: "classic", label: "Classic" },
@@ -71,7 +64,7 @@ function PageHeading({ title, eyebrow, hint, href, className = "" }: {
   return (
     <div className={`px-5 pb-5 pt-6 ${className}`}>
       {eyebrow ? <p className={`mb-1 text-muted-foreground ${secondaryText}`}>{eyebrow}</p> : null}
-      <h1 className="text-[1.875rem] font-semibold leading-tight tracking-[-0.035em]">{title}</h1>
+      <h1 className="text-[1.875rem] font-semibold leading-tight tracking-[-0.015em]">{title}</h1>
       <Link className={`mt-1.5 block rounded-sm leading-snug outline-none focus-visible:ring-2 focus-visible:ring-ring ${secondaryText}`} href={href}>
         {/* The site-wide link color would override a class on the link itself. */}
         <span className="text-muted-foreground">
@@ -187,9 +180,7 @@ function NoteSheet() {
 type AppearanceSettings = {
   style: DemoStyle;
   onStyleChange: (style: DemoStyle) => void;
-  chrome: DemoChrome;
   showLabels: boolean;
-  onChromeChange: (chrome: DemoChrome) => void;
   onShowLabelsChange: (showLabels: boolean) => void;
   sideMenu: boolean;
   onSideMenuChange: (sideMenu: boolean) => void;
@@ -260,11 +251,10 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-function AppearancePicker({ style, chrome, showLabels, sideMenu, onStyleChange, onChromeChange, onShowLabelsChange, onSideMenuChange }: AppearanceSettings) {
+function AppearancePicker({ style, showLabels, sideMenu, onStyleChange, onShowLabelsChange, onSideMenuChange }: AppearanceSettings) {
   return (
     <div className={`grid gap-5 p-4 ${surface}`}>
       <Segmented legend="Style" name="demo-style" onChange={onStyleChange} options={styleOptions} value={style} />
-      <Segmented legend="Tab bar" name="demo-chrome" onChange={onChromeChange} options={chromeOptions} value={chrome} />
       <Toggle checked={showLabels} label="Show tab labels" onChange={onShowLabelsChange} />
       <Toggle checked={sideMenu} label="Side menu" onChange={onSideMenuChange} />
     </div>
@@ -347,7 +337,6 @@ export default function DemoPage() {
   const [projects, setProjects] = React.useState(initialProjects);
   const [refreshCount, setRefreshCount] = React.useState(0);
   const [style, setStyle] = React.useState<DemoStyle>("soft");
-  const [chrome, setChrome] = React.useState<DemoChrome>("floating");
   const [showLabels, setShowLabels] = React.useState(true);
   const [sideMenu, setSideMenu] = React.useState(true);
   const network = useNetworkStatus();
@@ -385,18 +374,16 @@ export default function DemoPage() {
     },
     ...(selected ? [{ key: selected.id, label: selected.title, content: <ProjectDetail project={selected} /> }] : []),
   ];
-  // The page background shows through overlay chrome, so only docked chrome paints its own.
-  const docked = chrome === "default";
   const title = selected ? selected.title : tab === "home" ? "PWA UI Demo" : tab === "activity" ? "Activity" : "Settings";
 
   return (
     <div className="relative h-full w-full sm:h-[min(52rem,calc(100dvh-3rem))] sm:max-w-[27rem] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-zinc-300 sm:shadow-[0_24px_80px_rgb(0_0_0/0.16)]" data-pwa-style={style === "soft" ? "soft" : undefined} data-testid="demo-frame">
       {/* On a detail screen the left-edge swipe goes back, so it must not open the menu. */}
       <SideMenu edgeSwipe={sideMenu && !selected}>
-            <AppShell className={docked ? "h-full bg-zinc-50" : "h-full"}>
-              <AppShell.Header className={docked ? "bg-background" : undefined}>
+            <AppShell className="h-full">
+              <AppShell.Header>
                 {network.status === "offline" ? <p className="flex min-h-11 items-center justify-center border-b border-border/70 bg-muted px-4 py-2 text-center text-sm text-muted-foreground" role="status">Offline demo mode. Your current view still works.</p> : null}
-                <NavigationBar variant={docked ? "default" : "plain"}>
+                <NavigationBar>
                   <NavigationBar.Leading>
                     {selected ? <NavigationBar.BackButton aria-label="Back to projects" onClick={() => setSelected(null)} /> : sideMenu ? <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} /> : null}
                   </NavigationBar.Leading>
@@ -408,12 +395,12 @@ export default function DemoPage() {
                 {tab === "home" ? <StackNavigator backGesture="auto" entries={entries} onPop={() => setSelected(null)} /> : null}
                 {tab === "home" ? null : (
                   <section className="h-full overflow-y-auto" data-pwa-scroll-view="" data-testid={`${tab}-scroll`} ref={tabScrollRef}>
-                    {tab === "activity" ? <ActivityTab /> : <SettingsTab chrome={chrome} onChromeChange={setChrome} onShowLabelsChange={setShowLabels} onSideMenuChange={setSideMenu} onStyleChange={setStyle} showLabels={showLabels} sideMenu={sideMenu} style={style} />}
+                    {tab === "activity" ? <ActivityTab /> : <SettingsTab onShowLabelsChange={setShowLabels} onSideMenuChange={setSideMenu} onStyleChange={setStyle} showLabels={showLabels} sideMenu={sideMenu} style={style} />}
                   </section>
                 )}
               </AppShell.Main>
-              <AppShell.Footer keyboardBehavior="hide" className={docked ? "bg-background" : undefined}>
-                <TabBar labels={showLabels ? "visible" : "hidden"} variant={chrome}>
+              <AppShell.Footer keyboardBehavior="hide">
+                <TabBar labels={showLabels ? "visible" : "hidden"}>
                   <TabBar.Item active={tab === "home"} icon={<Home />} label="Home" onClick={() => selectTab("home")} />
                   <TabBar.Item active={tab === "activity"} icon={<Inbox />} label="Activity" onClick={() => selectTab("activity")} />
                   <TabBar.Item active={tab === "settings"} icon={<Settings />} label="Settings" onClick={() => selectTab("settings")} />

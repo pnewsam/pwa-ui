@@ -39,7 +39,7 @@ export function TabBarIndicator({ className }: { className?: string }) {
     const mutation = new MutationObserver(place);
     place();
     resize.observe(bar);
-    mutation.observe(bar, { attributeFilter: ["data-active", "data-variant", "data-labels"], childList: true, subtree: true });
+    mutation.observe(bar, { attributeFilter: ["data-active", "data-labels"], childList: true, subtree: true });
     return () => {
       resize.disconnect();
       mutation.disconnect();

@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata = createPageMetadata(
   "Styles",
-  "Restyle every PWA UI component at once with a style, and choose structure per component with variants.",
+  "Restyle every PWA UI component at once with a style, and adjust single components with props.",
   "/guides/styles",
 );
 
@@ -41,13 +41,13 @@ export default function StylesGuidePage() {
       </header>
 
       <section className="docs-section" id="which">
-        <h2>Style, variant, or theme</h2>
+        <h2>Style, prop, or theme</h2>
         <ul>
           <li><strong>Style:</strong> looks the same across the whole app, such as corners, shadows, and type size.</li>
-          <li><strong>Variant:</strong> changes one component&apos;s structure, such as a floating TabBar. Set it with a prop.</li>
+          <li><strong>Prop:</strong> changes one component, such as hiding TabBar labels.</li>
           <li><strong>Theme:</strong> colors and dark mode. These come from your shadcn tokens.</li>
         </ul>
-        <p>Compare styles and variants under Settings in the <a href="/demo">demo</a>.</p>
+        <p>Compare styles under Settings in the <a href="/demo">demo</a>.</p>
       </section>
 
       <section className="docs-section" id="soft">

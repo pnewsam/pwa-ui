@@ -86,15 +86,11 @@ export function ApplicationLayout({ children }) {
   )
 }`;
 
-const overlayExample = `<AppShell>
-  <AppShell.Header>
-    <NavigationBar variant="plain">...</NavigationBar>
-  </AppShell.Header>
-  <AppShell.Main>{children}</AppShell.Main>
-  <AppShell.Footer keyboardBehavior="hide">
-    <TabBar variant="floating">...</TabBar>
-  </AppShell.Footer>
-</AppShell>`;
+const scrollViewExample = `<AppShell.Main className="overflow-hidden">
+  <div data-pwa-scroll-view className="h-full overflow-y-auto">
+    {children}
+  </div>
+</AppShell.Main>`;
 
 const stateDrivenStack = `"use client"
 
@@ -192,15 +188,15 @@ export default function AppLayoutGuidePage() {
       </section>
 
       <section className="docs-section" id="overlay-chrome">
-        <h2>Overlay the navigation</h2>
-        <p>Set <code>variant</code> on NavigationBar or TabBar to float it over the content. AppShell measures the chrome and pads the scroll view, so the first and last rows stay reachable when a banner appears or the keyboard hides the footer.</p>
-        <CodeBlock code={overlayExample} language="tsx" label="application-layout.tsx" />
+        <h2>Content behind the navigation</h2>
+        <p>NavigationBar and TabBar float over the content. AppShell measures them and pads the scroll view, so the first and last rows stay reachable when a banner appears or the keyboard hides the footer.</p>
         <ul>
-          <li><code>AppShell.Main</code>, StackNavigator views, and PullToRefresh are padded automatically. Add <code>data-pwa-scroll-view</code> to any other scroll container inside the shell.</li>
+          <li><code>AppShell.Main</code>, StackNavigator views, and PullToRefresh are padded automatically. Add <code>data-pwa-scroll-view</code> to any other scroll container inside the shell, as shown below.</li>
           <li>The inset replaces the scroll view&apos;s own vertical padding. Put additive spacing on a child element.</li>
-          <li>Leave <code>AppShell.Header</code> and <code>AppShell.Footer</code> without a background while their chrome overlays.</li>
+          <li>Leave <code>AppShell.Header</code> and <code>AppShell.Footer</code> without a background so content shows through.</li>
         </ul>
-        <p>Compare the variants under Settings in the <a href="/demo">demo</a>.</p>
+        <CodeBlock code={scrollViewExample} language="tsx" label="Custom scroll container" />
+        <p>See it in the <a href="/demo">demo</a>.</p>
       </section>
 
       <section className="docs-section" id="safe-areas">
