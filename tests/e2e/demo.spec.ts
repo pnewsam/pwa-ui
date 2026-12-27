@@ -129,22 +129,31 @@ for (const { name, path, trigger } of [
     await page.mouse.move(195, box.y + 10);
     await page.mouse.down();
     await page.mouse.move(195, box.y + 10 + distance, { steps: 10 });
-    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await expect.poll(async () => (await sheet.boundingBox())?.y ?? 0).toBeGreaterThan(box.y + distance / 2);
     const released = (await sheet.boundingBox())?.y ?? 0;
-    expect(released).toBeGreaterThan(box.y + distance / 2);
+    // Observe the transition itself. Sampling frames misses it on slow machines.
     await sheet.evaluate((element) => {
-      const tops: number[] = [];
-      (window as unknown as { sheetTops: number[] }).sheetTops = tops;
-      const sample = () => {
-        if (!element.isConnected) return;
-        tops.push(element.getBoundingClientRect().top);
-        requestAnimationFrame(sample);
-      };
-      requestAnimationFrame(sample);
+      element.addEventListener("transitionrun", (event) => {
+        if (event.target !== element || (event as TransitionEvent).propertyName !== "transform") return;
+        const slide = element.getAnimations().find((animation) => (animation as CSSTransition).transitionProperty === "transform");
+        if (!slide) return;
+        slide.pause();
+        const top = (time: number) => {
+          slide.currentTime = time;
+          return element.getBoundingClientRect().top;
+        };
+        const duration = Number(slide.effect?.getComputedTiming().duration);
+        (window as unknown as { slide: object }).slide = { start: top(0), middle: top(duration / 2), end: top(duration - 0.01), duration };
+        slide.play();
+      });
     });
     await page.mouse.up();
     await expect(sheet).toBeHidden();
-    const tops = await page.evaluate(() => (window as unknown as { sheetTops: number[] }).sheetTops);
-    expect(tops.some((top) => top > released + 5 && top < 844 - 5)).toBe(true);
+    const slide = await page.evaluate(() => (window as unknown as { slide?: { start: number; middle: number; end: number; duration: number } }).slide);
+    if (!slide) throw new Error("The sheet closed without sliding.");
+    expect(slide.duration).toBeGreaterThan(0);
+    expect(Math.abs(slide.start - released)).toBeLessThan(5);
+    expect(slide.middle).toBeGreaterThan(released + 5);
+    expect(slide.end).toBeGreaterThan(slide.middle);
   });
 }
