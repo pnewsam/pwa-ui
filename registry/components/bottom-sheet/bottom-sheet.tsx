@@ -57,13 +57,13 @@ export function BottomSheetContent({
           <Drawer.Popup
             data-slot="bottom-sheet-content"
             className={cn(
-              "pointer-events-auto relative flex max-h-[min(92dvh,56rem)] w-full flex-col overflow-hidden rounded-b-[var(--pwa-sheet-bottom-radius,0px)] rounded-t-[var(--pwa-sheet-radius,1.75rem)] border border-border/80 bg-background text-foreground shadow-[0_-18px_60px_rgb(0_0_0/0.18)] outline-none transition-[transform,translate] duration-[calc(var(--drawer-swipe-strength,1)*300ms)] ease-[cubic-bezier(0.32,0.72,0,1)] data-[ending-style]:translate-y-[calc(100%+var(--pwa-sheet-inset,0px))] data-[starting-style]:translate-y-[calc(100%+var(--pwa-sheet-inset,0px))] data-[swiping]:duration-0 motion-reduce:transition-none sm:max-w-xl",
+              "pointer-events-auto relative flex max-h-[min(92dvh,56rem)] w-full flex-col overflow-hidden rounded-b-[var(--pwa-sheet-bottom-radius,0px)] rounded-t-[var(--pwa-sheet-radius,1.75rem)] border border-border/80 bg-background text-foreground shadow-[0_-18px_60px_rgb(0_0_0/0.18)] outline-none transition-transform duration-[calc(var(--drawer-swipe-strength,1)*300ms)] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none sm:max-w-xl",
+              // Keep every position in `transform`, and apply the closed one only once the swipe ends.
+              // Otherwise a released sheet jumps shut instead of sliding on from under the finger.
+              "[transform:translateY(calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px)))] [&[data-ending-style]:not([data-swiping])]:[transform:translateY(calc(100%+var(--pwa-sheet-inset,0px)))] data-[starting-style]:[transform:translateY(calc(100%+var(--pwa-sheet-inset,0px)))]",
               className,
             )}
-            style={{
-              transform: "translateY(calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)))",
-              ...style,
-            }}
+            style={style}
             {...props}
           >
             {showHandle ? (

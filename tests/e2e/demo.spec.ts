@@ -110,3 +110,55 @@ test("keeps showcase navigation functional with reduced motion", async ({ page }
   await page.getByRole("button", { name: "Back to projects" }).click();
   await expect(stack).toHaveAttribute("data-depth", "1");
 });
+
+for (const { name, path, trigger } of [
+  { name: "BottomSheet", path: "/components/bottom-sheet", trigger: '[data-slot="bottom-sheet-trigger"]' },
+  { name: "ActionSheet", path: "/components/action-sheet", trigger: '[data-slot="bottom-sheet-trigger"]' },
+]) {
+  test(`${name} slides away from where a closing swipe is released`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.locator(trigger).first().click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toBeVisible();
+    // Wait for the open position itself: the opening animation may not have started yet.
+    await expect.poll(async () => {
+      const opened = await sheet.boundingBox();
+      return opened ? Math.round(opened.y + opened.height) : 0;
+    }).toBe(844);
+    const box = await sheet.boundingBox();
+    if (!box) throw new Error("The sheet is not visible.");
+
+    const distance = box.height * 0.6;
+    await page.mouse.move(195, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(195, box.y + 10 + distance, { steps: 10 });
+    await expect.poll(async () => (await sheet.boundingBox())?.y ?? 0).toBeGreaterThan(box.y + distance / 2);
+    const released = (await sheet.boundingBox())?.y ?? 0;
+    // Read the transition as soon as the release is handled. A fast swipe slides for well under
+    // 100ms, so a slow machine can finish it before drawing a frame or firing transition events.
+    await sheet.evaluate((element) => {
+      window.addEventListener("pointerup", () => {
+        const slide = element.getAnimations().find((animation) => (animation as CSSTransition).transitionProperty === "transform");
+        if (!slide) return;
+        slide.pause();
+        const top = (time: number) => {
+          slide.currentTime = time;
+          return element.getBoundingClientRect().top;
+        };
+        const duration = Number(slide.effect?.getComputedTiming().duration);
+        (window as unknown as { slide: object }).slide = { start: top(0), middle: top(duration / 2), end: top(duration - 0.01), duration };
+        slide.currentTime = 0;
+        slide.play();
+      }, { once: true });
+    });
+    await page.mouse.up();
+    await expect(sheet).toBeHidden();
+    const slide = await page.evaluate(() => (window as unknown as { slide?: { start: number; middle: number; end: number; duration: number } }).slide);
+    if (!slide) throw new Error("The sheet closed without sliding.");
+    expect(slide.duration).toBeGreaterThan(0);
+    expect(Math.abs(slide.start - released)).toBeLessThan(5);
+    expect(slide.middle).toBeGreaterThan(released + 5);
+    expect(slide.end).toBeGreaterThan(slide.middle);
+  });
+}
