@@ -4,6 +4,9 @@
   "private": true,
   "license": "MIT",
   "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "dev": "pnpm --filter @pwa-ui/docs dev",
     "build": "pnpm registry:build && pnpm --filter @pwa-ui/docs build",
@@ -20,7 +23,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
-    "react": "^19.3.0"
+    "react": "^19.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

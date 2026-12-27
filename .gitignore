@@ -13,3 +13,4 @@ test-results
 .env*
 !.env.example
 apps/docs/public/sw.js
+.vinext/
