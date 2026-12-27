@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
+import "@fontsource-variable/inter/index.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

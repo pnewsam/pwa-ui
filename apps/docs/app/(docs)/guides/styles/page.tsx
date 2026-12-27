@@ -47,7 +47,7 @@ export default function StylesGuidePage() {
           <li><strong>Prop:</strong> changes one component, such as hiding TabBar labels.</li>
           <li><strong>Theme:</strong> colors and dark mode. These come from your shadcn tokens.</li>
         </ul>
-        <p>Compare styles under Settings in the <a href="/demo">demo</a>.</p>
+        <p>Compare styles under Account in the <a href="/demo/money">money app</a>.</p>
       </section>
 
       <section className="docs-section" id="soft">

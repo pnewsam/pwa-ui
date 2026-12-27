@@ -40,7 +40,7 @@ async function drag(page: Page, from: number, to: number) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize(viewport);
-  await page.goto("/demo");
+  await page.goto("/test-fixtures/field-notes");
   // Next's development badge sits on top of the first tab.
   await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
   await page.getByRole("button", { name: "Settings" }).click();

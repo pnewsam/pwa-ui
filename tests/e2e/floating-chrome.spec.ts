@@ -17,7 +17,7 @@ async function scrollToEnd(region: Locator) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/demo");
+  await page.goto("/test-fixtures/field-notes");
   // Next's development badge sits on top of the first tab.
   await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
 });

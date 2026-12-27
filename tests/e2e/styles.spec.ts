@@ -14,7 +14,7 @@ async function openNote(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize(viewport);
-  await page.goto("/demo");
+  await page.goto("/test-fixtures/field-notes");
   // Next's development badge sits on top of the first tab.
   await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
 });
@@ -63,7 +63,7 @@ test("leaving the demo removes its style from the document", async ({ page }) =>
 });
 
 test("styled pages have no detectable accessibility violations", async ({ page }) => {
-  for (const path of ["/demo", "/guides/styles", "/components/list"]) {
+  for (const path of ["/test-fixtures/field-notes", "/guides/styles", "/components/list"]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);

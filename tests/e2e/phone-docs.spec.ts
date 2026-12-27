@@ -14,7 +14,7 @@ test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#money");
     await expect(page.frameLocator(phone).locator('[data-slot="tab-bar"]')).toBeVisible();
   });
 
@@ -68,7 +68,7 @@ test.describe("desktop", () => {
       return ((await popup.boundingBox())?.y ?? 0) - ((title?.y ?? 0) + (title?.height ?? 0));
     };
     await expect(async () => {
-      await page.frameLocator(phone).getByText("Field Notes").hover();
+      await page.frameLocator(phone).getByText("Money", { exact: true }).hover();
       await expect(popup.locator("h2")).toHaveText("NavigationBar", { timeout: 500 });
     }).toPass();
     expect(await clearance()).toBeGreaterThan(0);
@@ -119,7 +119,7 @@ test.describe("desktop", () => {
     await page.getByRole("button", { name: "All components" }).click();
     await page.getByRole("button", { name: /^StackNavigator/ }).click();
     await expect(app.locator('[data-slot="bottom-sheet-content"]')).toHaveCount(0);
-    await expect(app.getByRole("button", { name: "Back to projects" })).toBeVisible();
+    await expect(app.getByRole("button", { name: "Back to payments" })).toBeVisible();
     await expect(page.locator(".pd-popup h2")).toHaveText("StackNavigator");
   });
 
@@ -153,15 +153,50 @@ test.describe("desktop", () => {
     await expect(page.getByRole("complementary", { name: "TabBar" })).toBeVisible();
   });
 
-  test("documentation links in the app open the panel, not a page inside the phone", async ({ page }) => {
+  test("links in the app open the panel or another example, not a page inside the phone", async ({ page }) => {
     const app = page.frameLocator(phone);
-    await expect(page.locator(".pd-actions")).toBeVisible();
-    await expect(async () => {
-      if (!await app.getByRole("dialog", { name: "Menu" }).isVisible()) await app.getByRole("button", { name: "Open menu" }).click({ timeout: 1000 });
-      await app.getByRole("link", { name: "Documentation" }).click({ timeout: 1000 });
-      await expect(page.getByRole("complementary", { name: "Components" })).toBeVisible({ timeout: 1000 });
-    }).toPass();
+    await app.getByRole("button", { name: "Account" }).click();
+    await app.getByRole("link", { name: "Documentation" }).click();
+    await expect(page.getByRole("complementary", { name: "Components" })).toBeVisible();
     await expect(app.locator('[data-slot="tab-bar"]')).toBeVisible();
+
+    await app.getByRole("link", { name: "Social" }).click();
+    await expect(page.getByRole("radio", { name: "Social" })).toBeChecked();
+    await expect(app.getByRole("button", { name: "New post" })).toBeVisible();
+  });
+
+  test("the switcher changes the app, and the address remembers it", async ({ page }) => {
+    const app = page.frameLocator(phone);
+    await page.getByRole("radio", { name: "Social" }).check();
+    await expect(app.getByRole("button", { name: "New post" })).toBeVisible();
+    await expect(page).toHaveURL(/#social$/);
+    await page.reload();
+    await expect(app.getByRole("button", { name: "New post" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Social" })).toBeChecked();
+    await page.getByRole("radio", { name: "AI chat" }).check();
+    await expect(app.getByRole("textbox", { name: "Message" })).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("the back button leaves the page rather than going back through apps", async ({ page }) => {
+    await page.goto("/introduction");
+    await page.getByRole("link", { name: /PWA UI.*home/ }).click();
+    const app = page.frameLocator(phone);
+    await expect(app.getByRole("textbox", { name: "Message" })).toBeVisible();
+    await expect(async () => {
+      await page.getByRole("radio", { name: "Money" }).check();
+      await expect(app.getByTestId("balance")).toBeVisible({ timeout: 2000 });
+    }).toPass();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/introduction$/);
+  });
+
+  test("a component opens the app that shows it", async ({ page }) => {
+    await page.getByRole("button", { name: "Components", exact: true }).click();
+    await page.locator(".pd-panel").getByRole("button", { name: /^SideMenu/ }).click();
+    await expect(page.getByRole("radio", { name: "AI chat" })).toBeChecked();
+    await expect(page.locator(".pd-popup[data-visible] h2")).toHaveText("SideMenu");
+    await expect(page).toHaveURL(/#side-menu$/);
   });
 
   test("a link to a component opens its details", async ({ page }) => {
@@ -216,6 +251,8 @@ test.describe("desktop", () => {
 test("a small screen shows the app without a phone frame", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  await page.getByText("Social", { exact: true }).click();
+  await expect(page.frameLocator(phone).getByRole("button", { name: "New post" })).toBeVisible();
   const box = await page.locator(phone).boundingBox();
   expect(box?.width).toBe(390);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
