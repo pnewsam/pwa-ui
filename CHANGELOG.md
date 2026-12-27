@@ -8,6 +8,7 @@ Notable changes to PWA UI will be documented here. The project follows semantic 
 
 - `style-soft`, a stylesheet that restyles every component. Shape, type size, and depth are now CSS variables whose defaults keep the classic look.
 - `List`, touch-sized rows that follow the active style.
+- `SideMenu`, full-height navigation that opens from a button or a left-edge swipe.
 - `TabBar` variants (`default`, `floating`, `plain`), a `labels` option, and `activeIcon` on items.
 - `NavigationBar` `plain` variant and `NavigationBar.Action`.
 - Overlay chrome in `AppShell`: measured content insets for `AppShell.Main`, `StackNavigator`, `PullToRefresh`, and any `data-pwa-scroll-view` element.

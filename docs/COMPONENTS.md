@@ -164,6 +164,27 @@ Purpose: present touch-sized rows that follow the active style.
 
 A row is a button with `onClick`, a link with `href` or `render`, and otherwise plain content. Classic outlines each row; soft drops the outline and the gap.
 
+## SideMenu
+
+Purpose: full-height navigation for apps with more destinations than a tab bar can hold.
+
+```tsx
+<SideMenu>
+  {app}
+  <SideMenu.Content>
+    <SideMenu.Body>
+      <SideMenu.Group label="Projects">
+        <SideMenu.Item active href="/one" title="One" />
+      </SideMenu.Group>
+    </SideMenu.Body>
+  </SideMenu.Content>
+</SideMenu>
+```
+
+- `SideMenu` wraps the app and fills its parent, so give that parent a height.
+- `edgeSwipe={false}` turns off opening by swipe. Use it where a left-edge swipe goes back.
+- Always show a menu button, because a Safari tab uses the same edge for its own back gesture.
+
 ## NavigationBar
 
 Purpose: render mobile application top chrome without owning routing.

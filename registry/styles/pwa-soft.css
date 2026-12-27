@@ -33,4 +33,7 @@
   --pwa-backdrop-opacity: 0.28;
   --pwa-backdrop-blur: 0px;
   --pwa-action-align: flex-start;
+
+  /* Side menu */
+  --pwa-side-menu-radius: 2.25rem;
 }
