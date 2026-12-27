@@ -121,7 +121,11 @@ for (const { name, path, trigger } of [
     await page.locator(trigger).first().click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toBeVisible();
-    await sheet.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+    // Wait for the open position itself: the opening animation may not have started yet.
+    await expect.poll(async () => {
+      const opened = await sheet.boundingBox();
+      return opened ? Math.round(opened.y + opened.height) : 0;
+    }).toBe(844);
     const box = await sheet.boundingBox();
     if (!box) throw new Error("The sheet is not visible.");
 
@@ -131,10 +135,10 @@ for (const { name, path, trigger } of [
     await page.mouse.move(195, box.y + 10 + distance, { steps: 10 });
     await expect.poll(async () => (await sheet.boundingBox())?.y ?? 0).toBeGreaterThan(box.y + distance / 2);
     const released = (await sheet.boundingBox())?.y ?? 0;
-    // Observe the transition itself. Sampling frames misses it on slow machines.
+    // Read the transition as soon as the release is handled. A fast swipe slides for well under
+    // 100ms, so a slow machine can finish it before drawing a frame or firing transition events.
     await sheet.evaluate((element) => {
-      element.addEventListener("transitionrun", (event) => {
-        if (event.target !== element || (event as TransitionEvent).propertyName !== "transform") return;
+      window.addEventListener("pointerup", () => {
         const slide = element.getAnimations().find((animation) => (animation as CSSTransition).transitionProperty === "transform");
         if (!slide) return;
         slide.pause();
@@ -144,8 +148,9 @@ for (const { name, path, trigger } of [
         };
         const duration = Number(slide.effect?.getComputedTiming().duration);
         (window as unknown as { slide: object }).slide = { start: top(0), middle: top(duration / 2), end: top(duration - 0.01), duration };
+        slide.currentTime = 0;
         slide.play();
-      });
+      }, { once: true });
     });
     await page.mouse.up();
     await expect(sheet).toBeHidden();
