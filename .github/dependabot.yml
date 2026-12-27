@@ -11,8 +11,27 @@ updates:
         update-types:
           - minor
           - patch
+      # These build and deploy the live site, so they update apart from other tooling.
+      build-and-deploy:
+        patterns:
+          - "@cloudflare/vite-plugin"
+          - "@vitejs/*"
+          - "react-server-dom-webpack"
+          - "vinext"
+          - "vite"
+          - "wrangler"
+        update-types:
+          - minor
+          - patch
       development-dependencies:
         dependency-type: development
+        exclude-patterns:
+          - "@cloudflare/vite-plugin"
+          - "@vitejs/*"
+          - "react-server-dom-webpack"
+          - "vinext"
+          - "vite"
+          - "wrangler"
         update-types:
           - minor
           - patch

@@ -102,7 +102,7 @@ test("the active pill slides to the chosen tab and labels are not clipped", asyn
   expect(end).toBeCloseTo(target?.x ?? 0, 0);
   expect(frames.some((left) => left > start + 5 && left < end - 5)).toBe(true);
 
-  const clipped = await bar.locator('[data-slot="tab-bar-item"] > span:last-child').evaluateAll((labels) => labels.filter((label) => label.scrollHeight > label.clientHeight).length);
+  const clipped = await bar.locator('[data-slot="tab-bar-item"] > span:first-child').evaluateAll((labels) => labels.filter((label) => label.scrollHeight > label.clientHeight).length);
   expect(clipped).toBe(0);
 });
 
