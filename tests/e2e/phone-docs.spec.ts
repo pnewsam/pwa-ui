@@ -2,6 +2,13 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const phone = 'iframe[title="PWA UI demo app"]';
+/** In small groups, so that slow machines stay within the time limit. */
+const inPhone = [
+  ["AppShell", "PullToRefresh", "StackNavigator"],
+  ["SideMenu", "BottomSheet", "ActionSheet"],
+  ["List", "NavigationBar", "TabBar"],
+  ["KeyboardAvoidingView", "InstallPrompt", "UpdatePrompt"],
+];
 
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
@@ -116,17 +123,22 @@ test.describe("desktop", () => {
     await expect(page.locator(".pd-popup h2")).toHaveText("StackNavigator");
   });
 
-  test("every component with something to show can be brought up from the list", async ({ page }) => {
-    const names = ["AppShell", "PullToRefresh", "StackNavigator", "List", "SideMenu", "BottomSheet", "ActionSheet", "NavigationBar", "TabBar", "KeyboardAvoidingView", "InstallPrompt", "UpdatePrompt"];
+  test("the list offers every component with something to show", async ({ page }) => {
     await page.getByRole("button", { name: "Components", exact: true }).click();
-    await expect(page.locator(".pd-panel section").first().getByRole("listitem")).toHaveCount(names.length);
-    for (const name of names) {
-      await page.locator(".pd-panel").getByRole("button", { name: new RegExp(`^${name}`) }).click();
-      await expect(page.locator(".pd-popup[data-visible] h2")).toHaveText(name);
-      await expect(page.locator(".pd-outline")).toHaveCSS("opacity", "1");
-      await page.getByRole("button", { name: "All components" }).click();
-    }
+    await expect(page.locator(".pd-panel section").first().getByRole("listitem")).toHaveCount(inPhone.flat().length);
   });
+
+  for (const names of inPhone) {
+    test(`${names.join(", ")} can each be brought up from the list`, async ({ page }) => {
+      await page.getByRole("button", { name: "Components", exact: true }).click();
+      for (const name of names) {
+        await page.locator(".pd-panel").getByRole("button", { name: new RegExp(`^${name}`) }).click();
+        await expect(page.locator(".pd-popup[data-visible] h2")).toHaveText(name);
+        await expect(page.locator(".pd-outline")).toHaveCSS("opacity", "1");
+        await page.getByRole("button", { name: "All components" }).click();
+      }
+    });
+  }
 
   test("tabbing through the app names each component, and i opens its details", async ({ page, browserName }) => {
     test.skip(browserName === "webkit", "Safari does not move focus to buttons with Tab by default.");

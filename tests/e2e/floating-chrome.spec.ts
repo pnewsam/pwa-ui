@@ -46,8 +46,11 @@ test("navigation overlays content without hiding its first or last row", async (
 test("a scroll view inside Main clears the tab bar", async ({ page }) => {
   await page.goto("/test-fixtures/scroll-restoration");
   const scroller = page.getByTestId("tab-scroller");
-  await scrollToEnd(scroller);
-  expect((await edges(scroller.getByText("Feed item 30"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+  // Repeat, because the space for the tab bar is only added once the app is running.
+  await expect(async () => {
+    await scrollToEnd(scroller);
+    expect((await edges(scroller.getByText("Feed item 30"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+  }).toPass({ timeout: 10_000 });
 });
 
 test("content insets follow chrome that changes height", async ({ page, context }) => {
@@ -69,7 +72,8 @@ test("content insets follow chrome that changes height", async ({ page, context 
 
 test("touches between header controls reach the content", async ({ page }) => {
   const slotAt = (x: number, y: number) => page.evaluate(([left, top]) => Boolean(document.elementFromPoint(left, top)?.closest('[data-slot="app-shell-main"]')), [x, y]);
-  expect(await slotAt(90, 28)).toBe(true);
+  // Content only extends under the header once the app is running.
+  await expect.poll(() => slotAt(90, 28)).toBe(true);
   await page.getByRole("button", { name: "New project" }).click({ trial: true });
 });
 
