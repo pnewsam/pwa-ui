@@ -80,15 +80,10 @@ describe("PWA UI components", () => {
     expect(screen.queryByTestId("outline")).not.toBeInTheDocument();
   });
 
-  it("marks only non-default navigation variants as overlay chrome", () => {
-    const { rerender } = render(<><NavigationBar aria-label="Variant top" /><TabBar aria-label="Variant tabs" /></>);
-    const top = screen.getByRole("navigation", { name: "Variant top" });
-    const tabs = screen.getByRole("navigation", { name: "Variant tabs" });
-    expect(top).not.toHaveAttribute("data-chrome");
-    expect(tabs).not.toHaveAttribute("data-chrome");
-    rerender(<><NavigationBar aria-label="Variant top" variant="plain" /><TabBar aria-label="Variant tabs" variant="floating" /></>);
-    expect(top).toHaveAttribute("data-chrome", "overlay");
-    expect(tabs).toHaveAttribute("data-chrome", "overlay");
+  it("marks both navigation bars as overlay chrome", () => {
+    render(<><NavigationBar aria-label="Overlay top" /><TabBar aria-label="Overlay tabs" /></>);
+    expect(screen.getByRole("navigation", { name: "Overlay top" })).toHaveAttribute("data-chrome", "overlay");
+    expect(screen.getByRole("navigation", { name: "Overlay tabs" })).toHaveAttribute("data-chrome", "overlay");
   });
 
   it("passes props and events through both tab item variants", async () => {

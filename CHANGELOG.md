@@ -9,12 +9,13 @@ Notable changes to PWA UI will be documented here. The project follows semantic 
 - `style-soft`, a stylesheet that restyles every component. Shape, type size, and depth are now CSS variables whose defaults keep the classic look.
 - `List`, touch-sized rows that follow the active style.
 - `SideMenu`, full-height navigation that opens from a button or a left-edge swipe.
-- `TabBar` variants (`default`, `floating`, `plain`), a `labels` option, and `activeIcon` on items.
-- `NavigationBar` `plain` variant and `NavigationBar.Action`.
+- `TabBar` `labels` option, and `activeIcon` on items.
+- `NavigationBar.Action`, a button with its own round surface.
 - Overlay chrome in `AppShell`: measured content insets for `AppShell.Main`, `StackNavigator`, `PullToRefresh`, and any `data-pwa-scroll-view` element.
 
 ### Changed
 
+- **Breaking:** `TabBar` is a floating capsule and `NavigationBar` has no bar surface. Both overlay content inside `AppShell`, replacing the full-width docked bars. Remove backgrounds from `AppShell.Header` and `AppShell.Footer`, use `NavigationBar.Action` for header buttons, and add `data-pwa-scroll-view` to custom scroll containers.
 - `NavigationBar.BackButton` draws its default chevron as an SVG instead of a text glyph.
 - `TabBar` slides its highlight to the active item, and installs a second file, `tab-bar-indicator.tsx`.
 - `AppShell` installs a second file, `app-shell-region.tsx`. Update `styles/pwa.css` along with it.

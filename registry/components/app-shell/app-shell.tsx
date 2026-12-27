@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { AppShellRegion } from "./app-shell-region";
 
-// Fades content out beneath chrome that overlays it (NavigationBar and TabBar variants other than "default").
+// Fades content out beneath chrome that overlays it, such as NavigationBar and TabBar.
 const edgeFade = "has-data-[chrome=overlay]:before:pointer-events-none has-data-[chrome=overlay]:before:absolute has-data-[chrome=overlay]:before:inset-x-0 has-data-[chrome=overlay]:before:-z-10 has-data-[chrome=overlay]:before:from-background has-data-[chrome=overlay]:before:from-50% has-data-[chrome=overlay]:before:to-transparent";
 
 export function AppShellRoot({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {

@@ -3,24 +3,17 @@ import { useRender } from "@base-ui/react/use-render";
 
 import { cn } from "@/lib/utils";
 
-export type NavigationBarVariant = "default" | "plain";
+export type NavigationBarProps = React.ComponentPropsWithoutRef<"nav">;
 
-export type NavigationBarProps = React.ComponentPropsWithoutRef<"nav"> & {
-  /** "default" is a full-width bar. "plain" drops the bar and overlays content inside AppShell.Header. */
-  variant?: NavigationBarVariant;
-};
-
-export function NavigationBarRoot({ variant = "default", className, ...props }: NavigationBarProps) {
+/** Floating controls around a title. Inside AppShell.Header they overlay the content. */
+export function NavigationBarRoot({ className, ...props }: NavigationBarProps) {
   return (
     <nav
       aria-label="Page navigation"
       data-slot="navigation-bar"
-      data-variant={variant}
-      data-chrome={variant === "default" ? undefined : "overlay"}
+      data-chrome="overlay"
       className={cn(
-        "group/navigation-bar grid min-h-[var(--pwa-navigation-bar-height,3.5rem)] grid-cols-[minmax(2.75rem,1fr)_minmax(0,auto)_minmax(2.75rem,1fr)] items-center px-2.5",
-        variant === "default" && "border-b border-border/70 bg-background/94 backdrop-blur-xl",
-        variant === "plain" && "px-4",
+        "grid min-h-[var(--pwa-navigation-bar-height,3.5rem)] grid-cols-[minmax(2.75rem,1fr)_minmax(0,auto)_minmax(2.75rem,1fr)] items-center px-4",
         className,
       )}
       {...props}
@@ -47,9 +40,8 @@ export type NavigationBarActionProps = Omit<useRender.ComponentProps<"button", N
   ref?: React.Ref<HTMLElement>;
 };
 
-const actionClassName = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-[0.625rem] text-sm font-medium outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] active:bg-accent/80 disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100";
-// Without a bar behind them, controls carry their own surface.
-const plainActionClassName = "group-data-[variant=plain]/navigation-bar:rounded-full group-data-[variant=plain]/navigation-bar:border group-data-[variant=plain]/navigation-bar:border-border/70 group-data-[variant=plain]/navigation-bar:bg-background/80 group-data-[variant=plain]/navigation-bar:shadow-sm group-data-[variant=plain]/navigation-bar:backdrop-blur-xl group-data-[variant=plain]/navigation-bar:hover:bg-accent [@media(prefers-reduced-transparency:reduce)]:group-data-[variant=plain]/navigation-bar:bg-background";
+// There is no bar behind them, so controls carry their own surface.
+const actionClassName = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1 rounded-full border border-border/70 bg-background/80 text-sm font-medium shadow-sm outline-none backdrop-blur-xl transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] active:bg-accent/80 disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100 [@media(prefers-reduced-transparency:reduce)]:bg-background";
 
 export function NavigationBarAction({ className, render, ref, ...props }: NavigationBarActionProps) {
   return useRender<NavigationBarActionState, HTMLElement>({
@@ -60,7 +52,7 @@ export function NavigationBarAction({ className, render, ref, ...props }: Naviga
       ...(render ? {} : { type: "button" }),
       "data-slot": "navigation-bar-action",
       ...props,
-      className: cn(actionClassName, plainActionClassName, typeof className === "function" ? className({}) : className),
+      className: cn(actionClassName, typeof className === "function" ? className({}) : className),
     },
   });
 }

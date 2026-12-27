@@ -5,11 +5,6 @@ import AxeBuilder from "@axe-core/playwright";
 const header = (page: Page) => page.locator('[data-slot="app-shell-header"]');
 const footer = (page: Page) => page.locator('[data-slot="app-shell-footer"]');
 
-async function chooseChrome(page: Page, name: "Default" | "Floating" | "Plain") {
-  await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("radio", { name }).check();
-}
-
 async function edges(locator: Locator) {
   const box = await locator.boundingBox();
   if (!box) throw new Error("Element is not visible.");
@@ -27,45 +22,35 @@ test.beforeEach(async ({ page }) => {
   await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
 });
 
-test("the demo opens with floating navigation", async ({ page }) => {
-  await expect(page.getByRole("navigation", { name: "Primary" })).toHaveAttribute("data-variant", "floating");
-});
-
-test("default chrome stays docked and leaves scroll views unpadded", async ({ page }) => {
-  await chooseChrome(page, "Default");
+test("navigation overlays content without hiding its first or last row", async ({ page }) => {
   await page.getByRole("button", { name: "Activity" }).click();
   const activity = page.getByTestId("activity-scroll");
-  expect((await edges(activity)).top).toBeCloseTo((await edges(header(page))).bottom, 0);
-  expect((await edges(activity)).bottom).toBeCloseTo((await edges(footer(page))).top, 0);
-  await expect(activity).toHaveCSS("padding-bottom", "0px");
+
+  expect((await edges(activity)).top).toBe(0);
+  expect((await edges(activity)).bottom).toBe(844);
+  expect((await edges(activity.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
+  await scrollToEnd(activity);
+  expect((await edges(activity.getByText("Native-feel checkpoint 22"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+
+  await page.getByRole("button", { name: "Home" }).click();
+  const list = page.getByTestId("demo-refresh");
+  await expect(page.locator('[data-view-key="projects"]')).toHaveCSS("padding-top", "0px");
+  expect((await edges(list.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
+  await scrollToEnd(list);
+  expect((await edges(list.getByRole("button").last())).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 });
 
-for (const name of ["Floating", "Plain"] as const) {
-  test(`${name} chrome overlays content without hiding its first or last row`, async ({ page }) => {
-    await chooseChrome(page, name);
-    await page.getByRole("button", { name: "Activity" }).click();
-    const activity = page.getByTestId("activity-scroll");
-
-    expect((await edges(activity)).top).toBe(0);
-    expect((await edges(activity)).bottom).toBe(844);
-    expect((await edges(activity.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
-    await scrollToEnd(activity);
-    expect((await edges(activity.getByText("Native-feel checkpoint 22"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
-
-    await page.getByRole("button", { name: "Home" }).click();
-    const list = page.getByTestId("demo-refresh");
-    await expect(page.locator('[data-view-key="projects"]')).toHaveCSS("padding-top", "0px");
-    expect((await edges(list.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
-    await scrollToEnd(list);
-    expect((await edges(list.getByRole("button").last())).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
-
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
-  });
-}
+test("a scroll view inside Main clears the tab bar", async ({ page }) => {
+  await page.goto("/test-fixtures/scroll-restoration");
+  const scroller = page.getByTestId("tab-scroller");
+  await scrollToEnd(scroller);
+  expect((await edges(scroller.getByText("Feed item 30"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+});
 
 test("content insets follow chrome that changes height", async ({ page, context }) => {
-  await chooseChrome(page, "Floating");
   await page.getByRole("button", { name: "Activity" }).click();
   const activity = page.getByTestId("activity-scroll");
   const padding = (side: "Top" | "Bottom") => activity.evaluate((element, key) => Number.parseFloat(getComputedStyle(element)[`padding${key}`]), side);
@@ -82,8 +67,8 @@ test("content insets follow chrome that changes height", async ({ page, context 
   await expect.poll(() => padding("Bottom")).toBe(0);
 });
 
-test("touches between plain header controls reach the content", async ({ page }) => {
-  await chooseChrome(page, "Plain");
+test("touches between header controls reach the content", async ({ page }) => {
+  await page.getByRole("button", { name: "Settings" }).click();
   const slotAt = (x: number, y: number) => page.evaluate(([left, top]) => Boolean(document.elementFromPoint(left, top)?.closest('[data-slot="app-shell-main"]')), [x, y]);
   expect(await slotAt(90, 28)).toBe(true);
   await expect(page.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
@@ -91,22 +76,12 @@ test("touches between plain header controls reach the content", async ({ page })
 });
 
 test("hidden tab labels keep their accessible names", async ({ page }) => {
-  await chooseChrome(page, "Plain");
+  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("checkbox", { name: "Show tab labels" }).uncheck();
   await page.getByRole("button", { name: "Home" }).click();
   await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   const box = await page.getByRole("button", { name: "Home" }).boundingBox();
   expect(box?.height).toBeGreaterThanOrEqual(44);
-});
-
-test("the TabBar page previews every variant", async ({ page }) => {
-  await page.goto("/components/tab-bar");
-  const tabBar = page.locator(".demo-phone").getByRole("navigation", { name: "Primary" });
-  await expect(tabBar).toHaveAttribute("data-variant", "floating");
-  for (const variant of ["Plain", "Default"]) {
-    await page.getByRole("radio", { name: variant }).check();
-    await expect(tabBar).toHaveAttribute("data-variant", variant.toLowerCase());
-  }
 });
 
 test("the active pill slides to the chosen tab and labels are not clipped", async ({ page }) => {
@@ -133,9 +108,9 @@ test("the active pill slides to the chosen tab and labels are not clipped", asyn
   expect(clipped).toBe(0);
 });
 
-test("the active pill follows variant changes and does not slide under reduced motion", async ({ page }) => {
+test("the active pill does not slide under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await chooseChrome(page, "Plain");
+  await page.getByRole("button", { name: "Settings" }).click();
   const pill = page.locator('[data-slot="tab-bar-indicator"]');
   const settings = page.getByRole("button", { name: "Settings" });
   // Item offsets are whole pixels, so allow for rounding.
