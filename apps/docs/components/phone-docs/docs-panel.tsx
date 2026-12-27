@@ -12,6 +12,7 @@ import { getDoc, isInDemo, type Doc } from "./inspect";
 export type PanelView = { kind: "list" } | { kind: "install" } | { kind: "doc"; slug: string };
 
 const guides = [
+  { href: "/introduction", title: "Introduction" },
   { href: "/guides/app-layout", title: "App layout" },
   { href: "/guides/styles", title: "Styles" },
   { href: "/resources/browser-support", title: "Browser support" },

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BatteryFull, ChevronRight, Code2, Download, LayoutGrid, Signal, Wifi } from "lucide-react";
+import { BatteryFull, BookOpen, ChevronRight, Code2, Download, LayoutGrid, Signal, Wifi } from "lucide-react";
 
 import { DocsPanel, type PanelView } from "./docs-panel";
 import { findTarget, findTargetAt, getDoc, revealInDemo, type Part, type Target } from "./inspect";
@@ -18,7 +18,8 @@ const desktop = "(min-width: 1100px)";
 function viewFromHash(): PanelView | null {
   const id = window.location.hash.slice(1);
   if (id === "components") return { kind: "list" };
-  if (id === "install") return { kind: "install" };
+  // "installation" was a section of the previous homepage.
+  if (id === "install" || id === "installation") return { kind: "install" };
   return getDoc(id) ? { kind: "doc", slug: id } : null;
 }
 
@@ -225,7 +226,8 @@ export function PhoneDocs() {
       data-panel={view ? "open" : undefined}
       onKeyDown={(event) => { if (event.key === "Escape" && view) close(); }}
     >
-      <header className="pd-title" ref={titleRef}>
+      {/* Named, because the app inside the phone has a header and main area of its own. */}
+      <header aria-label="PWA UI" className="pd-title" ref={titleRef}>
         <h1>PWA UI</h1>
         <p>React components for web apps that feel installed.</p>
         <button aria-checked={inspecting} className="pd-switch" onClick={toggleInspecting} role="switch" type="button">
@@ -233,7 +235,7 @@ export function PhoneDocs() {
         </button>
       </header>
 
-      <main className="pd-phone">
+      <main aria-label="Phone" className="pd-phone">
         {targetDoc && target ? (
           <div
             className="pd-popup"
@@ -292,6 +294,8 @@ export function PhoneDocs() {
       <nav aria-label="Use the library" className="pd-actions">
         <button onClick={() => navigate({ kind: "install" })} type="button"><Download aria-hidden="true" size={17} />Install</button>
         <button onClick={() => navigate({ kind: "list" })} type="button"><LayoutGrid aria-hidden="true" size={17} />Components</button>
+        {/* A plain link, so the written docs can be reached without JavaScript. */}
+        <a href="/introduction"><BookOpen aria-hidden="true" size={17} />Docs</a>
         <a href="https://github.com/pnewsam/pwa-ui"><Code2 aria-hidden="true" size={17} />GitHub</a>
       </nav>
 

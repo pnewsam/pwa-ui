@@ -8,6 +8,7 @@ const origin = "https://pwaui.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
+    "/introduction",
     "/demo",
     "/guides/app-layout",
     "/guides/styles",

@@ -4,6 +4,13 @@ import { ArrowRight, Check, Copy, Layers3, Smartphone } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
 import { componentDocs } from "@/lib/component-docs";
+import { createPageMetadata } from "@/lib/site-metadata";
+
+export const metadata = createPageMetadata(
+  "Introduction",
+  "What PWA UI is for, how to install it, and every component it includes.",
+  "/introduction",
+);
 
 export default function IntroductionPage() {
   return (

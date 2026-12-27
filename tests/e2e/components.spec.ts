@@ -29,7 +29,7 @@ async function dispatchSwipe(stack: Locator, ratio: number, options: { cancel?: 
 }
 
 test("renders the documentation index with component and hook links", async ({ page, isMobile }) => {
-  await page.goto("/");
+  await page.goto("/introduction");
   await expect(page.getByRole("heading", { name: /Build mobile web apps/ })).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("link", { name: "App layout", exact: true })).toBeVisible();
@@ -93,7 +93,7 @@ test("clips every phone example to its simulated device corners", async ({ page 
 });
 
 test("has no automatically detectable accessibility violations on core surfaces", async ({ page }) => {
-  for (const path of ["/", "/demo", "/guides/app-layout", "/components/tab-bar", "/hooks/use-network-status", "/resources/browser-support"]) {
+  for (const path of ["/", "/introduction", "/demo", "/guides/app-layout", "/components/tab-bar", "/hooks/use-network-status", "/resources/browser-support"]) {
     await expect(async () => {
       await page.goto(path);
       expect(new URL(page.url()).pathname).toBe(path);

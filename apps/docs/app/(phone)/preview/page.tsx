@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { PhoneDocs } from "@/components/phone-docs/phone-docs";
-import "./phone-docs.css";
-
-export const metadata: Metadata = {
-  title: "Phone preview",
-  description: "Explore PWA UI by using it inside a phone.",
-  robots: { index: false, follow: false },
-};
-
+/** The homepage was first published here. Browsers keep the #component part of the link. */
 export default function PreviewPage() {
-  return <PhoneDocs />;
+  redirect("/");
 }
