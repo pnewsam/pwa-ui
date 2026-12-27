@@ -10,11 +10,8 @@ import { InstallPrompt } from "../../../registry/components/install-prompt/insta
 import { List } from "../../../registry/components/list/list";
 import { SideMenu } from "../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
-import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
 import { PullToRefresh } from "../../../registry/components/pull-to-refresh/pull-to-refresh";
-import { ResponsiveDialog } from "../../../registry/components/responsive-dialog/responsive-dialog";
-import { SafeArea } from "../../../registry/components/safe-area/safe-area";
 import { StackNavigator, useStackNavigator } from "../../../registry/components/stack-navigator/stack-navigator";
 import { TabBar } from "../../../registry/components/tab-bar/tab-bar";
 import { UpdatePrompt } from "../../../registry/components/update-prompt/update-prompt";
@@ -59,15 +56,6 @@ describe("PWA UI components", () => {
 
     view.unmount();
     expect(document.documentElement.style.getPropertyValue("--pwa-viewport-height")).toBe("");
-  });
-
-  it("applies only requested safe-area edges", () => {
-    render(<SafeArea edges={["top", "bottom"]} data-testid="safe">Content</SafeArea>);
-    const safeArea = screen.getByTestId("safe");
-
-    expect(safeArea.style.paddingTop).toContain("--pwa-safe-top");
-    expect(safeArea.style.paddingBottom).toContain("--pwa-safe-bottom");
-    expect(safeArea.style.paddingLeft).toBe("");
   });
 
   it("marks the active tab semantically", () => {
@@ -301,13 +289,6 @@ describe("PWA UI components", () => {
     expect(view.container.querySelector('[data-slot="update-prompt-spinner"]')).toBeInTheDocument();
   });
 
-  it("renders offline feedback as a persistent status", () => {
-    const view = render(<OfflineBanner action={<button>Retry</button>} />);
-    const banner = within(view.container);
-    expect(banner.getByRole("status")).toHaveTextContent("You're offline");
-    expect(banner.getByRole("button", { name: "Retry" })).toBeVisible();
-  });
-
   it("refreshes exactly once after an armed pull and retracts when it settles", async () => {
     let settleRefresh!: () => void;
     const onRefresh = vi.fn(() => new Promise<void>((resolve) => {
@@ -478,42 +459,5 @@ describe("PWA UI components", () => {
     const root = view.container.querySelector<HTMLElement>('[data-slot="stack-navigator"]')!;
 
     await waitFor(() => expect(root).toHaveAttribute("data-back-gesture-enabled", "true"));
-  });
-
-  it("renders the responsive dialog in its mobile presentation below the breakpoint", () => {
-    const breakpoint = "(max-width: 47.999rem)";
-    Object.defineProperty(window, "matchMedia", {
-      configurable: true,
-      value: (query: string) => ({
-        matches: query === breakpoint,
-        media: query,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-      }),
-    });
-
-    const { unmount } = render(
-      <ResponsiveDialog defaultOpen breakpoint={breakpoint}>
-        <ResponsiveDialog.Content>
-          <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-        </ResponsiveDialog.Content>
-      </ResponsiveDialog>,
-    );
-
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-slot", "bottom-sheet-content");
-    unmount();
-  });
-
-  it("renders the responsive dialog as a dialog above the breakpoint", () => {
-    const { unmount } = render(
-      <ResponsiveDialog defaultOpen>
-        <ResponsiveDialog.Content>
-          <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-        </ResponsiveDialog.Content>
-      </ResponsiveDialog>,
-    );
-
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-slot", "responsive-dialog-content");
-    unmount();
   });
 });

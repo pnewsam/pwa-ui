@@ -25,11 +25,8 @@ import { InstallPrompt } from "../../../registry/components/install-prompt/insta
 import { List } from "../../../registry/components/list/list";
 import { SideMenu } from "../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
-import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
 import { PullToRefresh } from "../../../registry/components/pull-to-refresh/pull-to-refresh";
-import { ResponsiveDialog } from "../../../registry/components/responsive-dialog/responsive-dialog";
-import { SafeArea } from "../../../registry/components/safe-area/safe-area";
 import { StackNavigator, useStackNavigator, type StackNavigatorEntry } from "../../../registry/components/stack-navigator/stack-navigator";
 import { TabBar, type TabBarVariant } from "../../../registry/components/tab-bar/tab-bar";
 import { UpdatePrompt } from "../../../registry/components/update-prompt/update-prompt";
@@ -85,22 +82,6 @@ function PWAProviderDemo() {
         <p className="demo-caption">One provider keeps application chrome and keyboard-aware layouts in sync.</p>
       </div>
     </PWAProvider>
-  );
-}
-
-function SafeAreaDemo() {
-  return (
-    <div className="safe-area-stage">
-      <div className="safe-area-device" style={{ "--pwa-safe-top": "28px", "--pwa-safe-right": "14px", "--pwa-safe-bottom": "24px", "--pwa-safe-left": "14px" } as React.CSSProperties}>
-        <SafeArea className="safe-area-demo-content">
-          <div className="safe-area-island" />
-          <div className="safe-area-message"><strong>Content stays clear</strong><span>Insets are applied on every requested edge.</span></div>
-          <div className="safe-area-home-indicator" />
-        </SafeArea>
-        <span className="inset-label inset-label-top">top</span>
-        <span className="inset-label inset-label-bottom">bottom</span>
-      </div>
-    </div>
   );
 }
 
@@ -198,28 +179,6 @@ function BottomSheetDemo() {
         </BottomSheet.Content>
       </BottomSheet>
       <p className="demo-caption">Opens as a touch-first drawer with focus management and swipe dismissal.</p>
-    </div>
-  );
-}
-
-function ResponsiveDialogDemo() {
-  return (
-    <div className="demo-center">
-      <ResponsiveDialog>
-        <ResponsiveDialog.Trigger className="demo-button">Edit profile</ResponsiveDialog.Trigger>
-        <ResponsiveDialog.Content>
-          <ResponsiveDialog.Header>
-            <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-            <ResponsiveDialog.Description>This opens as a dialog here and a bottom sheet on smaller screens.</ResponsiveDialog.Description>
-          </ResponsiveDialog.Header>
-          <label className="demo-field"><span>Display name</span><input defaultValue="Alex Morgan" /></label>
-          <div className="demo-dialog-actions">
-            <ResponsiveDialog.Close className="demo-secondary-button">Cancel</ResponsiveDialog.Close>
-            <ResponsiveDialog.Close className="demo-primary-button">Save changes</ResponsiveDialog.Close>
-          </div>
-        </ResponsiveDialog.Content>
-      </ResponsiveDialog>
-      <p className="demo-caption">Resize the browser to see the presentation change.</p>
     </div>
   );
 }
@@ -410,35 +369,21 @@ function UpdatePromptDemo() {
   );
 }
 
-function OfflineBannerDemo() {
-  const [visible, setVisible] = React.useState(true);
-
-  return (
-    <div className="offline-banner-demo">
-      {visible ? <OfflineBanner action={<button onClick={() => setVisible(false)}>Retry</button>} /> : <p>Connection check requested.</p>}
-      <div className="offline-banner-demo-body"><span /><span /><span /></div>
-    </div>
-  );
-}
-
 function ComponentDemo({ slug }: { slug: ComponentSlug }) {
   switch (slug) {
     case "pwa-provider": return <PWAProviderDemo />;
     case "app-shell": return <AppShellDemo />;
-    case "safe-area": return <SafeAreaDemo />;
     case "pull-to-refresh": return <PullToRefreshDemo />;
     case "stack-navigator": return <StackNavigatorDemo />;
     case "list": return <ListDemo />;
     case "side-menu": return <SideMenuDemo />;
     case "bottom-sheet": return <BottomSheetDemo />;
-    case "responsive-dialog": return <ResponsiveDialogDemo />;
     case "action-sheet": return <ActionSheetDemo />;
     case "navigation-bar": return <NavigationBarDemo />;
     case "tab-bar": return <TabBarDemo />;
     case "keyboard-avoiding-view": return <KeyboardAvoidingViewDemo />;
     case "install-prompt": return <InstallPromptDemo />;
     case "update-prompt": return <UpdatePromptDemo />;
-    case "offline-banner": return <OfflineBannerDemo />;
   }
 }
 

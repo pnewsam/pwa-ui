@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata = createPageMetadata(
   "App layout",
-  "Compose PWAProvider, AppShell, StackNavigator, NavigationBar, TabBar, and SafeArea into a predictable full-screen application frame.",
+  "Compose PWAProvider, AppShell, StackNavigator, NavigationBar, and TabBar into a predictable full-screen application frame.",
   "/guides/app-layout",
 );
 
@@ -24,8 +24,7 @@ const install = `pnpm dlx shadcn@latest add \\
   @pwa-ui/app-shell \\
   @pwa-ui/stack-navigator \\
   @pwa-ui/navigation-bar \\
-  @pwa-ui/tab-bar \\
-  @pwa-ui/safe-area`;
+  @pwa-ui/tab-bar`;
 
 const viewport = `import type { Viewport } from "next"
 
@@ -135,7 +134,6 @@ const responsibilities = [
   ["StackNavigator", "Mounted view state, focus, and push/pop presentation", "URLs, history, route matching, or data loading"],
   ["NavigationBar", "Top navigation content and actions", "Safe-area placement or viewport height"],
   ["TabBar", "Primary destinations and active state", "Footer placement or document scrolling"],
-  ["SafeArea", "Insets explicitly requested by custom layouts", "Insets AppShell already applies"],
 ] as const;
 
 export default function AppLayoutGuidePage() {
@@ -208,9 +206,9 @@ export default function AppLayoutGuidePage() {
       <section className="docs-section" id="safe-areas">
         <h2>Safe-area ownership</h2>
         <ul>
-          <li><code>AppShell.Header</code> applies the top inset. Do not add another top SafeArea around NavigationBar.</li>
-          <li><code>AppShell.Footer</code> applies the bottom inset. Do not add another bottom SafeArea around TabBar.</li>
-          <li>Use <code>SafeArea</code> for standalone custom chrome or for explicit left and right protection in landscape layouts.</li>
+          <li><code>AppShell.Header</code> applies the top inset. Do not add another top inset around NavigationBar.</li>
+          <li><code>AppShell.Footer</code> applies the bottom inset. Do not add another bottom inset around TabBar.</li>
+          <li>For custom chrome outside AppShell, or for left and right protection in landscape, pad with <code>var(--pwa-safe-left)</code> and its top, right, and bottom equivalents.</li>
           <li>Keep ordinary content spacing inside a child element when it must be additive to a safe-area inset.</li>
         </ul>
       </section>
@@ -243,7 +241,7 @@ export default function AppLayoutGuidePage() {
         <ul>
           <li>Allowing both the document and <code>AppShell.Main</code> to scroll.</li>
           <li>Placing NavigationBar or TabBar beside AppShell instead of inside its Header or Footer.</li>
-          <li>Applying the same safe-area edge in both AppShell and SafeArea.</li>
+          <li>Adding a safe-area inset that AppShell already applies.</li>
           <li>Mounting a separate AppShell for every route when the navigation chrome should persist.</li>
           <li>Letting StackNavigator and the router both maintain separate navigation histories.</li>
           <li>Using <code>100vh</code> wrappers outside the shell that can exceed the usable mobile visual viewport.</li>

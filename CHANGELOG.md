@@ -19,6 +19,17 @@ Notable changes to PWA UI will be documented here. The project follows semantic 
 - `TabBar` slides its highlight to the active item, and installs a second file, `tab-bar-indicator.tsx`.
 - `AppShell` installs a second file, `app-shell-region.tsx`. Update `styles/pwa.css` along with it.
 
+### Removed
+
+Installed copies keep working, but these can no longer be installed:
+
+- `SafeArea`: `AppShell` applies the insets. Elsewhere, use the `--pwa-safe-*` variables.
+- `ResponsiveDialog` and `useMediaQuery`: combine `BottomSheet` with the shadcn Dialog.
+- `OfflineBanner`: show your own message with `useNetworkStatus`.
+- `useHaptics`: iPhone and iPad browsers do not support web vibration.
+- `usePageVisibility`: listen for `visibilitychange` directly.
+- `useDisplayMode`, `useVisualViewport`, `useInstallPrompt`, and `useServiceWorkerUpdate` are no longer separate items. They still install with the components that use them.
+
 ### Fixed
 
 - `ActionSheet` no longer replaces `BottomSheet.Content` and other parts when an app uses both, which gave bottom sheets the action sheet background and padding.

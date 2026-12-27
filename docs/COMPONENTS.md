@@ -28,7 +28,7 @@ Purpose: own the available mobile viewport while keeping header and footer chrom
 </AppShell>
 ```
 
-The root uses the shared viewport-height token with a `100dvh` fallback and consumes the provider's measured height when it is mounted. `Header` and `Footer` are placement regions rather than styled navigation components: they keep chrome outside the scroll container and apply the relevant safe-area inset. The usual composition is `NavigationBar` inside `Header` and `TabBar` inside `Footer`. Do not add another `SafeArea` for the same edge. Footer `keyboardBehavior` can be `none` or `hide`.
+The root uses the shared viewport-height token with a `100dvh` fallback and consumes the provider's measured height when it is mounted. `Header` and `Footer` are placement regions rather than styled navigation components: they keep chrome outside the scroll container and apply the relevant safe-area inset. The usual composition is `NavigationBar` inside `Header` and `TabBar` inside `Footer`. Do not apply the same inset again inside them. Footer `keyboardBehavior` can be `none` or `hide`.
 
 ### Overlay chrome
 
@@ -87,16 +87,6 @@ Append an entry to push and remove the final entry to pop. Covered views remain 
 
 `backGesture="auto"` enables the left-edge swipe only in standalone or fullscreen display mode, avoiding Safari's browser-history gesture by default. `"on"` and `"off"` are explicit overrides. The edge width and completion threshold are configurable; tracking exposes `--pwa-stack-swipe-progress`, `data-back-gesture-state`, and `onBackGestureStateChange` for custom chrome. Vertical-first movement is not captured, reduced motion swaps without sliding follow-through, and Android system Back remains the router's responsibility. Right-edge/RTL mirroring is not yet implemented.
 
-## SafeArea
-
-Purpose: apply selected platform safe-area insets without device detection.
-
-```tsx
-<SafeArea edges={["top", "bottom"]}>...</SafeArea>
-```
-
-Supported edges are `top`, `right`, `bottom`, and `left`. The component uses `env(safe-area-inset-*)` fallbacks and resolves to zero on unsupported surfaces.
-
 ## BottomSheet
 
 Purpose: provide the canonical mobile overlay, including swipe dismissal, controlled or uncontrolled state, focus restoration, scrolling, snap points, nested drawers, and form-keyboard handling.
@@ -114,24 +104,6 @@ Purpose: provide the canonical mobile overlay, including swipe dismissal, contro
 ```
 
 Behavior comes from Base UI Drawer. The wrapper supplies a bottom presentation, drag handle, safe-area padding, swipe/snap CSS variables, scroll containment, reduced-motion compatibility, and `Drawer.VirtualKeyboardProvider`. `Header` and `Footer` are presentation helpers inside Base UI's semantic `Drawer.Content`; the footer uses sticky positioning for long content.
-
-## ResponsiveDialog
-
-Purpose: reuse one content tree and one open state across mobile BottomSheet and desktop Base UI Dialog presentations.
-
-```tsx
-<ResponsiveDialog breakpoint="(max-width: 47.999rem)">
-  <ResponsiveDialog.Trigger>Edit profile</ResponsiveDialog.Trigger>
-  <ResponsiveDialog.Content>
-    <ResponsiveDialog.Header>
-      <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-      <ResponsiveDialog.Description>Update your account.</ResponsiveDialog.Description>
-    </ResponsiveDialog.Header>
-  </ResponsiveDialog.Content>
-</ResponsiveDialog>
-```
-
-`open`, `defaultOpen`, and `onOpenChange` are supported. Resizing swaps the primitive under the same state owner, preventing duplicate dialogs. Local form state should live above `ResponsiveDialog.Content` if it must survive a breakpoint remount.
 
 ## ActionSheet
 
@@ -256,25 +228,11 @@ return update.updateAvailable ? (
 
 The hook observes an existing service worker registration; it does not register one. It checks again when the page returns to the foreground by default, throttled to once every 30 seconds. The worker must handle the `SKIP_WAITING` message if the application uses the provided update action.
 
-## OfflineBanner
-
-Purpose: provide persistent, non-blocking connectivity feedback with an optional recovery action.
-
-```tsx
-const { status } = useNetworkStatus();
-
-return status === "offline" ? <OfflineBanner /> : null;
-```
-
-`navigator.onLine` is only a platform hint, not proof that the application server is reachable. Keep request-level failures and retry behavior close to the affected content.
-
 ## Lifecycle hooks
 
-`usePageVisibility` exposes foreground and background transitions so an application can pause expensive work, persist state, or refresh stale data. Like the other hooks, it preserves an `unknown` server-rendering state and attaches browser listeners only after mount.
+`useNetworkStatus()` reports the browser's online or offline hint. `navigator.onLine` is not proof that the application server is reachable, so keep request-level failures and retries close to the affected content.
 
 `useScrollRestoration(key)` preserves an element scroll viewport by a consumer-owned tab, route, or stack-entry key. Attach its callback ref to the element that actually scrolls. A key change saves the old view and restores the new one, including a bounded retry for content that arrives later. It never reads history or controls routing. For a few inexpensive tabs, keeping each view mounted and toggling visibility is a reasonable alternative; virtualized lists should use their virtualizer's restoration API.
-
-`useHaptics()` exposes `tap`, `success`, `warning`, and `error` vibration presets plus a custom `vibrate` method. It is an optional Android enhancement: `navigator.vibrate` is unavailable on iOS/iPadOS Safari and most desktop setups. Every method safely returns `false` when unsupported or blocked. Call it sparingly from direct user gestures—for example, a deliberate tab selection or destructive ActionSheet confirmation—and never rely on tactile feedback as the only state cue.
 
 ## PWA base styles
 

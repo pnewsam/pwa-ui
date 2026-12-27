@@ -54,71 +54,6 @@
       "type": "registry:component"
     },
     {
-      "name": "use-display-mode",
-      "title": "useDisplayMode",
-      "description": "SSR-safe browser and installed-PWA display-mode detection.",
-      "files": [
-        {
-          "path": "registry/hooks/use-display-mode.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-display-mode.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-visual-viewport",
-      "title": "useVisualViewport",
-      "description": "A throttled, SSR-safe view of the Visual Viewport API.",
-      "files": [
-        {
-          "path": "registry/hooks/use-visual-viewport.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-visual-viewport.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-media-query",
-      "title": "useMediaQuery",
-      "description": "An SSR-safe media-query subscription hook.",
-      "files": [
-        {
-          "path": "registry/hooks/use-media-query.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-media-query.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-install-prompt",
-      "title": "useInstallPrompt",
-      "description": "A guarded interface for the one-shot browser PWA install prompt.",
-      "files": [
-        {
-          "path": "registry/hooks/use-install-prompt.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-install-prompt.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-service-worker-update",
-      "title": "useServiceWorkerUpdate",
-      "description": "Observe, check, and explicitly activate service-worker updates.",
-      "files": [
-        {
-          "path": "registry/hooks/use-service-worker-update.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-service-worker-update.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
       "name": "use-network-status",
       "title": "useNetworkStatus",
       "description": "An SSR-safe hint from the browser's online and offline events.",
@@ -127,19 +62,6 @@
           "path": "registry/hooks/use-network-status.ts",
           "type": "registry:hook",
           "target": "hooks/use-network-status.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-page-visibility",
-      "title": "usePageVisibility",
-      "description": "Observe page visibility, suspension boundaries, and discarded restoration.",
-      "files": [
-        {
-          "path": "registry/hooks/use-page-visibility.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-page-visibility.ts"
         }
       ],
       "type": "registry:hook"
@@ -156,36 +78,6 @@
         }
       ],
       "type": "registry:hook"
-    },
-    {
-      "name": "use-haptics",
-      "title": "useHaptics",
-      "description": "Capability-detected vibration feedback with short, named presets.",
-      "files": [
-        {
-          "path": "registry/hooks/use-haptics.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-haptics.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "safe-area",
-      "title": "Safe Area",
-      "description": "Explicit CSS environment-variable safe-area padding.",
-      "registryDependencies": [
-        "utils",
-        "https://pwaui.com/r/pwa-base.json"
-      ],
-      "files": [
-        {
-          "path": "registry/components/safe-area/safe-area.tsx",
-          "type": "registry:component",
-          "target": "components/ui/safe-area.tsx"
-        }
-      ],
-      "type": "registry:component"
     },
     {
       "name": "keyboard-avoiding-view",
@@ -252,8 +144,7 @@
       "title": "Stack Navigator",
       "description": "A controlled, router-agnostic stack of mounted application views.",
       "registryDependencies": [
-        "utils",
-        "https://pwaui.com/r/use-display-mode.json"
+        "utils"
       ],
       "files": [
         {
@@ -265,6 +156,11 @@
           "path": "registry/components/stack-navigator/use-stack-back-gesture.ts",
           "type": "registry:hook",
           "target": "components/ui/use-stack-back-gesture.ts"
+        },
+        {
+          "path": "registry/hooks/use-display-mode.ts",
+          "type": "registry:hook",
+          "target": "hooks/use-display-mode.ts"
         }
       ],
       "type": "registry:component"
@@ -379,36 +275,6 @@
       "type": "registry:component"
     },
     {
-      "name": "responsive-dialog",
-      "title": "Responsive Dialog",
-      "description": "One content tree rendered as a desktop dialog or mobile bottom sheet.",
-      "dependencies": [
-        "@base-ui/react"
-      ],
-      "registryDependencies": [
-        "utils",
-        "https://pwaui.com/r/pwa-base.json"
-      ],
-      "files": [
-        {
-          "path": "registry/components/responsive-dialog/responsive-dialog.tsx",
-          "type": "registry:component",
-          "target": "components/ui/responsive-dialog.tsx"
-        },
-        {
-          "path": "registry/components/bottom-sheet/bottom-sheet.tsx",
-          "type": "registry:component",
-          "target": "components/ui/bottom-sheet.tsx"
-        },
-        {
-          "path": "registry/hooks/use-media-query.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-media-query.ts"
-        }
-      ],
-      "type": "registry:component"
-    },
-    {
       "name": "action-sheet",
       "title": "Action Sheet",
       "description": "Grouped, touch-first actions presented in a mobile bottom sheet.",
@@ -471,27 +337,6 @@
           "path": "registry/hooks/use-service-worker-update.ts",
           "type": "registry:hook",
           "target": "hooks/use-service-worker-update.ts"
-        }
-      ],
-      "type": "registry:component"
-    },
-    {
-      "name": "offline-banner",
-      "title": "Offline Banner",
-      "description": "Persistent, non-blocking feedback when the browser reports an offline state.",
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "registry/components/offline-banner/offline-banner.tsx",
-          "type": "registry:component",
-          "target": "components/ui/offline-banner.tsx"
-        },
-        {
-          "path": "registry/hooks/use-network-status.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-network-status.ts"
         }
       ],
       "type": "registry:component"
