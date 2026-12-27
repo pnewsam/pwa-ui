@@ -14,7 +14,7 @@ test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 
   test.beforeEach(async ({ page }) => {
-    await page.goto("/preview");
+    await page.goto("/");
     await expect(page.frameLocator(phone).locator('[data-slot="tab-bar"]')).toBeVisible();
   });
 
@@ -167,7 +167,7 @@ test.describe("desktop", () => {
   test("a link to a component opens its details", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
-    await page.goto("/preview#side-menu");
+    await page.goto("/#side-menu");
     await page.reload();
     await expect(page.getByRole("complementary", { name: "SideMenu" })).toBeVisible();
     await expect(page.frameLocator(phone).locator('[data-slot="side-menu-content"]')).toBeVisible();
@@ -175,10 +175,24 @@ test.describe("desktop", () => {
     expect(errors.filter((text) => text.includes("hydrat"))).toEqual([]);
   });
 
+  test("links to the earlier preview address still open the component", async ({ page }) => {
+    await page.goto("/preview#tab-bar");
+    await expect(page).toHaveURL(/^[^#]*[^/]\/#tab-bar$/);
+    await expect(page.getByRole("complementary", { name: "TabBar" })).toBeVisible();
+  });
+
+  test("the written docs are one click away", async ({ page }) => {
+    await page.getByRole("link", { name: "Docs", exact: true }).click();
+    await expect(page).toHaveURL(/\/introduction$/);
+    await expect(page.getByRole("heading", { name: /Build mobile web apps/ })).toBeVisible();
+    await page.getByRole("link", { name: /PWA UI.*home/ }).click();
+    await expect(page.locator(phone)).toBeVisible();
+  });
+
   for (const [slug, name] of [["keyboard-avoiding-view", "KeyboardAvoidingView"], ["action-sheet", "ActionSheet"], ["side-menu", "SideMenu"], ["update-prompt", "UpdatePrompt"]]) {
     test(`a direct link points at ${name}, and keeps pointing at it`, async ({ page }) => {
       await page.goto("about:blank");
-      await page.goto(`/preview#${slug}`);
+      await page.goto(`/#${slug}`);
       await expect(page.locator(".pd-popup[data-visible] h2")).toHaveText(name);
       // Focus that the app moves by itself must not change the choice afterwards.
       await page.waitForTimeout(400);
@@ -201,7 +215,7 @@ test.describe("desktop", () => {
 
 test("a small screen shows the app without a phone frame", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/preview");
+  await page.goto("/");
   const box = await page.locator(phone).boundingBox();
   expect(box?.width).toBe(390);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

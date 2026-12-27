@@ -13,7 +13,7 @@ async function pullToRefresh(region: Locator) {
 
 test("promotes a responsive showcase without leaking app containment into docs", async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 900 });
-  await page.goto("/");
+  await page.goto("/introduction");
   await expect(page.getByRole("link", { name: /Try the demo/ })).toBeVisible();
 
   await page.getByRole("link", { name: /Try the demo/ }).click();
@@ -32,6 +32,11 @@ test("promotes a responsive showcase without leaking app containment into docs",
   await page.getByRole("link", { name: "Documentation" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("html")).not.toHaveAttribute("data-pwa-app-root", "");
+  await expect(page.locator('iframe[title="PWA UI demo app"]')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('[data-slot="app-shell"]')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/introduction$/);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 300));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

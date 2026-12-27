@@ -1,5 +1,3 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- Hosted vinext navigation requires native document requests. */
-
 import { CodeBlock } from "@/components/code-block";
 import { createPageMetadata } from "@/lib/site-metadata";
 
@@ -245,7 +243,7 @@ export default function AppLayoutGuidePage() {
       </section>
 
       <nav className="docs-pagination" aria-label="Documentation pagination">
-        <a href="/"><small>Previous</small><strong>← Introduction</strong></a>
+        <a href="/introduction"><small>Previous</small><strong>← Introduction</strong></a>
         <a href="/guides/styles"><small>Next</small><strong>Styles →</strong></a>
       </nav>
     </article>

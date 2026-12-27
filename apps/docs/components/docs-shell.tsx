@@ -20,7 +20,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           <span className="docs-brand-mark" aria-hidden="true">P</span>
           <span>PWA UI</span>
           <span className="docs-version">v0.1 beta</span>
-          <span className="sr-only">documentation home</span>
+          <span className="sr-only">home</span>
         </a>
         <div className="docs-header-center">
           <span className="docs-section-label">Documentation</span>
@@ -39,7 +39,7 @@ export function DocsShell({ children }: { children: React.ReactNode }) {
           <nav>
             <div className="docs-nav-group">
               <p>Getting started</p>
-              <a className={pathname === "/" ? "is-active" : ""} href="/" onClick={() => setMenuOpen(false)}>Introduction</a>
+              <a className={pathname === "/introduction" ? "is-active" : ""} href="/introduction" onClick={() => setMenuOpen(false)}>Introduction</a>
             </div>
             <div className="docs-nav-group">
               <p>Guides</p>
