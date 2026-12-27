@@ -37,6 +37,7 @@ Installed copies keep working, but these can no longer be installed:
 - `BottomSheet` and `ActionSheet` slide away when a closing swipe is released, instead of disappearing.
 - `ActionSheet` has a solid background, so the page no longer shows through.
 - `TabBar` labels no longer clip letters that drop below the line.
+- `TabBar` item text now runs label first, then badge, so it matches the accessible name.
 - `TabBar` badge text is white, so it stays readable in themes without a `destructive-foreground` token.
 
 ## 0.1.0-beta.1 — 2026-08-15

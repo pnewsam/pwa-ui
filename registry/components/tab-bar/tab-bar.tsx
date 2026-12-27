@@ -49,16 +49,16 @@ export type TabBarItemProps = Omit<useRender.ComponentProps<"button", TabBarItem
 export function TabBarItem({ icon, activeIcon, label, active = false, badge, badgeLabel, href, render, ref, className, ...props }: TabBarItemProps) {
   const content = (
     <>
-      <span className="relative flex size-5 shrink-0 items-center justify-center group-data-[labels=hidden]/tab-bar:size-6 [&>svg]:size-full">
+      {/* The label comes first so the text order matches the accessible name: label, then badge. */}
+      <span className="max-w-full truncate text-[length:var(--pwa-tab-label-size,0.65rem)] font-medium leading-tight group-data-[labels=hidden]/tab-bar:sr-only">{label}</span>{" "}
+      <span className="relative order-first flex size-5 shrink-0 items-center justify-center group-data-[labels=hidden]/tab-bar:size-6 [&>svg]:size-full">
         {active && activeIcon != null ? activeIcon : icon}
         {badge != null ? (
           <span className="absolute -right-2.5 -top-1 min-w-4 rounded-full bg-destructive px-1 text-center text-[0.6rem] font-bold leading-4 text-white">
             <span aria-hidden={badgeLabel ? true : undefined}>{badge}</span>
-            {badgeLabel ? <span className="sr-only">{badgeLabel}</span> : null}
           </span>
         ) : null}
       </span>
-      <span className="max-w-full truncate text-[length:var(--pwa-tab-label-size,0.65rem)] font-medium leading-tight group-data-[labels=hidden]/tab-bar:sr-only">{label}</span>
     </>
   );
   const baseClassName = "relative flex min-h-13 group-data-[labels=hidden]/tab-bar:min-h-11 min-w-[var(--pwa-touch-target,2.75rem)] cursor-pointer flex-col items-center justify-center gap-1 rounded-full px-2 py-1.5 text-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.98] active:bg-accent data-[active]:bg-foreground/8 group-data-[indicator]/tab-bar:data-[active]:!bg-transparent data-[active]:text-foreground disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100";
