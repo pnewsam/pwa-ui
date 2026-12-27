@@ -52,7 +52,7 @@ export function InstallPrompt({
     >
       {icon ? <div data-slot="install-prompt-icon" className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-foreground [&>svg]:size-5">{icon}</div> : null}
       <div className="min-w-0 flex-1">
-        <h2 id={titleId} className="text-[length:var(--pwa-text-size,0.875rem)] font-semibold tracking-[-0.01em]">{title}</h2>
+        <h2 id={titleId} className="text-[length:var(--pwa-text-size,0.875rem)] font-semibold">{title}</h2>
         <p id={descriptionId} className="mt-1 text-[length:var(--pwa-text-size-secondary,0.875rem)] leading-snug text-muted-foreground">{resolvedDescription}</p>
         {manual ? (
           <ol data-slot="install-prompt-steps" className="mt-3 list-decimal space-y-1 pl-5 text-sm leading-5 text-foreground">

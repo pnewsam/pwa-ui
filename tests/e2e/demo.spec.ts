@@ -24,9 +24,9 @@ test("promotes a responsive showcase without leaking app containment into docs",
   const frame = await page.getByTestId("demo-frame").boundingBox();
   expect(frame?.width).toBeLessThanOrEqual(433);
   expect(frame?.height).toBeLessThanOrEqual(833);
-  const homeTab = await page.getByRole("button", { name: "Home" }).boundingBox();
-  expect(homeTab && frame ? homeTab.x - frame.x : 0).toBeGreaterThanOrEqual(12);
-  expect(homeTab && frame ? frame.y + frame.height - homeTab.y - homeTab.height : 0).toBeGreaterThanOrEqual(8);
+  const send = await page.getByRole("button", { name: "Send", exact: true }).boundingBox();
+  expect(send && frame ? frame.x + frame.width - send.x - send.width : 0).toBeGreaterThanOrEqual(12);
+  expect(send && frame ? frame.y + frame.height - send.y - send.height : 0).toBeGreaterThanOrEqual(8);
 
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.getByRole("link", { name: "Documentation" }).click();
@@ -44,7 +44,7 @@ test("promotes a responsive showcase without leaking app containment into docs",
 
 test("drives the native-feel showcase flow on a phone viewport", async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/demo");
+  await page.goto("/test-fixtures/field-notes");
   const refreshRegion = page.getByTestId("demo-refresh");
 
   await pullToRefresh(refreshRegion);
@@ -106,7 +106,7 @@ test("drives the native-feel showcase flow on a phone viewport", async ({ page, 
 
 test("project screens and settings use the remaining components", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/demo");
+  await page.goto("/test-fixtures/field-notes");
   await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
   await page.getByRole("button", { name: /Lisbon trip/ }).click();
 
@@ -135,7 +135,7 @@ test("project screens and settings use the remaining components", async ({ page 
 test("keeps showcase navigation functional with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/demo");
+  await page.goto("/test-fixtures/field-notes");
 
   await page.getByRole("button", { name: /Kitchen remodel/ }).click();
   const stack = page.locator('[data-slot="stack-navigator"]');

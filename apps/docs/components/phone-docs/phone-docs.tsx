@@ -3,8 +3,9 @@
 import * as React from "react";
 import { BatteryFull, BookOpen, ChevronRight, Code2, Download, LayoutGrid, Signal, Wifi } from "lucide-react";
 
+import { demoApps, getDemoAppByPath, type DemoAppId } from "@/lib/demo-apps";
 import { DocsPanel, type PanelView } from "./docs-panel";
-import { findTarget, findTargetAt, getDoc, revealInDemo, type Part, type Target } from "./inspect";
+import { findAppFor, findTarget, findTargetAt, getDoc, revealInDemo, type Part, type Target } from "./inspect";
 import { draw, measure, mix, type Box } from "./outline";
 
 /** The popup changes when the pointer rests, so crossing the phone to reach it does not swap it. */
@@ -23,8 +24,16 @@ function viewFromHash(): PanelView | null {
   return getDoc(id) ? { kind: "doc", slug: id } : null;
 }
 
-function hashFor(view: PanelView | null) {
-  if (!view) return "";
+function pathFor(app: DemoAppId) {
+  return demoApps.find(({ id }) => id === app)?.path ?? demoApps[0].path;
+}
+
+function appFromHash() {
+  return demoApps.find(({ id }) => id === window.location.hash.slice(1))?.id;
+}
+
+function hashFor(view: PanelView | null, app: DemoAppId) {
+  if (!view) return app === demoApps[0].id ? window.location.pathname : `#${app}`;
   return view.kind === "doc" ? `#${view.slug}` : view.kind === "list" ? "#components" : "#install";
 }
 
@@ -36,6 +45,13 @@ export function PhoneDocs() {
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const revealRef = React.useRef<AbortController | null>(null);
   const titleRef = React.useRef<HTMLElement>(null);
+  const switcherRef = React.useRef<HTMLFieldSetElement>(null);
+  /** Which app the phone shows. Listeners inside the phone read the ref. */
+  const [app, setApp] = React.useState<DemoAppId>(demoApps[0].id);
+  const appRef = React.useRef(app);
+  /** A component to bring up once the app it is in has loaded. */
+  const pendingRef = React.useRef<string | null>(null);
+  const hasLoadedRef = React.useRef(false);
   /** Whether hovering explains the app. Listeners inside the phone read the ref. */
   const [inspecting, setInspecting] = React.useState(false);
   const inspectingRef = React.useRef(false);
@@ -69,27 +85,52 @@ export function PhoneDocs() {
 
   const keepTarget = React.useCallback(() => clearTimeout(timerRef.current), []);
 
+  const loadApp = React.useCallback((next: DemoAppId) => {
+    appRef.current = next;
+    setApp(next);
+    clearTimeout(timerRef.current);
+    revealRef.current?.abort();
+    show(null);
+    // Replacing the page inside the phone keeps the browser's back button for this page.
+    frameRef.current?.contentWindow?.location.replace(pathFor(next));
+  }, [show]);
+
+  const chooseApp = React.useCallback((next: DemoAppId) => {
+    pendingRef.current = null;
+    if (next !== appRef.current) loadApp(next);
+    setView(null);
+    openerRef.current = null;
+    window.history.replaceState(null, "", hashFor(null, next));
+  }, [loadApp]);
+
   const navigate = React.useCallback((next: PanelView, { reveal = true } = {}) => {
     if (!openerRef.current) openerRef.current = document.activeElement as HTMLElement | null;
     setView(next);
-    window.history.replaceState(null, "", hashFor(next));
+    window.history.replaceState(null, "", hashFor(next, appRef.current));
     revealRef.current?.abort();
+    pendingRef.current = null;
     const frameDocument = frameRef.current?.contentDocument;
     if (next.kind !== "doc" || !reveal || !frameDocument) return;
+    const bestApp = findAppFor(next.slug, appRef.current);
+    if (bestApp && bestApp !== appRef.current) {
+      pendingRef.current = next.slug;
+      loadApp(bestApp);
+      return;
+    }
     const controller = new AbortController();
     revealRef.current = controller;
     clearTimeout(timerRef.current);
     show(null);
-    void revealInDemo(frameDocument, next.slug, controller.signal).then((found) => {
+    void revealInDemo(frameDocument, appRef.current, next.slug, controller.signal).then((found) => {
       if (!controller.signal.aborted) show(found);
     });
-  }, [show]);
+  }, [loadApp, show]);
 
   const close = React.useCallback(() => {
     revealRef.current?.abort();
     setView(null);
     show(null);
-    window.history.replaceState(null, "", window.location.pathname);
+    window.history.replaceState(null, "", hashFor(null, appRef.current));
     const opener = openerRef.current;
     openerRef.current = null;
     // The floating buttons are hidden while the panel is open, so wait for them to return.
@@ -107,6 +148,8 @@ export function PhoneDocs() {
       const frameWindow = frame?.contentWindow;
       const frameDocument = frame?.contentDocument;
       if (!frameWindow || !frameDocument || frameDocument.URL === "about:blank") return;
+      // The previous app stays in place until the next one has loaded.
+      if (frameWindow.location.pathname !== pathFor(appRef.current)) return;
       const controller = new AbortController();
       const options = { capture: true, signal: controller.signal };
       const media = window.matchMedia(desktop);
@@ -151,6 +194,7 @@ export function PhoneDocs() {
         const slug = url.pathname.match(/^\/(?:components|hooks)\/([^/]+)$/)?.[1];
         if (slug && getDoc(slug)) navigate({ kind: "doc", slug }, { reveal: false });
         else if (url.pathname === "/") navigate({ kind: "list" });
+        else if (getDemoAppByPath(url.pathname)) chooseApp(getDemoAppByPath(url.pathname)!.id);
         else window.location.assign(url);
       }, options);
 
@@ -158,8 +202,16 @@ export function PhoneDocs() {
         controller.abort();
         safeAreas.remove();
       };
+      const pending = pendingRef.current;
+      if (pending) navigate({ kind: "doc", slug: pending });
+      if (hasLoadedRef.current) return;
+      hasLoadedRef.current = true;
       const initial = viewFromHash();
+      // The switcher may have been used before this page was ready to respond.
+      const chosen = switcherRef.current?.querySelector<HTMLInputElement>("input:checked")?.value;
+      const initialApp = appFromHash() ?? demoApps.find(({ id }) => id === chosen)?.id;
       if (initial) navigate(initial);
+      else if (initialApp && initialApp !== appRef.current) loadApp(initialApp);
     }
 
     frame.addEventListener("load", attach);
@@ -169,8 +221,10 @@ export function PhoneDocs() {
       detach?.();
       clearTimeout(timerRef.current);
       revealRef.current?.abort();
+      // In development, React runs this effect twice. Start over the second time.
+      hasLoadedRef.current = false;
     };
-  }, [navigate, scheduleTarget, show]);
+  }, [chooseApp, loadApp, navigate, scheduleTarget, show]);
 
   // Glide to a new target, then follow it exactly while it scrolls, slides, or resizes.
   React.useLayoutEffect(() => {
@@ -230,6 +284,12 @@ export function PhoneDocs() {
       <header aria-label="PWA UI" className="pd-title" ref={titleRef}>
         <h1>PWA UI</h1>
         <p>React components for web apps that feel installed.</p>
+        <fieldset className="pd-apps" ref={switcherRef}>
+          <legend className="sr-only">Example app</legend>
+          {demoApps.map(({ id, label }) => (
+            <label key={id}><input checked={app === id} name="example-app" onChange={() => chooseApp(id)} type="radio" value={id} />{label}</label>
+          ))}
+        </fieldset>
         <button aria-checked={inspecting} className="pd-switch" onClick={toggleInspecting} role="switch" type="button">
           <i aria-hidden="true" />Show details on hover
         </button>
@@ -257,7 +317,8 @@ export function PhoneDocs() {
                 {target.parents.length ? (
                   <p className="pd-inside">Inside {target.parents.map((parent, index) => (
                     <React.Fragment key={parent.slug}>
-                      {index ? ", " : ""}
+                      {index ? " " : ""}
+                      <span className="whitespace-nowrap">
                       <button
                         onBlur={() => setPeek(null)}
                         onClick={() => {
@@ -268,7 +329,8 @@ export function PhoneDocs() {
                         onPointerEnter={() => setPeek(parent)}
                         onPointerLeave={() => setPeek(null)}
                         type="button"
-                      >{getDoc(parent.slug)?.name}</button>
+                      >{getDoc(parent.slug)?.name}</button>{index < target.parents.length - 1 ? "," : ""}
+                      </span>
                     </React.Fragment>
                   ))}</p>
                 ) : null}

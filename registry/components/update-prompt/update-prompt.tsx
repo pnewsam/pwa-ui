@@ -37,7 +37,7 @@ export function UpdatePrompt({
       {...props}
     >
       <div className="min-w-0 flex-1">
-        <h2 id={titleId} className="text-[length:var(--pwa-text-size,0.875rem)] font-semibold tracking-[-0.01em]">{title}</h2>
+        <h2 id={titleId} className="text-[length:var(--pwa-text-size,0.875rem)] font-semibold">{title}</h2>
         <p id={descriptionId} role="status" aria-live="polite" className="mt-1 text-[length:var(--pwa-text-size-secondary,0.875rem)] leading-snug text-muted-foreground">{updating ? "Applying the update…" : description}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">

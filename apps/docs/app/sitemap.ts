@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { componentDocs } from "@/lib/component-docs";
+import { demoApps } from "@/lib/demo-apps";
 import { hookDocs } from "@/lib/hook-docs";
 
 const origin = "https://pwaui.com";
@@ -9,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/introduction",
-    "/demo",
+    ...demoApps.map(({ path }) => path),
     "/guides/app-layout",
     "/guides/styles",
     ...componentDocs.map(({ slug }) => `/components/${slug}`),

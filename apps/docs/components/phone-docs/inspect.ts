@@ -1,5 +1,6 @@
 import { componentDocs } from "@/lib/component-docs";
 import { hookDocs } from "@/lib/hook-docs";
+import type { DemoAppId } from "@/lib/demo-apps";
 
 export type Doc = (typeof componentDocs)[number] | (typeof hookDocs)[number];
 
@@ -59,30 +60,52 @@ export function findTargetAt(document: Document, x: number, y: number) {
 }
 
 type Step = { click: string } | { tab: string } | { button: string };
+type Route = { app: DemoAppId; steps: Step[]; show: string };
 
-const openFirstProject: Step = { click: '[data-slot="list"] button' };
+const slot = (name: string) => `[data-slot="${name}"]`;
+const openPayment: Step = { click: `${slot("list")} button` };
+const openPost: Step = { click: 'button[aria-label^="Comments"]' };
 
-/** How to bring each component on screen in the demo, and what to point at. */
-const routes: Record<string, { steps: Step[]; show: string }> = {
-  "app-shell": { steps: [], show: '[data-slot="app-shell"]' },
-  "pull-to-refresh": { steps: [{ tab: "Home" }], show: '[data-slot="pull-to-refresh"]' },
-  "stack-navigator": { steps: [{ tab: "Home" }, openFirstProject], show: '[data-slot="stack-navigator"]' },
-  list: { steps: [{ tab: "Home" }], show: '[data-slot="list"]' },
-  "side-menu": { steps: [{ tab: "Home" }, { click: 'button[aria-label="Open menu"]' }], show: '[data-slot="side-menu-content"]' },
-  "bottom-sheet": { steps: [{ tab: "Home" }, { click: 'button[aria-label="New project"]' }], show: '[data-slot="bottom-sheet-content"]' },
-  "action-sheet": { steps: [{ tab: "Home" }, openFirstProject, { click: 'button[aria-label="Project actions"]' }], show: '[data-slot="action-sheet-content"]' },
-  "navigation-bar": { steps: [], show: '[data-slot="navigation-bar"]' },
-  "tab-bar": { steps: [], show: '[data-slot="tab-bar"]' },
-  "keyboard-avoiding-view": { steps: [{ tab: "Home" }, openFirstProject], show: '[data-slot="keyboard-avoiding-view"]' },
-  "install-prompt": { steps: [{ tab: "Settings" }], show: '[data-slot="install-prompt"]' },
-  "update-prompt": { steps: [{ tab: "Settings" }, { button: "Check for updates" }], show: '[data-slot="update-prompt"]' },
+/** Where each component appears, best example first, and how to bring it on screen there. */
+const routes: Record<string, Route[]> = {
+  "app-shell": [{ app: "chat", steps: [], show: slot("app-shell") }, { app: "money", steps: [], show: slot("app-shell") }, { app: "social", steps: [], show: slot("app-shell") }],
+  "navigation-bar": [{ app: "chat", steps: [], show: slot("navigation-bar") }, { app: "money", steps: [], show: slot("navigation-bar") }, { app: "social", steps: [], show: slot("navigation-bar") }],
+  "side-menu": [{ app: "chat", steps: [{ click: 'button[aria-label="Open menu"]' }], show: slot("side-menu-content") }],
+  "keyboard-avoiding-view": [
+    { app: "chat", steps: [], show: slot("keyboard-avoiding-view") },
+    { app: "social", steps: [{ tab: "Home" }, openPost], show: slot("keyboard-avoiding-view") },
+  ],
+  "bottom-sheet": [
+    { app: "money", steps: [{ tab: "Home" }, { button: "Send" }], show: slot("bottom-sheet-content") },
+    { app: "social", steps: [{ tab: "Home" }, { click: 'button[aria-label="New post"]' }], show: slot("bottom-sheet-content") },
+    { app: "chat", steps: [{ click: 'button[aria-label$="change answer length"]' }], show: slot("bottom-sheet-content") },
+  ],
+  "action-sheet": [
+    { app: "social", steps: [{ tab: "Home" }, { click: slot("action-sheet-trigger") }], show: slot("action-sheet-content") },
+    { app: "chat", steps: [{ click: slot("action-sheet-trigger") }], show: slot("action-sheet-content") },
+  ],
+  list: [{ app: "money", steps: [{ tab: "Home" }], show: slot("list") }, { app: "social", steps: [{ tab: "Alerts" }], show: slot("list") }],
+  "tab-bar": [{ app: "money", steps: [], show: slot("tab-bar") }, { app: "social", steps: [{ tab: "Home" }], show: slot("tab-bar") }],
+  "stack-navigator": [
+    { app: "money", steps: [{ tab: "Home" }, openPayment], show: slot("stack-navigator") },
+    { app: "social", steps: [{ tab: "Home" }, openPost], show: slot("stack-navigator") },
+  ],
+  "pull-to-refresh": [{ app: "social", steps: [{ tab: "Home" }], show: slot("pull-to-refresh") }, { app: "money", steps: [{ tab: "Home" }], show: slot("pull-to-refresh") }],
+  "install-prompt": [{ app: "money", steps: [{ tab: "Account" }], show: slot("install-prompt") }],
+  "update-prompt": [{ app: "money", steps: [{ tab: "Account" }, { button: "Check for updates" }], show: slot("update-prompt") }],
 };
 
 /** Components that sit part-way down a screen, so they may need scrolling to. */
-const inScrollingContent = new Set(["keyboard-avoiding-view", "install-prompt"]);
+const inScrollingContent = new Set(["install-prompt", "list"]);
 
 export function isInDemo(slug: string) {
   return slug in routes;
+}
+
+/** The app to show a component in: the one already open if it has it, or else the best example. */
+export function findAppFor(slug: string, current: DemoAppId) {
+  const found = routes[slug];
+  return found?.find(({ app }) => app === current)?.app ?? found?.[0].app;
 }
 
 const overlay = '[data-slot="side-menu-content"], [data-slot="bottom-sheet-content"], [data-slot="action-sheet-content"]';
@@ -104,8 +127,8 @@ async function waitFor<T>(find: () => T | null | undefined, signal: AbortSignal)
 }
 
 /** Drives the demo to the screen that shows a component. Returns null if it could not get there. */
-export async function revealInDemo(document: Document, slug: string, signal: AbortSignal): Promise<Target | null> {
-  const route = routes[slug];
+export async function revealInDemo(document: Document, app: DemoAppId, slug: string, signal: AbortSignal): Promise<Target | null> {
+  const route = routes[slug]?.find((item) => item.app === app);
   if (!route) return null;
 
   // The demo marks its root once it is interactive; clicks before that would be lost.
@@ -119,6 +142,11 @@ export async function revealInDemo(document: Document, slug: string, signal: Abo
   }
 
   if (!alreadyOpen) {
+    // A post covers the tabs with its comment box, so leave it first.
+    if (route.steps.some((step) => "tab" in step) && !document.querySelector(slot("tab-bar"))) {
+      document.querySelector<HTMLElement>(slot("navigation-bar-back-button"))?.click();
+      await waitFor(() => document.querySelector(slot("tab-bar")), signal);
+    }
     for (const step of route.steps) {
       const control = await waitFor(() => findControl(document, step), signal);
       if (!control || signal.aborted) return null;
