@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, Bell, ChevronRight, CloudOff, Download, FolderOpen, Home, Inbox, Layers, LoaderCircle, Menu, Package, Plus, Settings, Search, Smartphone, type LucideIcon } from "lucide-react";
+import { BookOpen, Check, ChevronRight, Download, Ellipsis, FolderOpen, Footprints, Hammer, Home, Inbox, LoaderCircle, Menu, MessageSquare, Plane, Plus, RefreshCw, RotateCcw, Search, Settings, Sprout, Trash2, UserPlus, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
+import { ActionSheet } from "../../../../../registry/components/action-sheet/action-sheet";
 import { AppShell } from "../../../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../../../registry/components/bottom-sheet/bottom-sheet";
 import { InstallPrompt } from "../../../../../registry/components/install-prompt/install-prompt";
+import { KeyboardAvoidingView } from "../../../../../registry/components/keyboard-avoiding-view/keyboard-avoiding-view";
 import { List } from "../../../../../registry/components/list/list";
 import { SideMenu } from "../../../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../../../registry/components/navigation-bar/navigation-bar";
@@ -28,105 +30,179 @@ const styleOptions: { value: DemoStyle; label: string }[] = [
 ];
 
 const projectIcons: Record<string, LucideIcon> = {
-  "native-feel": Layers,
-  offline: CloudOff,
-  install: Download,
-  qa: Smartphone,
-  registry: Package,
+  kitchen: Hammer,
+  lisbon: Plane,
+  garden: Sprout,
+  "book-club": BookOpen,
+  running: Footprints,
 };
 
 const surface = "rounded-[var(--pwa-surface-radius,1rem)] border-[length:var(--pwa-surface-border-width,1px)] border-border/70 bg-background shadow-[var(--pwa-surface-shadow,none)]";
+const updatePosition = "absolute inset-x-3 bottom-[calc(var(--pwa-tab-bar-height,4rem)+var(--pwa-safe-bottom,0px)+0.75rem)] z-40";
 const primaryText = "text-[length:var(--pwa-text-size,0.875rem)]";
 const secondaryText = "text-[length:var(--pwa-text-size-secondary,0.875rem)]";
+
+type Task = { title: string; done: boolean };
 
 type Project = {
   id: string;
   title: string;
-  note: string;
-  status: string;
+  summary: string;
+  done?: boolean;
+  tasks: Task[];
+  notes: string[];
 };
 
+const task = (title: string, done = false): Task => ({ title, done });
+
 const initialProjects: Project[] = [
-  { id: "native-feel", title: "Native feel layer", note: "Navigation, physics, and tactile feedback", status: "In progress" },
-  { id: "offline", title: "Offline states", note: "Clear feedback without blocking work", status: "Review" },
-  { id: "install", title: "Install flow", note: "One honest path per platform", status: "Ready" },
-  { id: "qa", title: "Device QA", note: "iOS and Android verification matrix", status: "Planned" },
-  { id: "registry", title: "Registry release", note: "Copy source into a clean consumer", status: "Ready" },
+  { id: "kitchen", title: "Kitchen remodel", summary: "Tile samples arrive Thursday", tasks: [task("Measure the counters", true), task("Choose a tile"), task("Book the electrician")], notes: ["The blue tile looks better in daylight."] },
+  { id: "lisbon", title: "Lisbon trip", summary: "Flights booked, hotel next", tasks: [task("Book flights", true), task("Find a hotel in Alfama"), task("Reserve the Sintra train")], notes: ["Maya knows a good place for breakfast."] },
+  { id: "garden", title: "Spring garden", summary: "Order seeds by the weekend", tasks: [task("Clear the raised beds", true), task("Order tomato seeds"), task("Fix the hose")], notes: ["Try basil next to the tomatoes."] },
+  { id: "book-club", title: "Book club", summary: "Chapters 5 to 8 by Sunday", tasks: [task("Read chapters 1 to 4", true), task("Read chapters 5 to 8"), task("Pick the next book")], notes: ["Jon is hosting this time."] },
+  { id: "running", title: "Half marathon", summary: "Week 6 of 12", tasks: [task("Tuesday intervals", true), task("Thursday easy run", true), task("Sunday long run")], notes: ["New shoes feel fine after 20 km."] },
 ];
 
-function PageHeading({ title, eyebrow, hint, href, className = "" }: {
-  title: string;
-  eyebrow?: string;
-  hint: string;
-  href: string;
-  className?: string;
-}) {
+/** Projects that arrive, one at a time, when the list is refreshed. */
+const sharedProjects = [
+  { title: "Birthday dinner", summary: "Shared by Maya" },
+  { title: "Bike repair", summary: "Shared by Jon" },
+  { title: "Photo wall", summary: "Shared by Priya" },
+];
+
+const activityKinds = [
+  { title: "Maya added a note", project: "Lisbon trip", Icon: MessageSquare },
+  { title: "You finished a task", project: "Half marathon", Icon: Check },
+  { title: "Jon joined the project", project: "Book club", Icon: UserPlus },
+  { title: "Priya added a note", project: "Spring garden", Icon: MessageSquare },
+  { title: "Maya finished a task", project: "Kitchen remodel", Icon: Check },
+];
+
+const activityGroups = [
+  { label: "Today", times: ["9:12", "8:47", "8:30", "7:55", "7:20", "6:58"] },
+  { label: "Yesterday", times: ["18:05", "16:40", "14:22", "12:10", "11:36", "10:02", "9:15"] },
+  { label: "Earlier this week", times: ["Tuesday", "Tuesday", "Tuesday", "Monday", "Monday", "Monday", "Monday", "Monday"] },
+];
+
+function PageHeading({ title, detail, className = "" }: { title: string; detail?: string; className?: string }) {
   return (
     <div className={`px-5 pb-5 pt-6 ${className}`}>
-      {eyebrow ? <p className={`mb-1 text-muted-foreground ${secondaryText}`}>{eyebrow}</p> : null}
       <h1 className="text-[1.875rem] font-semibold leading-tight tracking-[-0.015em]">{title}</h1>
-      <Link className={`mt-1.5 block rounded-sm leading-snug outline-none focus-visible:ring-2 focus-visible:ring-ring ${secondaryText}`} href={href}>
-        {/* The site-wide link color would override a class on the link itself. */}
-        <span className="text-muted-foreground">
-          {hint}
-          <ChevronRight aria-hidden="true" className="ml-0.5 inline size-4 align-[-0.2em]" />
-        </span>
-      </Link>
+      {detail ? <p className={`mt-1.5 leading-snug text-muted-foreground ${secondaryText}`}>{detail}</p> : null}
     </div>
   );
 }
 
-function ProjectList({ projects, refreshCount, onOpen, onRefresh }: {
+function ProjectList({ projects, refreshed, onOpen, onRefresh }: {
   projects: Project[];
-  refreshCount: number;
+  refreshed: boolean;
   onOpen: (project: Project) => void;
   onRefresh: () => Promise<void>;
 }) {
   return (
     <PullToRefresh className="h-full" data-testid="demo-refresh" onRefresh={onRefresh}>
-      <PageHeading
-        eyebrow={refreshCount ? `Refreshed ${refreshCount} time${refreshCount === 1 ? "" : "s"}` : undefined}
-        hint="Pull down to refresh."
-        href="/components/pull-to-refresh"
-        title="Projects"
-      />
+      <PageHeading detail={refreshed ? "Updated just now" : "Pull down to refresh"} title="Projects" />
       <List className="px-3 pb-8">
         {projects.map((project) => {
-          const Icon = projectIcons[project.id] ?? FolderOpen;
-          return <List.Item description={project.note} icon={<Icon />} key={project.id} onClick={() => onOpen(project)} title={project.title} trailing={<ChevronRight aria-hidden="true" />} />;
+          const Icon = project.done ? Check : projectIcons[project.id] ?? FolderOpen;
+          return <List.Item description={project.done ? "Done" : project.summary} icon={<Icon />} key={project.id} onClick={() => onOpen(project)} title={project.title} trailing={<ChevronRight aria-hidden="true" />} />;
         })}
       </List>
     </PullToRefresh>
   );
 }
 
-function ProjectDetail({ project }: { project: Project }) {
+function ProjectDetail({ project, onChange }: { project: Project; onChange: (change: Partial<Project>) => void }) {
+  const [note, setNote] = React.useState("");
+  const remaining = project.tasks.filter(({ done }) => !done).length;
+
+  function addNote(event: React.FormEvent) {
+    event.preventDefault();
+    if (!note.trim()) return;
+    onChange({ notes: [...project.notes, note.trim()] });
+    setNote("");
+  }
+
   return (
     <div className="min-h-full bg-background px-5 pb-8">
-      <PageHeading className="-mx-5" eyebrow={project.status} hint="When installed, swipe from the edge." href="/components/stack-navigator" title={project.title} />
-      <p className={`leading-relaxed text-muted-foreground ${secondaryText}`}>{project.note}. Return to the list and its scroll position and DOM state are still there.</p>
-      <div className="mt-8 space-y-3">
-        {["Interaction model", "Accessibility pass", "Device verification"].map((item, index) => (
-          <div className="flex items-center gap-3 rounded-[var(--pwa-surface-radius,1rem)] bg-muted/65 p-4" key={item}>
-            <span className="grid size-7 place-items-center rounded-full bg-background text-xs font-medium">{index + 1}</span>
-            <span className={`font-medium ${primaryText}`}>{item}</span>
+      <PageHeading className="-mx-5" detail={project.done ? "Done" : project.summary} title={project.title} />
+      {project.tasks.length ? (
+        <section>
+          <h2 className={`font-semibold ${primaryText}`}>{remaining ? `${remaining} to do` : "All tasks done"}</h2>
+          <div className="mt-1">
+            {project.tasks.map((item, index) => (
+              <label className={`flex min-h-12 cursor-pointer items-center gap-3 ${primaryText}`} key={item.title}>
+                <input
+                  checked={item.done}
+                  className="size-5 shrink-0 accent-primary"
+                  onChange={(event) => onChange({ tasks: project.tasks.map((other, otherIndex) => otherIndex === index ? { ...other, done: event.target.checked } : other) })}
+                  type="checkbox"
+                />
+                <span className={item.done ? "text-muted-foreground line-through" : undefined}>{item.title}</span>
+              </label>
+            ))}
           </div>
-        ))}
-      </div>
+        </section>
+      ) : null}
+      <section className="mt-6">
+        <h2 className={`font-semibold ${primaryText}`}>Notes</h2>
+        <ul className="mt-3 space-y-2">
+          {project.notes.map((text, index) => (
+            <li className={`rounded-[var(--pwa-surface-radius,1rem)] bg-muted/65 px-4 py-3 leading-snug [overflow-wrap:anywhere] ${primaryText}`} key={index}>{text}</li>
+          ))}
+        </ul>
+        <KeyboardAvoidingView className="mt-3">
+          <form className="flex items-center gap-2" onSubmit={addNote}>
+            <input aria-label="Add a note" className="min-h-12 min-w-0 flex-1 rounded-[var(--pwa-control-radius,0.75rem)] border border-input bg-background px-4 text-base outline-none focus:ring-2 focus:ring-ring" onChange={(event) => setNote(event.target.value)} placeholder="Add a note" value={note} />
+            <button className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] bg-primary px-5 text-sm font-semibold text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2" type="submit">Add</button>
+          </form>
+        </KeyboardAvoidingView>
+      </section>
     </div>
+  );
+}
+
+function ProjectActions({ project, onChange, onDelete }: {
+  project: Project;
+  onChange: (change: Partial<Project>) => void;
+  onDelete: () => void;
+}) {
+  return (
+    <ActionSheet>
+      <ActionSheet.Trigger data-slot="action-sheet-trigger" render={<NavigationBar.Action aria-label="Project actions"><Ellipsis aria-hidden="true" className="size-5" /></NavigationBar.Action>} />
+      <ActionSheet.Content>
+        <ActionSheet.Header>
+          <ActionSheet.Title>{project.title}</ActionSheet.Title>
+        </ActionSheet.Header>
+        <ActionSheet.Group>
+          <ActionSheet.Item onClick={() => onChange({ done: !project.done })}>
+            {project.done ? <RotateCcw aria-hidden="true" /> : <Check aria-hidden="true" />}
+            {project.done ? "Reopen project" : "Mark as done"}
+          </ActionSheet.Item>
+          <ActionSheet.Item onClick={onDelete} variant="destructive"><Trash2 aria-hidden="true" />Delete project</ActionSheet.Item>
+        </ActionSheet.Group>
+        <ActionSheet.Cancel>Cancel</ActionSheet.Cancel>
+      </ActionSheet.Content>
+    </ActionSheet>
   );
 }
 
 function ActivityTab() {
   return (
     <>
-      <PageHeading hint="Scroll, switch tabs, and come back to the same place." href="/hooks/use-scroll-restoration" title="Activity" />
-      <div className="px-3 pb-8">
-        <List>
-          {Array.from({ length: 22 }, (_, index) => (
-            <List.Item description={`Native-feel checkpoint ${index + 1}`} icon={<Bell />} key={index} title="Project update" />
-          ))}
-        </List>
+      <PageHeading title="Activity" />
+      <div className="space-y-6 px-3 pb-8">
+        {activityGroups.map(({ label, times }, group) => (
+          <section key={label}>
+            <h2 className={`px-2 pb-1 font-semibold ${secondaryText}`}>{label}</h2>
+            <List>
+              {times.map((time, index) => {
+                const { title, project, Icon } = activityKinds[(index + group * 2) % activityKinds.length];
+                return <List.Item description={`${project}, ${time}`} icon={<Icon />} key={index} title={title} />;
+              })}
+            </List>
+          </section>
+        ))}
       </div>
     </>
   );
@@ -136,41 +212,49 @@ function InstallExperience() {
   const install = useInstallPrompt();
 
   if (install.promptType === "native") {
-    return <InstallPrompt icon={<Plus />} installing={install.status === "prompting"} onInstall={() => { void install.prompt(); }} title="Install the demo" />;
+    return <InstallPrompt icon={<Download />} installing={install.status === "prompting"} onInstall={() => { void install.prompt(); }} title="Install Field Notes" />;
   }
-  if (install.promptType === "ios-manual") {
-    return <InstallPrompt icon={<Plus />} mode="manual" title="Install the demo" />;
-  }
+  if (install.isInstalled) return null;
   return (
-    <div className={`${surface} p-4`}>
-      <strong className={`${primaryText} font-medium`}>{install.isInstalled ? "Running as an installed app" : "Install prompt unavailable here"}</strong>
-      <p className={`mt-1 leading-snug text-muted-foreground ${secondaryText}`}>{install.isInstalled ? "The focused standalone window is active." : "Open this demo in a supported mobile browser to try its native or manual install path."}</p>
-    </div>
+    <InstallPrompt
+      description={install.promptType === "ios-manual" ? undefined : "This browser has no install button to offer. On a phone, you can add the app yourself."}
+      icon={<Download />}
+      mode="manual"
+      title="Install Field Notes"
+    />
   );
 }
 
-function NoteSheet() {
+function NewProject({ onCreate }: { onCreate: (title: string) => void }) {
+  const formId = React.useId();
+  const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
 
+  function create(event: React.FormEvent) {
+    event.preventDefault();
+    if (!title.trim()) return;
+    onCreate(title.trim());
+    setTitle("");
+    setOpen(false);
+  }
+
   return (
-    <BottomSheet>
-      <BottomSheet.Trigger className={`flex min-h-14 w-full items-center gap-3 px-4 text-left font-medium ${surface} ${primaryText}`}>
-        <span className="grid size-8 place-items-center rounded-xl bg-muted"><Plus className="size-4" /></span>
-        New note
-        <ChevronRight className="ml-auto size-4 text-muted-foreground" />
-      </BottomSheet.Trigger>
+    <BottomSheet onOpenChange={setOpen} open={open}>
+      <BottomSheet.Trigger render={<NavigationBar.Action aria-label="New project"><Plus aria-hidden="true" className="size-5" /></NavigationBar.Action>} />
       <BottomSheet.Content>
         <BottomSheet.Header>
-          <BottomSheet.Title>New project note</BottomSheet.Title>
-          <BottomSheet.Description>The sheet follows the software keyboard instead of covering the field.</BottomSheet.Description>
+          <BottomSheet.Title>New project</BottomSheet.Title>
+          <BottomSheet.Description>You can add tasks and notes later.</BottomSheet.Description>
         </BottomSheet.Header>
-        <label className={`grid gap-2 font-medium ${secondaryText}`}>
-          Note title
-          <input className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] border border-input bg-background px-4 text-base font-normal outline-none focus:ring-2 focus:ring-ring" onChange={(event) => setTitle(event.target.value)} placeholder="Device QA observations" value={title} />
-        </label>
+        <form id={formId} onSubmit={create}>
+          <label className={`grid gap-2 font-medium ${secondaryText}`}>
+            Name
+            <input className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] border border-input bg-background px-4 text-base font-normal outline-none focus:ring-2 focus:ring-ring" onChange={(event) => setTitle(event.target.value)} placeholder="Paint the shed" value={title} />
+          </label>
+        </form>
         <BottomSheet.Footer>
           <BottomSheet.Close className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] border border-border bg-muted/65 px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-offset-2">Cancel</BottomSheet.Close>
-          <BottomSheet.Close className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">Save note</BottomSheet.Close>
+          <button className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] bg-primary px-4 text-sm font-semibold text-primary-foreground outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100" form={formId} type="submit">Create</button>
         </BottomSheet.Footer>
       </BottomSheet.Content>
     </BottomSheet>
@@ -261,25 +345,36 @@ function AppearancePicker({ style, showLabels, sideMenu, onStyleChange, onShowLa
   );
 }
 
-function SettingsTab(appearance: AppearanceSettings) {
+function SettingsTab({ onCheckForUpdates, ...appearance }: AppearanceSettings & { onCheckForUpdates: () => void }) {
   return (
     <>
-      <PageHeading hint="Change how the demo looks and moves." href="/guides/styles" title="Settings" />
+      <PageHeading title="Settings" />
       <div className="space-y-4 px-4 pb-8">
         <AppearancePicker {...appearance} />
-        <NoteSheet />
+        <button className={`flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 text-left font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring ${surface} ${primaryText}`} onClick={onCheckForUpdates} type="button">
+          <RefreshCw aria-hidden="true" className="size-5 text-muted-foreground" />
+          Check for updates
+        </button>
         <InstallExperience />
-        <Link className={`flex min-h-14 items-center gap-3 px-4 font-medium ${surface} ${primaryText}`} href="/guides/app-layout">
-          <span className="grid size-8 place-items-center rounded-xl bg-muted"><BookOpen className="size-4" /></span>
-          Read the composition guide
-          <ChevronRight className="ml-auto size-4 text-muted-foreground" />
-        </Link>
       </div>
     </>
   );
 }
 
-function UpdateExperience() {
+/** The demo app is always current, so "Check for updates" shows what a waiting update looks like. */
+function SampleUpdate({ onDone }: { onDone: () => void }) {
+  const [updating, setUpdating] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!updating) return;
+    const timer = setTimeout(onDone, 1400);
+    return () => clearTimeout(timer);
+  }, [onDone, updating]);
+
+  return <UpdatePrompt onDismiss={onDone} onUpdate={() => setUpdating(true)} updating={updating} />;
+}
+
+function UpdateExperience({ sample, onSampleDone }: { sample: boolean; onSampleDone: () => void }) {
   const update = useServiceWorkerUpdate({ scope: "/", checkOnMount: true });
   const [phase, setPhase] = React.useState<"idle" | "applying" | "handoff">("idle");
   const startedAtRef = React.useRef(0);
@@ -323,9 +418,11 @@ function UpdateExperience() {
     );
   }
 
-  if (update.status !== "waiting" && update.status !== "activating" && phase === "idle") return null;
+  if (update.status !== "waiting" && update.status !== "activating" && phase === "idle") {
+    return sample ? <div className={updatePosition}><SampleUpdate onDone={onSampleDone} /></div> : null;
+  }
   return (
-    <div className="absolute inset-x-3 bottom-3 z-40">
+    <div className={updatePosition}>
       <UpdatePrompt updating={phase === "applying" || update.status === "activating"} onUpdate={applyUpdate} />
     </div>
   );
@@ -333,9 +430,12 @@ function UpdateExperience() {
 
 export default function DemoPage() {
   const [tab, setTab] = React.useState<DemoTab>("home");
-  const [selected, setSelected] = React.useState<Project | null>(null);
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [projects, setProjects] = React.useState(initialProjects);
   const [refreshCount, setRefreshCount] = React.useState(0);
+  const [sampleUpdate, setSampleUpdate] = React.useState(false);
+  const finishSampleUpdate = React.useCallback(() => setSampleUpdate(false), []);
+  const selected = projects.find(({ id }) => id === selectedId) ?? null;
   const [style, setStyle] = React.useState<DemoStyle>("soft");
   const [showLabels, setShowLabels] = React.useState(true);
   const [sideMenu, setSideMenu] = React.useState(true);
@@ -350,19 +450,31 @@ export default function DemoPage() {
 
   async function refresh() {
     await new Promise((resolve) => setTimeout(resolve, 220));
-    const next = refreshCount + 1;
-    setRefreshCount(next);
-    setProjects((current) => [{ id: `fresh-${next}`, title: `Fresh from refresh ${next}`, note: "New demo data arrived", status: "New" }, ...current]);
+    addProject(sharedProjects[refreshCount % sharedProjects.length]);
+    setRefreshCount(refreshCount + 1);
+  }
+
+  function addProject(project: { title: string; summary: string }) {
+    setProjects((current) => [{ id: `added-${current.length}-${project.title}`, tasks: [], notes: [], ...project }, ...current]);
+  }
+
+  function changeProject(id: string, change: Partial<Project>) {
+    setProjects((current) => current.map((project) => project.id === id ? { ...project, ...change } : project));
+  }
+
+  function deleteProject(id: string) {
+    setSelectedId(null);
+    setProjects((current) => current.filter((project) => project.id !== id));
   }
 
   function openProject(project: Project) {
     setTab("home");
-    setSelected(project);
+    setSelectedId(project.id);
   }
 
   function selectTab(next: DemoTab) {
     if (next === tab && !selected) return;
-    setSelected(null);
+    setSelectedId(null);
     setTab(next);
   }
 
@@ -370,11 +482,11 @@ export default function DemoPage() {
     {
       key: "projects",
       label: "Projects",
-      content: <ProjectList onOpen={setSelected} onRefresh={refresh} projects={projects} refreshCount={refreshCount} />,
+      content: <ProjectList onOpen={openProject} onRefresh={refresh} projects={projects} refreshed={refreshCount > 0} />,
     },
-    ...(selected ? [{ key: selected.id, label: selected.title, content: <ProjectDetail project={selected} /> }] : []),
+    ...(selected ? [{ key: selected.id, label: selected.title, content: <ProjectDetail onChange={(change) => changeProject(selected.id, change)} project={selected} /> }] : []),
   ];
-  const title = selected ? selected.title : tab === "home" ? "PWA UI Demo" : tab === "activity" ? "Activity" : "Settings";
+  const title = selected ? selected.title : tab === "home" ? "Field Notes" : tab === "activity" ? "Activity" : "Settings";
 
   return (
     <div className="relative h-full w-full sm:h-[min(52rem,calc(100dvh-3rem))] sm:max-w-[27rem] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-zinc-300 sm:shadow-[0_24px_80px_rgb(0_0_0/0.16)]" data-pwa-style={style === "soft" ? "soft" : undefined} data-testid="demo-frame">
@@ -382,20 +494,23 @@ export default function DemoPage() {
       <SideMenu edgeSwipe={sideMenu && !selected}>
             <AppShell className="h-full">
               <AppShell.Header>
-                {network.status === "offline" ? <p className="flex min-h-11 items-center justify-center border-b border-border/70 bg-muted px-4 py-2 text-center text-sm text-muted-foreground" role="status">Offline demo mode. Your current view still works.</p> : null}
+                {network.status === "offline" ? <p className="flex min-h-11 items-center justify-center border-b border-border/70 bg-muted px-4 py-2 text-center text-sm text-muted-foreground" role="status">You’re offline. Everything here still works.</p> : null}
                 <NavigationBar>
                   <NavigationBar.Leading>
-                    {selected ? <NavigationBar.BackButton aria-label="Back to projects" onClick={() => setSelected(null)} /> : sideMenu ? <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} /> : null}
+                    {selected ? <NavigationBar.BackButton aria-label="Back to projects" onClick={() => setSelectedId(null)} /> : sideMenu ? <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} /> : null}
                   </NavigationBar.Leading>
                   <NavigationBar.Title>{title}</NavigationBar.Title>
-                  <NavigationBar.Trailing><NavigationBar.Action className={`px-4 ${secondaryText}`} render={<Link href="/" />}>Docs</NavigationBar.Action></NavigationBar.Trailing>
+                  <NavigationBar.Trailing>
+                    {selected ? <ProjectActions onChange={(change) => changeProject(selected.id, change)} onDelete={() => deleteProject(selected.id)} project={selected} /> : null}
+                    {tab === "home" && !selected ? <NewProject onCreate={(title) => addProject({ title, summary: "Nothing planned yet" })} /> : null}
+                  </NavigationBar.Trailing>
                 </NavigationBar>
               </AppShell.Header>
               <AppShell.Main className="overflow-hidden">
-                {tab === "home" ? <StackNavigator backGesture="auto" entries={entries} onPop={() => setSelected(null)} /> : null}
+                {tab === "home" ? <StackNavigator backGesture="auto" entries={entries} onPop={() => setSelectedId(null)} /> : null}
                 {tab === "home" ? null : (
                   <section className="h-full overflow-y-auto" data-pwa-scroll-view="" data-testid={`${tab}-scroll`} ref={tabScrollRef}>
-                    {tab === "activity" ? <ActivityTab /> : <SettingsTab onShowLabelsChange={setShowLabels} onSideMenuChange={setSideMenu} onStyleChange={setStyle} showLabels={showLabels} sideMenu={sideMenu} style={style} />}
+                    {tab === "activity" ? <ActivityTab /> : <SettingsTab onCheckForUpdates={() => setSampleUpdate(true)} onShowLabelsChange={setShowLabels} onSideMenuChange={setSideMenu} onStyleChange={setStyle} showLabels={showLabels} sideMenu={sideMenu} style={style} />}
                   </section>
                 )}
               </AppShell.Main>
@@ -409,7 +524,7 @@ export default function DemoPage() {
             </AppShell>
         {sideMenu ? <DemoMenu onOpenProject={openProject} projects={projects} selected={selected} /> : null}
       </SideMenu>
-      <UpdateExperience />
+      <UpdateExperience onSampleDone={finishSampleUpdate} sample={sampleUpdate} />
     </div>
   );
 }

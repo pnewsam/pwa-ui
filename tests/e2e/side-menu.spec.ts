@@ -59,9 +59,9 @@ test("the menu works alongside the tab bar, and choosing an item opens it", asyn
     .analyze();
   expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 
-  await menu.getByRole("button", { name: "Offline states" }).click();
+  await menu.getByRole("button", { name: "Lisbon trip" }).click();
   await expect(menu).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Offline states" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lisbon trip" })).toBeVisible();
 });
 
 test("the side menu can be turned off without affecting the tab bar", async ({ page }) => {
@@ -102,7 +102,7 @@ test("the menu follows a swipe, and slides on from where it is released", async 
 
 test("an edge swipe does not open the menu on a detail screen", async ({ page }) => {
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Offline states" }).click();
+  await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Lisbon trip" }).click();
   await expect(page.getByRole("button", { name: "Back to projects" })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
   await drag(page, 6, 226);
@@ -117,7 +117,7 @@ test.describe("touch", () => {
     await page.getByRole("button", { name: "Open menu" }).click();
     const menu = page.getByRole("dialog", { name: "Menu" });
     await expect.poll(() => menuReach(page)).toBeCloseTo(menuWidth, 0);
-    const row = await menu.getByRole("button", { name: "Offline states" }).boundingBox();
+    const row = await menu.getByRole("button", { name: "Lisbon trip" }).boundingBox();
     const y = (row?.y ?? 0) + (row?.height ?? 0) / 2;
 
     const client = await page.context().newCDPSession(page);

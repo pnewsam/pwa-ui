@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 const viewport = { width: 390, height: 844 };
 
 async function openNote(page: Page) {
-  await page.getByRole("button", { name: "New note" }).click();
+  await page.getByRole("button", { name: "New project" }).click();
   const sheet = page.locator('[data-slot="bottom-sheet-content"]');
   await expect(sheet).toBeVisible();
   await sheet.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
@@ -28,7 +28,6 @@ test("the demo opens in the soft style with plain rows", async ({ page }) => {
 });
 
 test("soft sheets are inset, stay on screen, and close", async ({ page }) => {
-  await page.getByRole("button", { name: "Settings" }).click();
   const sheet = await openNote(page);
   await expect.poll(async () => (await sheet.boundingBox())?.x).toBe(8);
   const box = await sheet.boundingBox();
@@ -42,6 +41,7 @@ test("classic keeps outlined rows and full-width sheets", async ({ page }) => {
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("radio", { name: "Classic" }).check();
   await expect(page.locator("html")).not.toHaveAttribute("data-pwa-style");
+  await page.getByRole("button", { name: "Home" }).click();
   const sheet = await openNote(page);
   await expect.poll(async () => (await sheet.boundingBox())?.x).toBe(0);
   expect((await sheet.boundingBox())?.width).toBe(viewport.width);
@@ -49,12 +49,12 @@ test("classic keeps outlined rows and full-width sheets", async ({ page }) => {
   await expect(sheet).toHaveCSS("border-bottom-left-radius", "0px");
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(sheet).toBeHidden();
-  await page.getByRole("button", { name: "Home" }).click();
   await expect(page.locator('[data-slot="list-item"]').first()).toHaveCSS("border-top-width", "1px");
 });
 
 test("leaving the demo removes its style from the document", async ({ page }) => {
-  await page.getByRole("link", { name: "Docs", exact: true }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("link", { name: "Documentation" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("html")).not.toHaveAttribute("data-pwa-style");
 });
