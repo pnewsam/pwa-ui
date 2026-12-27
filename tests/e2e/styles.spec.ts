@@ -30,9 +30,12 @@ test("the demo opens in the soft style with plain rows", async ({ page }) => {
 test("soft sheets are inset, stay on screen, and close", async ({ page }) => {
   const sheet = await openNote(page);
   await expect.poll(async () => (await sheet.boundingBox())?.x).toBe(8);
-  const box = await sheet.boundingBox();
-  expect(box?.width).toBe(viewport.width - 16);
-  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo(viewport.height - 8, 0);
+  expect((await sheet.boundingBox())?.width).toBe(viewport.width - 16);
+  // Wait for the open position itself: the opening animation may not have started yet.
+  await expect.poll(async () => {
+    const box = await sheet.boundingBox();
+    return box ? Math.round(box.y + box.height) : 0;
+  }).toBe(viewport.height - 8);
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(sheet).toBeHidden();
 });
