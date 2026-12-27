@@ -28,7 +28,15 @@ Purpose: own the available mobile viewport while keeping header and footer chrom
 </AppShell>
 ```
 
-The root uses the shared viewport-height token with a `100dvh` fallback and consumes the provider's measured height when it is mounted. `Header` and `Footer` are placement regions rather than styled navigation components: they keep chrome outside the scroll container and apply the relevant safe-area inset. The usual composition is `NavigationBar` inside `Header` and `TabBar` inside `Footer`. Do not add another `SafeArea` for the same edge. Footer `keyboardBehavior` can be `none` or `hide`.
+The root uses the shared viewport-height token with a `100dvh` fallback and consumes the provider's measured height when it is mounted. `Header` and `Footer` are placement regions rather than styled navigation components: they keep chrome outside the scroll container and apply the relevant safe-area inset. The usual composition is `NavigationBar` inside `Header` and `TabBar` inside `Footer`. Do not apply the same inset again inside them. Footer `keyboardBehavior` can be `none` or `hide`.
+
+### Overlay chrome
+
+`NavigationBar` and `TabBar` overlay the content instead of sitting beside it. They need no configuration: AppShell lifts each region, fades content out beneath it, and publishes its measured height as `--pwa-content-inset-top` or `--pwa-content-inset-bottom`. The two edges are independent.
+
+`AppShell.Main`, `StackNavigator` views, and `PullToRefresh` pad themselves by those insets, so the first and last rows stay reachable. Add `data-pwa-scroll-view` to any other element that scrolls inside the shell. Only the innermost scroll view is padded. The inset replaces that element's own vertical padding, so put additive spacing on a child.
+
+Do not give `AppShell.Header` or `AppShell.Footer` a background, so content shows through. Custom chrome can opt in with `data-chrome="overlay"`. The layout uses `:has()`; browsers without it place the regions beside the content.
 
 For a full-screen application, import `pwa-base` and opt into document containment so the outer page cannot become a second scroll region:
 
@@ -79,16 +87,6 @@ Append an entry to push and remove the final entry to pop. Covered views remain 
 
 `backGesture="auto"` enables the left-edge swipe only in standalone or fullscreen display mode, avoiding Safari's browser-history gesture by default. `"on"` and `"off"` are explicit overrides. The edge width and completion threshold are configurable; tracking exposes `--pwa-stack-swipe-progress`, `data-back-gesture-state`, and `onBackGestureStateChange` for custom chrome. Vertical-first movement is not captured, reduced motion swaps without sliding follow-through, and Android system Back remains the router's responsibility. Right-edge/RTL mirroring is not yet implemented.
 
-## SafeArea
-
-Purpose: apply selected platform safe-area insets without device detection.
-
-```tsx
-<SafeArea edges={["top", "bottom"]}>...</SafeArea>
-```
-
-Supported edges are `top`, `right`, `bottom`, and `left`. The component uses `env(safe-area-inset-*)` fallbacks and resolves to zero on unsupported surfaces.
-
 ## BottomSheet
 
 Purpose: provide the canonical mobile overlay, including swipe dismissal, controlled or uncontrolled state, focus restoration, scrolling, snap points, nested drawers, and form-keyboard handling.
@@ -106,24 +104,6 @@ Purpose: provide the canonical mobile overlay, including swipe dismissal, contro
 ```
 
 Behavior comes from Base UI Drawer. The wrapper supplies a bottom presentation, drag handle, safe-area padding, swipe/snap CSS variables, scroll containment, reduced-motion compatibility, and `Drawer.VirtualKeyboardProvider`. `Header` and `Footer` are presentation helpers inside Base UI's semantic `Drawer.Content`; the footer uses sticky positioning for long content.
-
-## ResponsiveDialog
-
-Purpose: reuse one content tree and one open state across mobile BottomSheet and desktop Base UI Dialog presentations.
-
-```tsx
-<ResponsiveDialog breakpoint="(max-width: 47.999rem)">
-  <ResponsiveDialog.Trigger>Edit profile</ResponsiveDialog.Trigger>
-  <ResponsiveDialog.Content>
-    <ResponsiveDialog.Header>
-      <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-      <ResponsiveDialog.Description>Update your account.</ResponsiveDialog.Description>
-    </ResponsiveDialog.Header>
-  </ResponsiveDialog.Content>
-</ResponsiveDialog>
-```
-
-`open`, `defaultOpen`, and `onOpenChange` are supported. Resizing swaps the primitive under the same state owner, preventing duplicate dialogs. Local form state should live above `ResponsiveDialog.Content` if it must survive a breakpoint remount.
 
 ## ActionSheet
 
@@ -144,6 +124,39 @@ Purpose: present a short set of immediate touch actions rather than a generic co
 
 Items close the sheet by default; set `closeOnSelect={false}` for an action that needs to keep it open. Groups, items, and Cancel provide deliberate 56px touch targets.
 
+## List
+
+Purpose: present touch-sized rows that follow the active style.
+
+```tsx
+<List>
+  <List.Item icon={<Folder />} title="Projects" description="12 open" onClick={open} trailing={<ChevronRight />} />
+</List>
+```
+
+A row is a button with `onClick`, a link with `href` or `render`, and otherwise plain content. Classic outlines each row; soft drops the outline and the gap.
+
+## SideMenu
+
+Purpose: full-height navigation for apps with more destinations than a tab bar can hold.
+
+```tsx
+<SideMenu>
+  {app}
+  <SideMenu.Content>
+    <SideMenu.Body>
+      <SideMenu.Group label="Projects">
+        <SideMenu.Item active href="/one" title="One" />
+      </SideMenu.Group>
+    </SideMenu.Body>
+  </SideMenu.Content>
+</SideMenu>
+```
+
+- `SideMenu` wraps the app and fills its parent, so give that parent a height.
+- `edgeSwipe={false}` turns off opening by swipe. Use it where a left-edge swipe goes back.
+- Always show a menu button, because a Safari tab uses the same edge for its own back gesture.
+
 ## NavigationBar
 
 Purpose: render mobile application top chrome without owning routing.
@@ -158,9 +171,11 @@ Purpose: render mobile application top chrome without owning routing.
 
 The three-column grid keeps the title centered even when leading and trailing controls differ in width. Place NavigationBar inside `AppShell.Header` when using the two together. For router links, compose `BackButton` with the router link through its `render` prop so client-side navigation, handlers, classes, and refs are preserved.
 
+There is no bar surface. `BackButton` and `NavigationBar.Action` carry their own round surface, and touches between them reach the content. Use `Action` for leading and trailing buttons.
+
 ## TabBar
 
-Purpose: provide fixed or sticky application navigation without importing a router.
+Purpose: provide floating application navigation without importing a router.
 
 ```tsx
 <TabBar>
@@ -171,6 +186,11 @@ Purpose: provide fixed or sticky application navigation without importing a rout
 ```
 
 Items render buttons by default or anchors when `href` is supplied. Place TabBar inside `AppShell.Footer` when using the two together. Active items expose `aria-current="page"`; badges remain part of the accessible name.
+
+- The bar is a floating capsule that overlays content inside AppShell. Tabs shrink together so five fit a narrow phone.
+- `labels="hidden"` hides labels visually and keeps them as accessible names. Visible labels are the default because icons alone are harder to understand.
+- The highlight slides to the active item, and moves without animation when the user prefers reduced motion.
+- `activeIcon` on an item replaces `icon` while it is active, such as a filled version.
 
 ## KeyboardAvoidingView
 
@@ -208,25 +228,11 @@ return update.updateAvailable ? (
 
 The hook observes an existing service worker registration; it does not register one. It checks again when the page returns to the foreground by default, throttled to once every 30 seconds. The worker must handle the `SKIP_WAITING` message if the application uses the provided update action.
 
-## OfflineBanner
-
-Purpose: provide persistent, non-blocking connectivity feedback with an optional recovery action.
-
-```tsx
-const { status } = useNetworkStatus();
-
-return status === "offline" ? <OfflineBanner /> : null;
-```
-
-`navigator.onLine` is only a platform hint, not proof that the application server is reachable. Keep request-level failures and retry behavior close to the affected content.
-
 ## Lifecycle hooks
 
-`usePageVisibility` exposes foreground and background transitions so an application can pause expensive work, persist state, or refresh stale data. Like the other hooks, it preserves an `unknown` server-rendering state and attaches browser listeners only after mount.
+`useNetworkStatus()` reports the browser's online or offline hint. `navigator.onLine` is not proof that the application server is reachable, so keep request-level failures and retries close to the affected content.
 
 `useScrollRestoration(key)` preserves an element scroll viewport by a consumer-owned tab, route, or stack-entry key. Attach its callback ref to the element that actually scrolls. A key change saves the old view and restores the new one, including a bounded retry for content that arrives later. It never reads history or controls routing. For a few inexpensive tabs, keeping each view mounted and toggling visibility is a reasonable alternative; virtualized lists should use their virtualizer's restoration API.
-
-`useHaptics()` exposes `tap`, `success`, `warning`, and `error` vibration presets plus a custom `vibrate` method. It is an optional Android enhancement: `navigator.vibrate` is unavailable on iOS/iPadOS Safari and most desktop setups. Every method safely returns `false` when unsupported or blocked. Call it sparingly from direct user gestures—for example, a deliberate tab selection or destructive ActionSheet confirmation—and never rely on tactile feedback as the only state cue.
 
 ## PWA base styles
 

@@ -63,7 +63,7 @@ export default function RegistryResourcePage() {
 
       <section className="docs-section">
         <h2>Available items</h2>
-        <p>PWAProvider, AppShell, SafeArea, BottomSheet, ResponsiveDialog, ActionSheet, NavigationBar, TabBar, KeyboardAvoidingView, lifecycle feedback components, and the shared hooks are published independently.</p>
+        <p>Every component in the sidebar is published independently, along with useNetworkStatus, useScrollRestoration, and the soft style. Other hooks install with the components that use them.</p>
       </section>
 
       <nav className="docs-pagination" aria-label="Documentation pagination">

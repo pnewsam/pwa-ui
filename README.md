@@ -44,16 +44,20 @@ pnpm dlx shadcn@latest add pnewsam/pwa-ui/app-shell#v0.1.0-beta.1
 
 - `PWAProvider` — shared viewport and keyboard layout variables.
 - `AppShell` — application chrome around independently scrolling content.
-- `SafeArea` — explicit CSS environment-variable inset handling.
 - `BottomSheet` — swipeable, keyboard-aware Base UI Drawer composition.
-- `ResponsiveDialog` — Dialog on wide screens and BottomSheet on narrow screens.
 - `ActionSheet` — grouped touch actions with destructive and cancel treatments.
+- `List` — touch-sized rows with icons, descriptions, and trailing content.
+- `SideMenu` — full-height navigation that slides in over the app.
 - `NavigationBar` — router-composable top application chrome.
 - `TabBar` — router-composable bottom navigation with labels and badges.
 - `KeyboardAvoidingView` — Visual Viewport-aware form and composer layout.
-- `InstallPrompt`, `UpdatePrompt`, and `OfflineBanner` — PWA lifecycle feedback.
+- `InstallPrompt` and `UpdatePrompt` — PWA lifecycle feedback, each with the hook that drives it.
 
-Supporting hooks cover display mode, Visual Viewport state, media queries, install availability, service-worker updates, network status, and page visibility.
+Two hooks are published on their own: `useNetworkStatus` and `useScrollRestoration`.
+
+## Styles
+
+A style changes the shape, type size, and depth of every component at once. Classic is the default. Install `@pwa-ui/style-soft`, import `styles/pwa-soft.css` after `styles/pwa.css`, and set `data-pwa-style="soft"` on `<html>` for larger type, plain rows, and inset sheets. See the [styles guide](https://pwaui.com/guides/styles).
 
 ## Develop
 

@@ -28,6 +28,8 @@ Run this checklist against a production build. Record the device, OS/browser ver
 - Content scrolls between fixed application chrome without scrolling the document unexpectedly.
 - Browser-mode and standalone-mode height both recover after rotation.
 - No component assumes a named device or hard-coded phone dimension.
+- In the demo, the first and last rows clear the chrome in browser and standalone modes, including after rotation.
+- Floating chrome clears the status bar and home indicator, and stays legible while content scrolls beneath it.
 
 ## Overlays
 
@@ -35,9 +37,9 @@ Run this checklist against a production build. Record the device, OS/browser ver
 - The backdrop dismisses once, Escape dismisses once, and focus returns to the trigger.
 - Slow and fast downward swipes feel controlled and do not scroll the page behind the sheet.
 - Long sheet content scrolls without starting a dismissal gesture unexpectedly.
+- SideMenu follows a swipe open and closed, and slides on smoothly when released. It stays clear of the notch and home indicator, and does not open where a left-edge swipe goes back.
+- With the soft style, an inset sheet clears the screen edges, closes fully off screen, and keeps its actions above the home indicator and keyboard.
 - Snap points settle correctly and nested sheets preserve the parent layer.
-- ResponsiveDialog is a sheet on narrow screens and a centered dialog on wide screens.
-- Resizing an open ResponsiveDialog preserves its open state and leaves only one focus trap.
 - ActionSheet groups are clear, destructive actions are distinguishable, and Cancel is easy to reach.
 
 ## Pull to refresh
@@ -103,10 +105,3 @@ Run this checklist against a production build. Record the device, OS/browser ver
 - Important controls have a visible focus ring and at least a 44px touch target.
 - VoiceOver/TalkBack can identify the active tab and all icon-only controls.
 - Reduce Motion removes nonessential transitions without hiding state changes.
-
-## Haptics
-
-- On Android Chrome, each demo preset requests one distinct, brief pattern only after its button is pressed.
-- Browser, device, low-power, and vibration settings that suppress feedback leave the interface fully understandable and operable.
-- On iOS/iPadOS Safari and unsupported desktop browsers, the demo says vibration is unavailable, disables its preset controls, and produces no error.
-- Tab and ActionSheet integrations use haptics only as reinforcement; the active, success, warning, or error state remains visible without it.

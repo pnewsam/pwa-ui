@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/site-metadata";
 
 export const metadata = createPageMetadata(
   "App layout",
-  "Compose PWAProvider, AppShell, StackNavigator, NavigationBar, TabBar, and SafeArea into a predictable full-screen application frame.",
+  "Compose PWAProvider, AppShell, StackNavigator, NavigationBar, and TabBar into a predictable full-screen application frame.",
   "/guides/app-layout",
 );
 
@@ -24,8 +24,7 @@ const install = `pnpm dlx shadcn@latest add \\
   @pwa-ui/app-shell \\
   @pwa-ui/stack-navigator \\
   @pwa-ui/navigation-bar \\
-  @pwa-ui/tab-bar \\
-  @pwa-ui/safe-area`;
+  @pwa-ui/tab-bar`;
 
 const viewport = `import type { Viewport } from "next"
 
@@ -87,6 +86,12 @@ export function ApplicationLayout({ children }) {
   )
 }`;
 
+const scrollViewExample = `<AppShell.Main className="overflow-hidden">
+  <div data-pwa-scroll-view className="h-full overflow-y-auto">
+    {children}
+  </div>
+</AppShell.Main>`;
+
 const stateDrivenStack = `"use client"
 
 import * as React from "react"
@@ -125,7 +130,6 @@ const responsibilities = [
   ["StackNavigator", "Mounted view state, focus, and push/pop presentation", "URLs, history, route matching, or data loading"],
   ["NavigationBar", "Top navigation content and actions", "Safe-area placement or viewport height"],
   ["TabBar", "Primary destinations and active state", "Footer placement or document scrolling"],
-  ["SafeArea", "Insets explicitly requested by custom layouts", "Insets AppShell already applies"],
 ] as const;
 
 export default function AppLayoutGuidePage() {
@@ -183,12 +187,24 @@ export default function AppLayoutGuidePage() {
         <CodeBlock code={shellExample} language="tsx" label="application-layout.tsx" />
       </section>
 
+      <section className="docs-section" id="overlay-chrome">
+        <h2>Content behind the navigation</h2>
+        <p>NavigationBar and TabBar float over the content. AppShell measures them and pads the scroll view, so the first and last rows stay reachable when a banner appears or the keyboard hides the footer.</p>
+        <ul>
+          <li><code>AppShell.Main</code>, StackNavigator views, and PullToRefresh are padded automatically. Add <code>data-pwa-scroll-view</code> to any other scroll container inside the shell, as shown below.</li>
+          <li>The inset replaces the scroll view&apos;s own vertical padding. Put additive spacing on a child element.</li>
+          <li>Leave <code>AppShell.Header</code> and <code>AppShell.Footer</code> without a background so content shows through.</li>
+        </ul>
+        <CodeBlock code={scrollViewExample} language="tsx" label="Custom scroll container" />
+        <p>See it in the <a href="/demo">demo</a>.</p>
+      </section>
+
       <section className="docs-section" id="safe-areas">
         <h2>Safe-area ownership</h2>
         <ul>
-          <li><code>AppShell.Header</code> applies the top inset. Do not add another top SafeArea around NavigationBar.</li>
-          <li><code>AppShell.Footer</code> applies the bottom inset. Do not add another bottom SafeArea around TabBar.</li>
-          <li>Use <code>SafeArea</code> for standalone custom chrome or for explicit left and right protection in landscape layouts.</li>
+          <li><code>AppShell.Header</code> applies the top inset. Do not add another top inset around NavigationBar.</li>
+          <li><code>AppShell.Footer</code> applies the bottom inset. Do not add another bottom inset around TabBar.</li>
+          <li>For custom chrome outside AppShell, or for left and right protection in landscape, pad with <code>var(--pwa-safe-left)</code> and its top, right, and bottom equivalents.</li>
           <li>Keep ordinary content spacing inside a child element when it must be additive to a safe-area inset.</li>
         </ul>
       </section>
@@ -221,7 +237,7 @@ export default function AppLayoutGuidePage() {
         <ul>
           <li>Allowing both the document and <code>AppShell.Main</code> to scroll.</li>
           <li>Placing NavigationBar or TabBar beside AppShell instead of inside its Header or Footer.</li>
-          <li>Applying the same safe-area edge in both AppShell and SafeArea.</li>
+          <li>Adding a safe-area inset that AppShell already applies.</li>
           <li>Mounting a separate AppShell for every route when the navigation chrome should persist.</li>
           <li>Letting StackNavigator and the router both maintain separate navigation histories.</li>
           <li>Using <code>100vh</code> wrappers outside the shell that can exceed the usable mobile visual viewport.</li>
@@ -230,7 +246,7 @@ export default function AppLayoutGuidePage() {
 
       <nav className="docs-pagination" aria-label="Documentation pagination">
         <a href="/"><small>Previous</small><strong>← Introduction</strong></a>
-        <a href="/components/pwa-provider"><small>Next</small><strong>PWAProvider →</strong></a>
+        <a href="/guides/styles"><small>Next</small><strong>Styles →</strong></a>
       </nav>
     </article>
   );

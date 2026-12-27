@@ -52,29 +52,9 @@ export function Screen() {
   )
 }`,
     anatomy: ["AppShell", "AppShell.Header", "AppShell.Main", "AppShell.Footer"],
-    notes: ["Header and Footer are placement regions, not styled navigation components.", "The usual composition is NavigationBar inside Header and TabBar inside Footer.", "For a full-screen application, opt into root containment so Main is the only vertical scroll region.", "Header and Footer apply the relevant safe-area inset; do not wrap their children in another SafeArea for the same edge.", "Main owns scrolling and overscroll containment.", "Footer keyboardBehavior can leave chrome in place or hide it while the software keyboard is open when PWAProvider is mounted."],
+    notes: ["Header and Footer are placement regions, not styled navigation components.", "The usual composition is NavigationBar inside Header and TabBar inside Footer.", "For a full-screen application, opt into root containment so Main is the only vertical scroll region.", "Header and Footer apply the relevant safe-area inset; do not apply the same inset again inside them.", "Main owns scrolling and overscroll containment.", "NavigationBar and TabBar float over the content. AppShell measures them and pads Main, StackNavigator views, and PullToRefresh so their first and last rows stay reachable.", "Add data-pwa-scroll-view to any other scroll container inside the shell, and leave Header and Footer without a background so content shows through.", "Footer keyboardBehavior can leave chrome in place or hide it while the software keyboard is open when PWAProvider is mounted."],
     platformCaveats: ["`--pwa-viewport-height` tracks the visual viewport and shrinks when the software keyboard opens. Anchor chrome with the safe-area padding this component applies rather than `100vh`.", "Safe-area insets are only non-zero with `viewport-fit=cover` on edge-to-edge or installed surfaces. In an ordinary browser tab they resolve to 0."],
     accessibility: "Uses semantic header, main, and footer elements. Provide accessible navigation landmarks inside the chrome regions.",
-  },
-  {
-    slug: "safe-area",
-    name: "SafeArea",
-    summary: "Explicit safe-area padding powered by CSS environment variables.",
-    description: "SafeArea applies only the requested platform insets. It gracefully resolves to zero in ordinary browser tabs and never relies on model-specific device detection.",
-    install: `pnpm dlx shadcn@latest add ${registryUrl}/safe-area.json`,
-    usage: `import { SafeArea } from "@/components/ui/safe-area"
-
-export function Footer() {
-  return (
-    <SafeArea edges={["left", "right", "bottom"]}>
-      <nav>...</nav>
-    </SafeArea>
-  )
-}`,
-    anatomy: ["SafeArea"],
-    notes: ["Supported edges: top, right, bottom, and left.", "Uses env(safe-area-inset-*) with zero-value fallbacks.", "Combine it with your own spacing inside a nested child when padding must be additive."],
-    platformCaveats: ["`env(safe-area-inset-*)` only reports non-zero values when the page sets `viewport-fit=cover` on a device with display cutouts or an installed/edge-to-edge surface. Everywhere else these resolve to 0 by design."],
-    accessibility: "SafeArea is a layout-only div and does not alter the semantics of its children.",
   },
   {
     slug: "pull-to-refresh",
@@ -150,6 +130,79 @@ export function ProjectStack() {
     accessibility: "Only the active view is reachable. Push focuses an autofocus target or the new view container; pop returns focus to the pointer or keyboard trigger when it remains mounted, otherwise to the revealed view.",
   },
   {
+    slug: "list",
+    name: "List",
+    summary: "Touch-sized rows with an icon, title, description, and trailing content.",
+    description: "List renders rows that follow the active style: outlined cards in classic, plain rows in soft. Rows become buttons or links only when you give them an action.",
+    install: `pnpm dlx shadcn@latest add ${registryUrl}/list.json`,
+    usage: `import Link from "next/link"
+import { ChevronRight, Folder } from "lucide-react"
+import { List } from "@/components/ui/list"
+
+export function Projects({ projects }) {
+  return (
+    <List>
+      {projects.map((project) => (
+        <List.Item
+          key={project.id}
+          render={<Link href={project.href} />}
+          icon={<Folder />}
+          title={project.title}
+          description={project.note}
+          trailing={<ChevronRight />}
+        />
+      ))}
+    </List>
+  )
+}`,
+    anatomy: ["List", "List.Item"],
+    notes: ["A row is a button when it has onClick, a link with href or render, and otherwise plain content.", "Titles stay on one line. Descriptions wrap to two.", "Row shape, spacing, and type size come from the active style. See the styles guide."],
+    platformCaveats: ["List renders every row. Use a virtualized list for very long collections."],
+    accessibility: "Uses list semantics, including in Safari, which drops them when list markers are hidden. Icons are decorative; put meaning in the title or description.",
+  },
+  {
+    slug: "side-menu",
+    name: "SideMenu",
+    summary: "Full-height navigation that slides in over the app from the left.",
+    description: "SideMenu suits apps with more destinations than a tab bar can hold, such as a list of conversations. It opens from a button or a left-edge swipe, and closes with a swipe, an outside tap, Escape, or choosing an item.",
+    install: `pnpm dlx shadcn@latest add ${registryUrl}/side-menu.json`,
+    usage: `"use client"
+
+import { Home, Menu, Settings } from "lucide-react"
+import { NavigationBar } from "@/components/ui/navigation-bar"
+import { SideMenu } from "@/components/ui/side-menu"
+
+export function AppFrame({ children }) {
+  return (
+    <SideMenu>
+      <NavigationBar>
+        <NavigationBar.Leading>
+          <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu /></NavigationBar.Action>} />
+        </NavigationBar.Leading>
+        <NavigationBar.Title>Home</NavigationBar.Title>
+      </NavigationBar>
+      {children}
+      <SideMenu.Content>
+        <SideMenu.Body>
+          <SideMenu.Group>
+            <SideMenu.Item active href="/" icon={<Home />} title="Home" />
+          </SideMenu.Group>
+        </SideMenu.Body>
+        <SideMenu.Footer>
+          <SideMenu.Group>
+            <SideMenu.Item href="/settings" icon={<Settings />} title="Settings" />
+          </SideMenu.Group>
+        </SideMenu.Footer>
+      </SideMenu.Content>
+    </SideMenu>
+  )
+}`,
+    anatomy: ["SideMenu", "SideMenu.Trigger", "SideMenu.Content", "SideMenu.Header", "SideMenu.Body", "SideMenu.Group", "SideMenu.Item", "SideMenu.Footer", "SideMenu.Close"],
+    notes: ["Wrap the whole app in SideMenu. It fills its parent, so give that parent a height.", "Set edgeSwipe={false} on detail screens, where a left-edge swipe should go back.", "Items close the menu when chosen. Use keepOpen, or call preventDefault, to keep it open.", "Set --pwa-side-menu-width to change the width."],
+    platformCaveats: ["In a Safari tab, a left-edge swipe also triggers the browser's own back gesture. Always show a menu button."],
+    accessibility: "Opens as a modal dialog labelled Menu, moves focus inside, and returns it to the trigger. The current item uses aria-current. A close button is available to screen readers and on keyboard focus.",
+  },
+  {
     slug: "bottom-sheet",
     name: "BottomSheet",
     summary: "A swipeable, keyboard-aware mobile bottom sheet built on Base UI Drawer.",
@@ -174,32 +227,6 @@ export function Filters() {
     notes: ["Supports controlled and uncontrolled open state.", "Snap points and swipe dismissal are inherited from Base UI Drawer.", "VirtualKeyboardProvider keeps form controls visible above software keyboards.", "Do not wrap sheet contents in KeyboardAvoidingView: BottomSheet already owns keyboard-aware focus and scrolling, and nested avoidance will double the keyboard inset."],
     platformCaveats: ["Gesture physics, snap points, and focus management come from Base UI's Drawer, an external behavioral dependency. Pin the `@base-ui/react` version you tested and re-check drag and snap behavior when you upgrade it.", "Provide a visible Close, or rely on Escape and backdrop dismissal, for users who cannot perform the drag gesture. The drag handle is decorative and is not operable by assistive technology."],
     accessibility: "Always include a Title. Include a Description when it adds meaningful context. Escape, focus trapping, restoration, and backdrop dismissal are provided by Base UI.",
-  },
-  {
-    slug: "responsive-dialog",
-    name: "ResponsiveDialog",
-    summary: "One content tree rendered as a desktop dialog or mobile bottom sheet.",
-    description: "ResponsiveDialog automatically selects the interaction appropriate to the current media query while retaining one owner for open state.",
-    install: `pnpm dlx shadcn@latest add ${registryUrl}/responsive-dialog.json`,
-    usage: `import { ResponsiveDialog } from "@/components/ui/responsive-dialog"
-
-export function EditProfile() {
-  return (
-    <ResponsiveDialog>
-      <ResponsiveDialog.Trigger>Edit profile</ResponsiveDialog.Trigger>
-      <ResponsiveDialog.Content>
-        <ResponsiveDialog.Header>
-          <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-          <ResponsiveDialog.Description>Update your details.</ResponsiveDialog.Description>
-        </ResponsiveDialog.Header>
-      </ResponsiveDialog.Content>
-    </ResponsiveDialog>
-  )
-}`,
-    anatomy: ["ResponsiveDialog", "Trigger", "Content", "Header", "Title", "Description", "Close"],
-    notes: ["Default breakpoint is max-width: 47.999rem.", "The open state remains valid when the presentation changes.", "Lift local form state above Content when it must survive a breakpoint remount."],
-    platformCaveats: ["Crossing the breakpoint while open swaps the dialog and sheet implementations, which remounts the content subtree and resets uncontrolled state and focus. Lift any state you must preserve above `Content`.", "The mobile/desktop choice is resolved on the client, so server-rendered markup assumes the desktop dialog until hydration."],
-    accessibility: "Both presentations use Base UI primitives. Only one dialog or drawer root is mounted at a time, avoiding duplicate focus traps.",
   },
   {
     slug: "action-sheet",
@@ -251,8 +278,8 @@ export function Header() {
     </NavigationBar>
   )
 }`,
-    anatomy: ["NavigationBar", "Leading", "Title", "Trailing", "BackButton"],
-    notes: ["Inside AppShell, place NavigationBar within AppShell.Header.", "Use BackButton with onClick for history-based navigation or render with your router's Link when the destination is known.", "The render prop follows the Base UI composition convention and preserves the router link's handlers, classes, and ref.", "Long titles truncate without displacing adjacent controls."],
+    anatomy: ["NavigationBar", "Leading", "Title", "Trailing", "Action", "BackButton"],
+    notes: ["NavigationBar has no bar surface and overlays content inside AppShell.Header. BackButton and Action carry their own round surface; use Action for other buttons.", "Inside AppShell, place NavigationBar within AppShell.Header.", "Use BackButton with onClick for history-based navigation or render with your router's Link when the destination is known.", "The render prop follows the Base UI composition convention and preserves the router link's handlers, classes, and ref.", "Long titles truncate without displacing adjacent controls."],
     platformCaveats: ["Back navigation is application-controlled. The OS/browser back gesture and the platform back stack are not managed by this component."],
     accessibility: "The root is a named navigation landmark. BackButton supplies a default Back label when it renders only the built-in icon; use a more specific aria-label when context helps.",
   },
@@ -282,7 +309,7 @@ export function Navigation() {
   )
 }`,
     anatomy: ["TabBar", "TabBar.Item"],
-    notes: ["Inside AppShell, place TabBar within AppShell.Footer.", "Use render={<Link href=\"/search\" />} with Next.js, or render={<NavLink to=\"/search\" />} with React Router. TanStack Router follows the same render pattern.", "Items render buttons by default. href remains available for external links and no-router apps, but performs a document navigation.", "Active items expose aria-current=page. Use three to five stable application destinations."],
+    notes: ["TabBar is a floating capsule that overlays content inside AppShell.Footer. Tabs shrink together so five fit a narrow phone.", "labels=\"hidden\" hides labels visually but keeps them as accessible names. activeIcon replaces an item's icon while it is active.", "Inside AppShell, place TabBar within AppShell.Footer.", "Use render={<Link href=\"/search\" />} with Next.js, or render={<NavLink to=\"/search\" />} with React Router. TanStack Router follows the same render pattern.", "Items render buttons by default. href remains available for external links and no-router apps, but performs a document navigation.", "Active items expose aria-current=page. Use three to five stable application destinations."],
     platformCaveats: ["This is web navigation chrome, not native tabs. It does not integrate with OS gesture navigation, and in an installed iOS PWA the home-indicator area must be handled with the footer safe-area inset."],
     accessibility: "Every item requires a visible label. Supply badgeLabel whenever badge conveys information so assistive technology hears what the value means.",
   },
@@ -339,7 +366,7 @@ export function AppInstallPrompt() {
   )
 }`,
     anatomy: ["InstallPrompt", "title", "description", "install action", "manual steps", "optional dismiss action"],
-    notes: ["Render the default prompt mode after useInstallPrompt reports promptType \"native\".", "Render mode=\"manual\" when useInstallPrompt reports promptType \"ios-manual\"; iOS has no programmatic prompt, so the component shows Share → Add to Home Screen steps instead of an install button.", "The component never requests installation during render or without a user action.", "Use product-specific copy that explains the value of installing."],
+    notes: ["useInstallPrompt installs with this component. Mount it near the application root so it can capture the browser event.", "Render the default prompt mode after useInstallPrompt reports promptType \"native\".", "Render mode=\"manual\" when useInstallPrompt reports promptType \"ios-manual\"; iOS has no programmatic prompt, so the component shows Share → Add to Home Screen steps instead of an install button.", "The component never requests installation during render or without a user action.", "Use product-specific copy that explains the value of installing."],
     platformCaveats: ["iOS Safari never fires `beforeinstallprompt`, so the programmatic install flow is unavailable there — render manual \"Share → Add to Home Screen\" guidance for iOS. Firefox does not support programmatic PWA installation."],
     accessibility: "The prompt is a labelled section with visible text. Prompt mode adds touch-sized native buttons; manual mode presents an ordered list of steps and renders a button only when you supply onDismiss. Browser installation remains tied to an explicit user action.",
   },
@@ -369,32 +396,9 @@ export function AppUpdatePrompt() {
   )
 }`,
     anatomy: ["UpdatePrompt", "title", "status description", "update action", "optional defer action"],
-    notes: ["Use a persistent inline notice because the update remains available until activated.", "Set updating while activation is in progress to disable repeat clicks and show the built-in spinner.", "reload is opt-in so the application can protect unsaved work. For a less abrupt handoff, activate without automatic reload, show a brief app-level update state, then reload after status becomes updated.", "The service worker must respond to the SKIP_WAITING message."],
+    notes: ["useServiceWorkerUpdate installs with this component. It observes an existing registration and never creates one.", "It checks for an update when the app returns to the foreground, at most every 30 seconds. Set checkOnVisible to false to opt out.", "Use a persistent inline notice because the update remains available until activated.", "Set updating while activation is in progress to disable repeat clicks and show the built-in spinner.", "reload is opt-in so the application can protect unsaved work. For a less abrupt handoff, activate without automatic reload, show a brief app-level update state, then reload after status becomes updated.", "The service worker must respond to the SKIP_WAITING message."],
     platformCaveats: ["Requires a registered service worker that honors the `SKIP_WAITING` message. iOS PWAs can evict storage and constrain background work, so an update may not apply until the next foreground launch."],
     accessibility: "Status changes are announced politely, actions remain available to keyboard and touch users, and the notice does not steal focus.",
-  },
-  {
-    slug: "offline-banner",
-    name: "OfflineBanner",
-    summary: "Persistent, non-blocking feedback when the browser reports an offline state.",
-    description: "OfflineBanner keeps connectivity context close to the application without blocking work. Pair it with useNetworkStatus and treat the signal as a hint rather than proof that a server is reachable.",
-    install: `pnpm dlx shadcn@latest add ${registryUrl}/offline-banner.json`,
-    usage: `"use client"
-
-import { OfflineBanner } from "@/components/ui/offline-banner"
-import { useNetworkStatus } from "@/hooks/use-network-status"
-
-export function ConnectivityBanner() {
-  const { status } = useNetworkStatus()
-
-  if (status !== "offline") return null
-
-  return <OfflineBanner />
-}`,
-    anatomy: ["OfflineBanner", "status indicator", "message", "optional action"],
-    notes: ["Place it in normal document flow so it pushes content rather than covering it.", "Do not disable important actions solely because navigator.onLine reports offline.", "Use an action slot for a contextual retry or troubleshooting link when appropriate."],
-    platformCaveats: ["`navigator.onLine` is a hint, not proof of connectivity: it can report online with no working internet and vice versa. Never gate critical actions on it; always handle failed requests directly."],
-    accessibility: "The message uses a polite status live region, includes visible text rather than color alone, and does not interrupt the current task.",
   },
 ] as const;
 

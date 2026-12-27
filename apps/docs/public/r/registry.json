@@ -17,6 +17,22 @@
       "type": "registry:style"
     },
     {
+      "name": "style-soft",
+      "title": "Soft Style",
+      "description": "Larger type, rounder shapes, plain list rows, and inset sheets for every PWA UI component.",
+      "registryDependencies": [
+        "https://pwaui.com/r/pwa-base.json"
+      ],
+      "files": [
+        {
+          "path": "registry/styles/pwa-soft.css",
+          "type": "registry:style",
+          "target": "styles/pwa-soft.css"
+        }
+      ],
+      "type": "registry:style"
+    },
+    {
       "name": "pwa-provider",
       "title": "PWA Provider",
       "description": "Shared visual viewport and software-keyboard CSS variables for application layouts.",
@@ -38,71 +54,6 @@
       "type": "registry:component"
     },
     {
-      "name": "use-display-mode",
-      "title": "useDisplayMode",
-      "description": "SSR-safe browser and installed-PWA display-mode detection.",
-      "files": [
-        {
-          "path": "registry/hooks/use-display-mode.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-display-mode.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-visual-viewport",
-      "title": "useVisualViewport",
-      "description": "A throttled, SSR-safe view of the Visual Viewport API.",
-      "files": [
-        {
-          "path": "registry/hooks/use-visual-viewport.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-visual-viewport.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-media-query",
-      "title": "useMediaQuery",
-      "description": "An SSR-safe media-query subscription hook.",
-      "files": [
-        {
-          "path": "registry/hooks/use-media-query.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-media-query.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-install-prompt",
-      "title": "useInstallPrompt",
-      "description": "A guarded interface for the one-shot browser PWA install prompt.",
-      "files": [
-        {
-          "path": "registry/hooks/use-install-prompt.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-install-prompt.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-service-worker-update",
-      "title": "useServiceWorkerUpdate",
-      "description": "Observe, check, and explicitly activate service-worker updates.",
-      "files": [
-        {
-          "path": "registry/hooks/use-service-worker-update.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-service-worker-update.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
       "name": "use-network-status",
       "title": "useNetworkStatus",
       "description": "An SSR-safe hint from the browser's online and offline events.",
@@ -111,19 +62,6 @@
           "path": "registry/hooks/use-network-status.ts",
           "type": "registry:hook",
           "target": "hooks/use-network-status.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "use-page-visibility",
-      "title": "usePageVisibility",
-      "description": "Observe page visibility, suspension boundaries, and discarded restoration.",
-      "files": [
-        {
-          "path": "registry/hooks/use-page-visibility.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-page-visibility.ts"
         }
       ],
       "type": "registry:hook"
@@ -140,36 +78,6 @@
         }
       ],
       "type": "registry:hook"
-    },
-    {
-      "name": "use-haptics",
-      "title": "useHaptics",
-      "description": "Capability-detected vibration feedback with short, named presets.",
-      "files": [
-        {
-          "path": "registry/hooks/use-haptics.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-haptics.ts"
-        }
-      ],
-      "type": "registry:hook"
-    },
-    {
-      "name": "safe-area",
-      "title": "Safe Area",
-      "description": "Explicit CSS environment-variable safe-area padding.",
-      "registryDependencies": [
-        "utils",
-        "https://pwaui.com/r/pwa-base.json"
-      ],
-      "files": [
-        {
-          "path": "registry/components/safe-area/safe-area.tsx",
-          "type": "registry:component",
-          "target": "components/ui/safe-area.tsx"
-        }
-      ],
-      "type": "registry:component"
     },
     {
       "name": "keyboard-avoiding-view",
@@ -206,6 +114,11 @@
           "path": "registry/components/app-shell/app-shell.tsx",
           "type": "registry:component",
           "target": "components/ui/app-shell.tsx"
+        },
+        {
+          "path": "registry/components/app-shell/app-shell-region.tsx",
+          "type": "registry:component",
+          "target": "components/ui/app-shell-region.tsx"
         }
       ],
       "type": "registry:component"
@@ -231,8 +144,7 @@
       "title": "Stack Navigator",
       "description": "A controlled, router-agnostic stack of mounted application views.",
       "registryDependencies": [
-        "utils",
-        "https://pwaui.com/r/use-display-mode.json"
+        "utils"
       ],
       "files": [
         {
@@ -244,6 +156,11 @@
           "path": "registry/components/stack-navigator/use-stack-back-gesture.ts",
           "type": "registry:hook",
           "target": "components/ui/use-stack-back-gesture.ts"
+        },
+        {
+          "path": "registry/hooks/use-display-mode.ts",
+          "type": "registry:hook",
+          "target": "hooks/use-display-mode.ts"
         }
       ],
       "type": "registry:component"
@@ -284,6 +201,55 @@
           "path": "registry/components/tab-bar/tab-bar.tsx",
           "type": "registry:component",
           "target": "components/ui/tab-bar.tsx"
+        },
+        {
+          "path": "registry/components/tab-bar/tab-bar-indicator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/tab-bar-indicator.tsx"
+        }
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "list",
+      "title": "List",
+      "description": "Touch-sized rows with an icon, title, description, and trailing content.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/components/list/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
+        }
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "side-menu",
+      "title": "Side Menu",
+      "description": "Full-height navigation that slides in over the app from the left.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://pwaui.com/r/pwa-base.json"
+      ],
+      "files": [
+        {
+          "path": "registry/components/side-menu/side-menu.tsx",
+          "type": "registry:component",
+          "target": "components/ui/side-menu.tsx"
+        },
+        {
+          "path": "registry/components/list/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
         }
       ],
       "type": "registry:component"
@@ -304,36 +270,6 @@
           "path": "registry/components/bottom-sheet/bottom-sheet.tsx",
           "type": "registry:component",
           "target": "components/ui/bottom-sheet.tsx"
-        }
-      ],
-      "type": "registry:component"
-    },
-    {
-      "name": "responsive-dialog",
-      "title": "Responsive Dialog",
-      "description": "One content tree rendered as a desktop dialog or mobile bottom sheet.",
-      "dependencies": [
-        "@base-ui/react"
-      ],
-      "registryDependencies": [
-        "utils",
-        "https://pwaui.com/r/pwa-base.json"
-      ],
-      "files": [
-        {
-          "path": "registry/components/responsive-dialog/responsive-dialog.tsx",
-          "type": "registry:component",
-          "target": "components/ui/responsive-dialog.tsx"
-        },
-        {
-          "path": "registry/components/bottom-sheet/bottom-sheet.tsx",
-          "type": "registry:component",
-          "target": "components/ui/bottom-sheet.tsx"
-        },
-        {
-          "path": "registry/hooks/use-media-query.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-media-query.ts"
         }
       ],
       "type": "registry:component"
@@ -401,27 +337,6 @@
           "path": "registry/hooks/use-service-worker-update.ts",
           "type": "registry:hook",
           "target": "hooks/use-service-worker-update.ts"
-        }
-      ],
-      "type": "registry:component"
-    },
-    {
-      "name": "offline-banner",
-      "title": "Offline Banner",
-      "description": "Persistent, non-blocking feedback when the browser reports an offline state.",
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "registry/components/offline-banner/offline-banner.tsx",
-          "type": "registry:component",
-          "target": "components/ui/offline-banner.tsx"
-        },
-        {
-          "path": "registry/hooks/use-network-status.ts",
-          "type": "registry:hook",
-          "target": "hooks/use-network-status.ts"
         }
       ],
       "type": "registry:component"

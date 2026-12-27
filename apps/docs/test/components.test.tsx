@@ -5,14 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ActionSheet } from "../../../registry/components/action-sheet/action-sheet";
 import { AppShell } from "../../../registry/components/app-shell/app-shell";
-import { BottomSheet } from "../../../registry/components/bottom-sheet/bottom-sheet";
+import { BottomSheet, BottomSheetContent } from "../../../registry/components/bottom-sheet/bottom-sheet";
 import { InstallPrompt } from "../../../registry/components/install-prompt/install-prompt";
+import { List } from "../../../registry/components/list/list";
+import { SideMenu } from "../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
-import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
 import { PullToRefresh } from "../../../registry/components/pull-to-refresh/pull-to-refresh";
-import { ResponsiveDialog } from "../../../registry/components/responsive-dialog/responsive-dialog";
-import { SafeArea } from "../../../registry/components/safe-area/safe-area";
 import { StackNavigator, useStackNavigator } from "../../../registry/components/stack-navigator/stack-navigator";
 import { TabBar } from "../../../registry/components/tab-bar/tab-bar";
 import { UpdatePrompt } from "../../../registry/components/update-prompt/update-prompt";
@@ -59,19 +58,32 @@ describe("PWA UI components", () => {
     expect(document.documentElement.style.getPropertyValue("--pwa-viewport-height")).toBe("");
   });
 
-  it("applies only requested safe-area edges", () => {
-    render(<SafeArea edges={["top", "bottom"]} data-testid="safe">Content</SafeArea>);
-    const safeArea = screen.getByTestId("safe");
-
-    expect(safeArea.style.paddingTop).toContain("--pwa-safe-top");
-    expect(safeArea.style.paddingBottom).toContain("--pwa-safe-bottom");
-    expect(safeArea.style.paddingLeft).toBe("");
-  });
-
   it("marks the active tab semantically", () => {
     render(<TabBar><TabBar.Item icon={<span />} label="Home" active className={({ active }) => active ? "consumer-active" : undefined} /></TabBar>);
     expect(screen.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("button", { name: "Home" })).toHaveClass("consumer-active");
+  });
+
+  it("keeps tab names available when labels are visually hidden", () => {
+    render(<TabBar aria-label="Unlabelled tabs" labels="hidden"><TabBar.Item icon={<span />} label="Library" /></TabBar>);
+    expect(screen.getByRole("navigation", { name: "Unlabelled tabs" })).toHaveAttribute("data-labels", "hidden");
+    expect(screen.getByRole("button", { name: "Library" })).toBeInTheDocument();
+  });
+
+  it("swaps in the active icon only while a tab is active", () => {
+    const item = (active: boolean) => <TabBar><TabBar.Item active={active} activeIcon={<span data-testid="filled" />} icon={<span data-testid="outline" />} label="Home" /></TabBar>;
+    const { rerender } = render(item(false));
+    expect(screen.getByTestId("outline")).toBeInTheDocument();
+    expect(screen.queryByTestId("filled")).not.toBeInTheDocument();
+    rerender(item(true));
+    expect(screen.getByTestId("filled")).toBeInTheDocument();
+    expect(screen.queryByTestId("outline")).not.toBeInTheDocument();
+  });
+
+  it("marks both navigation bars as overlay chrome", () => {
+    render(<><NavigationBar aria-label="Overlay top" /><TabBar aria-label="Overlay tabs" /></>);
+    expect(screen.getByRole("navigation", { name: "Overlay top" })).toHaveAttribute("data-chrome", "overlay");
+    expect(screen.getByRole("navigation", { name: "Overlay tabs" })).toHaveAttribute("data-chrome", "overlay");
   });
 
   it("passes props and events through both tab item variants", async () => {
@@ -135,6 +147,53 @@ describe("PWA UI components", () => {
     expect(backLink).toHaveAttribute("href", "/settings");
     expect(backLink).toHaveClass("consumer-back");
     expect(ref.current).toBe(backLink);
+  });
+
+  it("makes list rows interactive only when they have an action", () => {
+    const onClick = vi.fn();
+    const view = render(
+      <List aria-label="Rows">
+        <List.Item title="Plain row" description="No action" />
+        <List.Item title="Button row" onClick={onClick} />
+        <List.Item title="Link row" href="/somewhere" />
+      </List>,
+    );
+    const list = within(view.container);
+    expect(list.getAllByRole("listitem")).toHaveLength(3);
+    expect(list.queryByRole("button", { name: /Plain row/ })).not.toBeInTheDocument();
+    list.getByRole("button", { name: "Button row" }).click();
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(list.getByRole("link", { name: "Link row" })).toHaveAttribute("href", "/somewhere");
+  });
+
+  it("closes the side menu when an item is chosen, unless told to stay open", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <SideMenu defaultOpen onOpenChange={onOpenChange}>
+        <SideMenu.Trigger>Open menu</SideMenu.Trigger>
+        <SideMenu.Content>
+          <SideMenu.Body>
+            <SideMenu.Group label="Pages">
+              <SideMenu.Item active title="Home" />
+              <SideMenu.Item keepOpen title="Expand" />
+            </SideMenu.Group>
+          </SideMenu.Body>
+        </SideMenu.Content>
+      </SideMenu>,
+    );
+    expect(await screen.findByRole("dialog", { name: "Menu" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Pages" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Home" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+  });
+
+  it("keeps BottomSheet parts separate from ActionSheet parts", () => {
+    expect(ActionSheet).not.toBe(BottomSheet);
+    expect(BottomSheet.Content).toBe(BottomSheetContent);
+    expect(ActionSheet.Content).not.toBe(BottomSheet.Content);
   });
 
   it("identifies action sheet items for consistent styling", () => {
@@ -223,13 +282,6 @@ describe("PWA UI components", () => {
     expect(prompt.getByRole("status")).toHaveTextContent("Applying the update");
     expect(prompt.getByRole("button", { name: "Updating…" })).toBeDisabled();
     expect(view.container.querySelector('[data-slot="update-prompt-spinner"]')).toBeInTheDocument();
-  });
-
-  it("renders offline feedback as a persistent status", () => {
-    const view = render(<OfflineBanner action={<button>Retry</button>} />);
-    const banner = within(view.container);
-    expect(banner.getByRole("status")).toHaveTextContent("You're offline");
-    expect(banner.getByRole("button", { name: "Retry" })).toBeVisible();
   });
 
   it("refreshes exactly once after an armed pull and retracts when it settles", async () => {
@@ -402,42 +454,5 @@ describe("PWA UI components", () => {
     const root = view.container.querySelector<HTMLElement>('[data-slot="stack-navigator"]')!;
 
     await waitFor(() => expect(root).toHaveAttribute("data-back-gesture-enabled", "true"));
-  });
-
-  it("renders the responsive dialog in its mobile presentation below the breakpoint", () => {
-    const breakpoint = "(max-width: 47.999rem)";
-    Object.defineProperty(window, "matchMedia", {
-      configurable: true,
-      value: (query: string) => ({
-        matches: query === breakpoint,
-        media: query,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-      }),
-    });
-
-    const { unmount } = render(
-      <ResponsiveDialog defaultOpen breakpoint={breakpoint}>
-        <ResponsiveDialog.Content>
-          <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-        </ResponsiveDialog.Content>
-      </ResponsiveDialog>,
-    );
-
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-slot", "bottom-sheet-content");
-    unmount();
-  });
-
-  it("renders the responsive dialog as a dialog above the breakpoint", () => {
-    const { unmount } = render(
-      <ResponsiveDialog defaultOpen>
-        <ResponsiveDialog.Content>
-          <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-        </ResponsiveDialog.Content>
-      </ResponsiveDialog>,
-    );
-
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-slot", "responsive-dialog-content");
-    unmount();
   });
 });

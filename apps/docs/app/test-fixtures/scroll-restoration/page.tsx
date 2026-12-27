@@ -21,7 +21,7 @@ export default function ScrollRestorationTestFixture() {
         <strong>{activeTab}</strong>
       </AppShell.Header>
       <AppShell.Main className="overflow-hidden">
-        <div className="h-full overflow-y-auto" data-testid="tab-scroller" ref={ref}>
+        <div className="h-full overflow-y-auto" data-pwa-scroll-view="" data-testid="tab-scroller" ref={ref}>
           <div className="space-y-2 p-3">
             {Array.from({ length: 30 }, (_, index) => (
               <div className="h-16 rounded-xl bg-muted p-3" key={`${activeTab}-${index}`}>

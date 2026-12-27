@@ -13,6 +13,7 @@ import {
   Share2,
   Trash2,
   User,
+  Menu,
 } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
@@ -21,12 +22,11 @@ import { AppShell } from "../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../registry/components/bottom-sheet/bottom-sheet";
 import { KeyboardAvoidingView } from "../../../registry/components/keyboard-avoiding-view/keyboard-avoiding-view";
 import { InstallPrompt } from "../../../registry/components/install-prompt/install-prompt";
+import { List } from "../../../registry/components/list/list";
+import { SideMenu } from "../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../registry/components/navigation-bar/navigation-bar";
-import { OfflineBanner } from "../../../registry/components/offline-banner/offline-banner";
 import { PWAProvider } from "../../../registry/components/pwa-provider/pwa-provider";
 import { PullToRefresh } from "../../../registry/components/pull-to-refresh/pull-to-refresh";
-import { ResponsiveDialog } from "../../../registry/components/responsive-dialog/responsive-dialog";
-import { SafeArea } from "../../../registry/components/safe-area/safe-area";
 import { StackNavigator, useStackNavigator, type StackNavigatorEntry } from "../../../registry/components/stack-navigator/stack-navigator";
 import { TabBar } from "../../../registry/components/tab-bar/tab-bar";
 import { UpdatePrompt } from "../../../registry/components/update-prompt/update-prompt";
@@ -52,7 +52,7 @@ function AppShellDemo() {
           <NavigationBar>
             <NavigationBar.Leading><NavigationBar.BackButton aria-label="Go back" /></NavigationBar.Leading>
             <NavigationBar.Title>Today</NavigationBar.Title>
-            <NavigationBar.Trailing><button className="demo-icon-button" aria-label="Notifications"><Bell size={17} /></button></NavigationBar.Trailing>
+            <NavigationBar.Trailing><NavigationBar.Action aria-label="Notifications"><Bell size={17} /></NavigationBar.Action></NavigationBar.Trailing>
           </NavigationBar>
         </AppShell.Header>
         <AppShell.Main className="demo-feed">
@@ -82,22 +82,6 @@ function PWAProviderDemo() {
         <p className="demo-caption">One provider keeps application chrome and keyboard-aware layouts in sync.</p>
       </div>
     </PWAProvider>
-  );
-}
-
-function SafeAreaDemo() {
-  return (
-    <div className="safe-area-stage">
-      <div className="safe-area-device" style={{ "--pwa-safe-top": "28px", "--pwa-safe-right": "14px", "--pwa-safe-bottom": "24px", "--pwa-safe-left": "14px" } as React.CSSProperties}>
-        <SafeArea className="safe-area-demo-content">
-          <div className="safe-area-island" />
-          <div className="safe-area-message"><strong>Content stays clear</strong><span>Insets are applied on every requested edge.</span></div>
-          <div className="safe-area-home-indicator" />
-        </SafeArea>
-        <span className="inset-label inset-label-top">top</span>
-        <span className="inset-label inset-label-bottom">bottom</span>
-      </div>
-    </div>
   );
 }
 
@@ -199,28 +183,6 @@ function BottomSheetDemo() {
   );
 }
 
-function ResponsiveDialogDemo() {
-  return (
-    <div className="demo-center">
-      <ResponsiveDialog>
-        <ResponsiveDialog.Trigger className="demo-button">Edit profile</ResponsiveDialog.Trigger>
-        <ResponsiveDialog.Content>
-          <ResponsiveDialog.Header>
-            <ResponsiveDialog.Title>Edit profile</ResponsiveDialog.Title>
-            <ResponsiveDialog.Description>This opens as a dialog here and a bottom sheet on smaller screens.</ResponsiveDialog.Description>
-          </ResponsiveDialog.Header>
-          <label className="demo-field"><span>Display name</span><input defaultValue="Alex Morgan" /></label>
-          <div className="demo-dialog-actions">
-            <ResponsiveDialog.Close className="demo-secondary-button">Cancel</ResponsiveDialog.Close>
-            <ResponsiveDialog.Close className="demo-primary-button">Save changes</ResponsiveDialog.Close>
-          </div>
-        </ResponsiveDialog.Content>
-      </ResponsiveDialog>
-      <p className="demo-caption">Resize the browser to see the presentation change.</p>
-    </div>
-  );
-}
-
 function ActionSheetDemo() {
   return (
     <div className="demo-center">
@@ -246,14 +208,73 @@ function ActionSheetDemo() {
 
 function NavigationBarDemo() {
   return (
-    <DemoPhone className="demo-phone-short">
-      <NavigationBar>
-        <NavigationBar.Leading><NavigationBar.BackButton aria-label="Back"><ArrowLeft size={18} /></NavigationBar.BackButton></NavigationBar.Leading>
-        <NavigationBar.Title>Project settings</NavigationBar.Title>
-        <NavigationBar.Trailing><button className="demo-text-button">Done</button></NavigationBar.Trailing>
-      </NavigationBar>
-      <div className="demo-settings-body"><div /><div /><div /></div>
+    <DemoPhone className="demo-phone-tall">
+      <AppShell className="demo-app-shell">
+        <AppShell.Header>
+          <NavigationBar>
+            <NavigationBar.Leading><NavigationBar.BackButton aria-label="Back"><ArrowLeft size={18} /></NavigationBar.BackButton></NavigationBar.Leading>
+            <NavigationBar.Title>Project settings</NavigationBar.Title>
+            <NavigationBar.Trailing><NavigationBar.Action className="px-4">Done</NavigationBar.Action></NavigationBar.Trailing>
+          </NavigationBar>
+        </AppShell.Header>
+        {/* A plain scroll view: the docs page already owns the main landmark. */}
+        <div aria-label="Example content" className="min-h-0 flex-1 overflow-y-auto" data-pwa-scroll-view="" role="region" tabIndex={0}>
+          <div className="tab-demo-feed">
+            {Array.from({ length: 9 }, (_, index) => <span key={index}>Setting {index + 1}</span>)}
+          </div>
+        </div>
+      </AppShell>
     </DemoPhone>
+  );
+}
+
+function ListDemo() {
+  const [soft, setSoft] = React.useState(true);
+  return (
+    <div className="tab-bar-demo" data-pwa-style={soft ? "soft" : undefined}>
+      <fieldset className="demo-segmented" data-count="2">
+        <legend className="sr-only">Style</legend>
+        <label><input checked={!soft} name="list-style" onChange={() => setSoft(false)} type="radio" />Classic</label>
+        <label><input checked={soft} name="list-style" onChange={() => setSoft(true)} type="radio" />Soft</label>
+      </fieldset>
+      <DemoPhone className="demo-phone-list">
+        <List className="p-3">
+          <List.Item description="3 unread updates" icon={<Bell />} onClick={() => undefined} title="Notifications" trailing="›" />
+          <List.Item description="Name and photo" icon={<User />} onClick={() => undefined} title="Profile" trailing="›" />
+          <List.Item description="Saved filters" icon={<Search />} onClick={() => undefined} title="Search" trailing="›" />
+        </List>
+      </DemoPhone>
+    </div>
+  );
+}
+
+function SideMenuDemo() {
+  const [page, setPage] = React.useState("Home");
+  return (
+    <div className="tab-bar-demo">
+      <DemoPhone className="demo-phone-tall">
+        <SideMenu>
+          <NavigationBar>
+            <NavigationBar.Leading>
+              <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} />
+            </NavigationBar.Leading>
+            <NavigationBar.Title>{page}</NavigationBar.Title>
+          </NavigationBar>
+          <p className="p-5 text-sm leading-6 text-muted-foreground">Tap the menu button, or drag from the left edge.</p>
+          <SideMenu.Content>
+            <SideMenu.Body>
+              <SideMenu.Group>
+                <SideMenu.Item active={page === "Home"} icon={<Home />} onClick={() => setPage("Home")} title="Home" />
+                <SideMenu.Item active={page === "Search"} icon={<Search />} onClick={() => setPage("Search")} title="Search" />
+              </SideMenu.Group>
+            </SideMenu.Body>
+            <SideMenu.Footer>
+              <SideMenu.Group><SideMenu.Item active={page === "Profile"} icon={<User />} onClick={() => setPage("Profile")} title="Profile" /></SideMenu.Group>
+            </SideMenu.Footer>
+          </SideMenu.Content>
+        </SideMenu>
+      </DemoPhone>
+    </div>
   );
 }
 
@@ -266,9 +287,19 @@ function TabBarDemo() {
     { label: "Profile", icon: <User size={20} /> },
   ];
   return (
-    <DemoPhone className="demo-phone-short tab-bar-demo-phone">
-      <div className="tab-demo-content"><small>Selected destination</small><strong>{active}</strong></div>
-      <TabBar>{items.map((item) => <TabBar.Item key={item.label} icon={item.icon} label={item.label} badge={item.badge} badgeLabel={item.badgeLabel} active={active === item.label} onClick={() => setActive(item.label)} />)}</TabBar>
+    <DemoPhone className="demo-phone-tall">
+      <AppShell className="demo-app-shell">
+        {/* A plain scroll view: the docs page already owns the main landmark. */}
+        <div aria-label="Example content" className="min-h-0 flex-1 overflow-y-auto" data-pwa-scroll-view="" role="region" tabIndex={0}>
+          <div className="tab-demo-feed">
+            <strong>{active}</strong>
+            {Array.from({ length: 9 }, (_, index) => <span key={index}>Row {index + 1}</span>)}
+          </div>
+        </div>
+        <AppShell.Footer>
+          <TabBar>{items.map((item) => <TabBar.Item key={item.label} icon={item.icon} label={item.label} badge={item.badge} badgeLabel={item.badgeLabel} active={active === item.label} onClick={() => setActive(item.label)} />)}</TabBar>
+        </AppShell.Footer>
+      </AppShell>
     </DemoPhone>
   );
 }
@@ -329,33 +360,21 @@ function UpdatePromptDemo() {
   );
 }
 
-function OfflineBannerDemo() {
-  const [visible, setVisible] = React.useState(true);
-
-  return (
-    <div className="offline-banner-demo">
-      {visible ? <OfflineBanner action={<button onClick={() => setVisible(false)}>Retry</button>} /> : <p>Connection check requested.</p>}
-      <div className="offline-banner-demo-body"><span /><span /><span /></div>
-    </div>
-  );
-}
-
 function ComponentDemo({ slug }: { slug: ComponentSlug }) {
   switch (slug) {
     case "pwa-provider": return <PWAProviderDemo />;
     case "app-shell": return <AppShellDemo />;
-    case "safe-area": return <SafeAreaDemo />;
     case "pull-to-refresh": return <PullToRefreshDemo />;
     case "stack-navigator": return <StackNavigatorDemo />;
+    case "list": return <ListDemo />;
+    case "side-menu": return <SideMenuDemo />;
     case "bottom-sheet": return <BottomSheetDemo />;
-    case "responsive-dialog": return <ResponsiveDialogDemo />;
     case "action-sheet": return <ActionSheetDemo />;
     case "navigation-bar": return <NavigationBarDemo />;
     case "tab-bar": return <TabBarDemo />;
     case "keyboard-avoiding-view": return <KeyboardAvoidingViewDemo />;
     case "install-prompt": return <InstallPromptDemo />;
     case "update-prompt": return <UpdatePromptDemo />;
-    case "offline-banner": return <OfflineBannerDemo />;
   }
 }
 

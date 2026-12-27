@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/demo",
     "/guides/app-layout",
+    "/guides/styles",
     ...componentDocs.map(({ slug }) => `/components/${slug}`),
     ...hookDocs.map(({ slug }) => `/hooks/${slug}`),
     "/resources/browser-support",

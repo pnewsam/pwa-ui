@@ -15,12 +15,12 @@ export default defineConfig({
         replacement: path.resolve(__dirname, "../../registry/components/bottom-sheet/bottom-sheet.tsx"),
       },
       {
-        find: "@/hooks/use-display-mode",
-        replacement: path.resolve(__dirname, "../../registry/hooks/use-display-mode.ts"),
+        find: "@/components/ui/list",
+        replacement: path.resolve(__dirname, "../../registry/components/list/list.tsx"),
       },
       {
-        find: "@/hooks/use-media-query",
-        replacement: path.resolve(__dirname, "../../registry/hooks/use-media-query.ts"),
+        find: "@/hooks/use-display-mode",
+        replacement: path.resolve(__dirname, "../../registry/hooks/use-display-mode.ts"),
       },
       {
         find: "@/hooks/use-visual-viewport",

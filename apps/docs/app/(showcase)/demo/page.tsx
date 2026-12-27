@@ -1,25 +1,43 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, ChevronRight, Home, Inbox, LoaderCircle, Plus, Settings, SlidersHorizontal, Sparkles } from "lucide-react";
+import { BookOpen, Bell, ChevronRight, CloudOff, Download, FolderOpen, Home, Inbox, Layers, LoaderCircle, Menu, Package, Plus, Settings, Search, Smartphone, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { AppShell } from "../../../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../../../registry/components/bottom-sheet/bottom-sheet";
 import { InstallPrompt } from "../../../../../registry/components/install-prompt/install-prompt";
+import { List } from "../../../../../registry/components/list/list";
+import { SideMenu } from "../../../../../registry/components/side-menu/side-menu";
 import { NavigationBar } from "../../../../../registry/components/navigation-bar/navigation-bar";
-import { OfflineBanner } from "../../../../../registry/components/offline-banner/offline-banner";
 import { PullToRefresh } from "../../../../../registry/components/pull-to-refresh/pull-to-refresh";
 import { StackNavigator, type StackNavigatorEntry } from "../../../../../registry/components/stack-navigator/stack-navigator";
 import { TabBar } from "../../../../../registry/components/tab-bar/tab-bar";
 import { UpdatePrompt } from "../../../../../registry/components/update-prompt/update-prompt";
-import { useHaptics } from "../../../../../registry/hooks/use-haptics";
 import { useInstallPrompt } from "../../../../../registry/hooks/use-install-prompt";
 import { useNetworkStatus } from "../../../../../registry/hooks/use-network-status";
 import { useScrollRestoration } from "../../../../../registry/hooks/use-scroll-restoration";
 import { useServiceWorkerUpdate } from "../../../../../registry/hooks/use-service-worker-update";
 
 type DemoTab = "home" | "activity" | "settings";
+type DemoStyle = "classic" | "soft";
+
+const styleOptions: { value: DemoStyle; label: string }[] = [
+  { value: "classic", label: "Classic" },
+  { value: "soft", label: "Soft" },
+];
+
+const projectIcons: Record<string, LucideIcon> = {
+  "native-feel": Layers,
+  offline: CloudOff,
+  install: Download,
+  qa: Smartphone,
+  registry: Package,
+};
+
+const surface = "rounded-[var(--pwa-surface-radius,1rem)] border-[length:var(--pwa-surface-border-width,1px)] border-border/70 bg-background shadow-[var(--pwa-surface-shadow,none)]";
+const primaryText = "text-[length:var(--pwa-text-size,0.875rem)]";
+const secondaryText = "text-[length:var(--pwa-text-size-secondary,0.875rem)]";
 
 type Project = {
   id: string;
@@ -36,13 +54,25 @@ const initialProjects: Project[] = [
   { id: "registry", title: "Registry release", note: "Copy source into a clean consumer", status: "Ready" },
 ];
 
-function FeelCaption({ href, children }: { href: string; children: React.ReactNode }) {
+function PageHeading({ title, eyebrow, hint, href, className = "" }: {
+  title: string;
+  eyebrow?: string;
+  hint: string;
+  href: string;
+  className?: string;
+}) {
   return (
-    <Link className="mx-4 mt-3 flex items-center gap-2 rounded-xl border border-border/70 bg-muted/55 px-3 py-2 text-[0.7rem] leading-4 text-muted-foreground" href={href}>
-      <Sparkles aria-hidden="true" className="size-3.5 shrink-0" />
-      <span>{children}</span>
-      <ChevronRight aria-hidden="true" className="ml-auto size-3.5 shrink-0" />
-    </Link>
+    <div className={`px-5 pb-5 pt-6 ${className}`}>
+      {eyebrow ? <p className={`mb-1 text-muted-foreground ${secondaryText}`}>{eyebrow}</p> : null}
+      <h1 className="text-[1.875rem] font-semibold leading-tight tracking-[-0.015em]">{title}</h1>
+      <Link className={`mt-1.5 block rounded-sm leading-snug outline-none focus-visible:ring-2 focus-visible:ring-ring ${secondaryText}`} href={href}>
+        {/* The site-wide link color would override a class on the link itself. */}
+        <span className="text-muted-foreground">
+          {hint}
+          <ChevronRight aria-hidden="true" className="ml-0.5 inline size-4 align-[-0.2em]" />
+        </span>
+      </Link>
+    </div>
   );
 }
 
@@ -54,44 +84,32 @@ function ProjectList({ projects, refreshCount, onOpen, onRefresh }: {
 }) {
   return (
     <PullToRefresh className="h-full" data-testid="demo-refresh" onRefresh={onRefresh}>
-      <FeelCaption href="/components/pull-to-refresh">Pull from the top. The content follows your finger, then refreshes once.</FeelCaption>
-      <div className="px-4 pb-3 pt-5">
-        <p className="text-xs font-medium text-muted-foreground">{refreshCount ? `Refreshed ${refreshCount} time${refreshCount === 1 ? "" : "s"}` : "Today"}</p>
-        <h1 className="mt-1 text-2xl font-medium tracking-[-0.035em]">Projects</h1>
-      </div>
-      <div className="space-y-2 px-3 pb-8">
-        {projects.map((project) => (
-          <button
-            className="flex min-h-[4.75rem] w-full items-center gap-3 rounded-2xl border border-border/75 bg-background px-4 text-left shadow-[0_1px_1px_rgb(0_0_0/0.02)] transition-colors hover:bg-muted/45 focus-visible:ring-2 focus-visible:ring-ring"
-            key={project.id}
-            onClick={() => onOpen(project)}
-            type="button"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-zinc-900 text-xs font-semibold text-white">{project.title.slice(0, 1)}</span>
-            <span className="min-w-0 flex-1">
-              <strong className="block truncate text-sm font-medium">{project.title}</strong>
-              <small className="mt-0.5 block truncate text-xs text-muted-foreground">{project.note}</small>
-            </span>
-            <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
-          </button>
-        ))}
-      </div>
+      <PageHeading
+        eyebrow={refreshCount ? `Refreshed ${refreshCount} time${refreshCount === 1 ? "" : "s"}` : undefined}
+        hint="Pull down to refresh."
+        href="/components/pull-to-refresh"
+        title="Projects"
+      />
+      <List className="px-3 pb-8">
+        {projects.map((project) => {
+          const Icon = projectIcons[project.id] ?? FolderOpen;
+          return <List.Item description={project.note} icon={<Icon />} key={project.id} onClick={() => onOpen(project)} title={project.title} trailing={<ChevronRight aria-hidden="true" />} />;
+        })}
+      </List>
     </PullToRefresh>
   );
 }
 
 function ProjectDetail({ project }: { project: Project }) {
   return (
-    <div className="min-h-full bg-background px-5 py-7">
-      <FeelCaption href="/components/stack-navigator">This view pushed over the mounted list. Swipe from the left edge when installed.</FeelCaption>
-      <p className="mt-8 text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">{project.status}</p>
-      <h1 className="mt-2 text-3xl font-medium tracking-[-0.045em]">{project.title}</h1>
-      <p className="mt-4 text-sm leading-6 text-muted-foreground">{project.note}. Return to the list and its scroll position and DOM state are still there.</p>
+    <div className="min-h-full bg-background px-5 pb-8">
+      <PageHeading className="-mx-5" eyebrow={project.status} hint="When installed, swipe from the edge." href="/components/stack-navigator" title={project.title} />
+      <p className={`leading-relaxed text-muted-foreground ${secondaryText}`}>{project.note}. Return to the list and its scroll position and DOM state are still there.</p>
       <div className="mt-8 space-y-3">
         {["Interaction model", "Accessibility pass", "Device verification"].map((item, index) => (
-          <div className="flex items-center gap-3 rounded-2xl bg-muted/65 p-4" key={item}>
+          <div className="flex items-center gap-3 rounded-[var(--pwa-surface-radius,1rem)] bg-muted/65 p-4" key={item}>
             <span className="grid size-7 place-items-center rounded-full bg-background text-xs font-medium">{index + 1}</span>
-            <span className="text-sm font-medium">{item}</span>
+            <span className={`font-medium ${primaryText}`}>{item}</span>
           </div>
         ))}
       </div>
@@ -102,17 +120,13 @@ function ProjectDetail({ project }: { project: Project }) {
 function ActivityTab() {
   return (
     <>
-      <FeelCaption href="/hooks/use-scroll-restoration">Switch tabs after scrolling. This view returns to the same position.</FeelCaption>
-      <div className="px-4 pb-8 pt-5">
-        <h1 className="text-2xl font-medium tracking-[-0.035em]">Activity</h1>
-        <div className="mt-5 space-y-2">
+      <PageHeading hint="Scroll, switch tabs, and come back to the same place." href="/hooks/use-scroll-restoration" title="Activity" />
+      <div className="px-3 pb-8">
+        <List>
           {Array.from({ length: 22 }, (_, index) => (
-            <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border/70 bg-background p-3" key={index}>
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium">{index + 1}</span>
-              <span><strong className="block text-sm font-medium">Project update</strong><small className="text-xs text-muted-foreground">Native-feel checkpoint {index + 1}</small></span>
-            </div>
+            <List.Item description={`Native-feel checkpoint ${index + 1}`} icon={<Bell />} key={index} title="Project update" />
           ))}
-        </div>
+        </List>
       </div>
     </>
   );
@@ -128,9 +142,9 @@ function InstallExperience() {
     return <InstallPrompt icon={<Plus />} mode="manual" title="Install the demo" />;
   }
   return (
-    <div className="rounded-2xl border border-border/70 bg-background p-4">
-      <strong className="text-sm font-medium">{install.isInstalled ? "Running as an installed app" : "Install prompt unavailable here"}</strong>
-      <p className="mt-1 text-sm leading-5 text-muted-foreground">{install.isInstalled ? "The focused standalone window is active." : "Open this demo in a supported mobile browser to try its native or manual install path."}</p>
+    <div className={`${surface} p-4`}>
+      <strong className={`${primaryText} font-medium`}>{install.isInstalled ? "Running as an installed app" : "Install prompt unavailable here"}</strong>
+      <p className={`mt-1 leading-snug text-muted-foreground ${secondaryText}`}>{install.isInstalled ? "The focused standalone window is active." : "Open this demo in a supported mobile browser to try its native or manual install path."}</p>
     </div>
   );
 }
@@ -140,7 +154,7 @@ function NoteSheet() {
 
   return (
     <BottomSheet>
-      <BottomSheet.Trigger className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-border/70 bg-background px-4 text-left text-sm font-medium">
+      <BottomSheet.Trigger className={`flex min-h-14 w-full items-center gap-3 px-4 text-left font-medium ${surface} ${primaryText}`}>
         <span className="grid size-8 place-items-center rounded-xl bg-muted"><Plus className="size-4" /></span>
         New note
         <ChevronRight className="ml-auto size-4 text-muted-foreground" />
@@ -150,28 +164,112 @@ function NoteSheet() {
           <BottomSheet.Title>New project note</BottomSheet.Title>
           <BottomSheet.Description>The sheet follows the software keyboard instead of covering the field.</BottomSheet.Description>
         </BottomSheet.Header>
-        <label className="grid gap-2 text-sm font-medium">
+        <label className={`grid gap-2 font-medium ${secondaryText}`}>
           Note title
-          <input className="min-h-12 rounded-xl border border-input bg-background px-3 outline-none focus:ring-2 focus:ring-ring" onChange={(event) => setTitle(event.target.value)} placeholder="Device QA observations" value={title} />
+          <input className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] border border-input bg-background px-4 text-base font-normal outline-none focus:ring-2 focus:ring-ring" onChange={(event) => setTitle(event.target.value)} placeholder="Device QA observations" value={title} />
         </label>
         <BottomSheet.Footer>
-          <BottomSheet.Close className="min-h-11 rounded-xl border border-border bg-muted/65 px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-offset-2">Cancel</BottomSheet.Close>
-          <BottomSheet.Close className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">Save note</BottomSheet.Close>
+          <BottomSheet.Close className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] border border-border bg-muted/65 px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-offset-2">Cancel</BottomSheet.Close>
+          <BottomSheet.Close className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">Save note</BottomSheet.Close>
         </BottomSheet.Footer>
       </BottomSheet.Content>
     </BottomSheet>
   );
 }
 
-function SettingsTab() {
+type AppearanceSettings = {
+  style: DemoStyle;
+  onStyleChange: (style: DemoStyle) => void;
+  showLabels: boolean;
+  onShowLabelsChange: (showLabels: boolean) => void;
+  sideMenu: boolean;
+  onSideMenuChange: (sideMenu: boolean) => void;
+};
+
+function Segmented<Value extends string>({ legend, name, options, value, onChange }: {
+  legend: string;
+  name: string;
+  options: { value: Value; label: string }[];
+  value: Value;
+  onChange: (value: Value) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className={`font-medium ${primaryText}`}>{legend}</legend>
+      <div className="demo-segmented mt-3" data-count={options.length}>
+        {options.map((option) => (
+          <label key={option.value}>
+            <input checked={value === option.value} name={name} onChange={() => onChange(option.value)} type="radio" value={option.value} />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function DemoMenu({ projects, selected, onOpenProject }: {
+  projects: Project[];
+  selected: Project | null;
+  onOpenProject: (project: Project) => void;
+}) {
+  const [query, setQuery] = React.useState("");
+  const matches = projects.filter((project) => project.title.toLowerCase().includes(query.trim().toLowerCase()));
+
+  return (
+    <SideMenu.Content>
+      <SideMenu.Header>
+        <label className="flex min-h-11 items-center gap-2 rounded-[var(--pwa-control-radius,0.75rem)] bg-muted px-4 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+          <Search aria-hidden="true" className="size-4 shrink-0" />
+          <span className="sr-only">Search projects</span>
+          <input className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground" onChange={(event) => setQuery(event.target.value)} placeholder="Search" type="search" value={query} />
+        </label>
+      </SideMenu.Header>
+      <SideMenu.Body>
+        <SideMenu.Group label="Projects">
+          {matches.map((project) => (
+            <SideMenu.Item active={selected?.id === project.id} key={project.id} onClick={() => onOpenProject(project)} title={project.title} />
+          ))}
+        </SideMenu.Group>
+        {matches.length === 0 ? <p className="px-3 text-sm text-muted-foreground" role="status">No matching projects</p> : null}
+      </SideMenu.Body>
+      <SideMenu.Footer>
+        <SideMenu.Group>
+          <SideMenu.Item icon={<BookOpen />} render={<Link href="/" />} title="Documentation" />
+        </SideMenu.Group>
+      </SideMenu.Footer>
+    </SideMenu.Content>
+  );
+}
+
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <label className={`flex min-h-11 cursor-pointer items-center justify-between font-medium ${primaryText}`}>
+      {label}
+      <input checked={checked} className="size-5 accent-primary" onChange={(event) => onChange(event.target.checked)} type="checkbox" />
+    </label>
+  );
+}
+
+function AppearancePicker({ style, showLabels, sideMenu, onStyleChange, onShowLabelsChange, onSideMenuChange }: AppearanceSettings) {
+  return (
+    <div className={`grid gap-5 p-4 ${surface}`}>
+      <Segmented legend="Style" name="demo-style" onChange={onStyleChange} options={styleOptions} value={style} />
+      <Toggle checked={showLabels} label="Show tab labels" onChange={onShowLabelsChange} />
+      <Toggle checked={sideMenu} label="Side menu" onChange={onSideMenuChange} />
+    </div>
+  );
+}
+
+function SettingsTab(appearance: AppearanceSettings) {
   return (
     <>
-      <FeelCaption href="/components/bottom-sheet">Open the form to feel a keyboard-aware sheet composed from the same registry source.</FeelCaption>
-      <div className="space-y-4 px-4 pb-8 pt-5">
-        <div><p className="text-xs font-medium text-muted-foreground">Demo controls</p><h1 className="mt-1 text-2xl font-medium tracking-[-0.035em]">Settings</h1></div>
+      <PageHeading hint="Change how the demo looks and moves." href="/guides/styles" title="Settings" />
+      <div className="space-y-4 px-4 pb-8">
+        <AppearancePicker {...appearance} />
         <NoteSheet />
         <InstallExperience />
-        <Link className="flex min-h-12 items-center gap-3 rounded-2xl border border-border/70 bg-background px-4 text-sm font-medium" href="/guides/app-layout">
+        <Link className={`flex min-h-14 items-center gap-3 px-4 font-medium ${surface} ${primaryText}`} href="/guides/app-layout">
           <span className="grid size-8 place-items-center rounded-xl bg-muted"><BookOpen className="size-4" /></span>
           Read the composition guide
           <ChevronRight className="ml-auto size-4 text-muted-foreground" />
@@ -238,21 +336,32 @@ export default function DemoPage() {
   const [selected, setSelected] = React.useState<Project | null>(null);
   const [projects, setProjects] = React.useState(initialProjects);
   const [refreshCount, setRefreshCount] = React.useState(0);
+  const [style, setStyle] = React.useState<DemoStyle>("soft");
+  const [showLabels, setShowLabels] = React.useState(true);
+  const [sideMenu, setSideMenu] = React.useState(true);
   const network = useNetworkStatus();
-  const haptics = useHaptics();
   const { ref: tabScrollRef } = useScrollRestoration(`demo:${tab}`, { storage: "session" });
+
+  // Sheets render in a portal outside the frame, so the document carries the style too.
+  React.useLayoutEffect(() => {
+    if (style === "soft") document.documentElement.setAttribute("data-pwa-style", "soft");
+    return () => document.documentElement.removeAttribute("data-pwa-style");
+  }, [style]);
 
   async function refresh() {
     await new Promise((resolve) => setTimeout(resolve, 220));
     const next = refreshCount + 1;
     setRefreshCount(next);
     setProjects((current) => [{ id: `fresh-${next}`, title: `Fresh from refresh ${next}`, note: "New demo data arrived", status: "New" }, ...current]);
-    haptics.success();
+  }
+
+  function openProject(project: Project) {
+    setTab("home");
+    setSelected(project);
   }
 
   function selectTab(next: DemoTab) {
-    if (next === tab) return;
-    haptics.tap();
+    if (next === tab && !selected) return;
     setSelected(null);
     setTab(next);
   }
@@ -268,34 +377,38 @@ export default function DemoPage() {
   const title = selected ? selected.title : tab === "home" ? "PWA UI Demo" : tab === "activity" ? "Activity" : "Settings";
 
   return (
-    <div className="relative h-full w-full sm:h-[min(52rem,calc(100dvh-3rem))] sm:max-w-[27rem] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-zinc-300 sm:shadow-[0_24px_80px_rgb(0_0_0/0.16)]" data-testid="demo-frame">
-      <AppShell className="h-full bg-zinc-50">
-        <AppShell.Header className="bg-background">
-          {network.status === "offline" ? <OfflineBanner>Offline demo mode. Your current view still works.</OfflineBanner> : null}
-          <NavigationBar>
-            <NavigationBar.Leading>
-              {selected ? <NavigationBar.BackButton aria-label="Back to projects" onClick={() => setSelected(null)} /> : <SlidersHorizontal aria-hidden="true" className="ml-3 size-4 text-muted-foreground" />}
-            </NavigationBar.Leading>
-            <NavigationBar.Title>{title}</NavigationBar.Title>
-            <NavigationBar.Trailing><Link className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-medium text-muted-foreground" href="/">Docs</Link></NavigationBar.Trailing>
-          </NavigationBar>
-        </AppShell.Header>
-        <AppShell.Main className="overflow-hidden">
-          {tab === "home" ? <StackNavigator backGesture="auto" entries={entries} onPop={() => setSelected(null)} /> : null}
-          {tab === "home" ? null : (
-            <section className="h-full overflow-y-auto" data-testid={`${tab}-scroll`} ref={tabScrollRef}>
-              {tab === "activity" ? <ActivityTab /> : <SettingsTab />}
-            </section>
-          )}
-        </AppShell.Main>
-        <AppShell.Footer keyboardBehavior="hide" className="bg-background">
-          <TabBar>
-            <TabBar.Item active={tab === "home"} icon={<Home />} label="Home" onClick={() => selectTab("home")} />
-            <TabBar.Item active={tab === "activity"} icon={<Inbox />} label="Activity" onClick={() => selectTab("activity")} />
-            <TabBar.Item active={tab === "settings"} icon={<Settings />} label="Settings" onClick={() => selectTab("settings")} />
-          </TabBar>
-        </AppShell.Footer>
-      </AppShell>
+    <div className="relative h-full w-full sm:h-[min(52rem,calc(100dvh-3rem))] sm:max-w-[27rem] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-zinc-300 sm:shadow-[0_24px_80px_rgb(0_0_0/0.16)]" data-pwa-style={style === "soft" ? "soft" : undefined} data-testid="demo-frame">
+      {/* On a detail screen the left-edge swipe goes back, so it must not open the menu. */}
+      <SideMenu edgeSwipe={sideMenu && !selected}>
+            <AppShell className="h-full">
+              <AppShell.Header>
+                {network.status === "offline" ? <p className="flex min-h-11 items-center justify-center border-b border-border/70 bg-muted px-4 py-2 text-center text-sm text-muted-foreground" role="status">Offline demo mode. Your current view still works.</p> : null}
+                <NavigationBar>
+                  <NavigationBar.Leading>
+                    {selected ? <NavigationBar.BackButton aria-label="Back to projects" onClick={() => setSelected(null)} /> : sideMenu ? <SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} /> : null}
+                  </NavigationBar.Leading>
+                  <NavigationBar.Title>{title}</NavigationBar.Title>
+                  <NavigationBar.Trailing><NavigationBar.Action className={`px-4 ${secondaryText}`} render={<Link href="/" />}>Docs</NavigationBar.Action></NavigationBar.Trailing>
+                </NavigationBar>
+              </AppShell.Header>
+              <AppShell.Main className="overflow-hidden">
+                {tab === "home" ? <StackNavigator backGesture="auto" entries={entries} onPop={() => setSelected(null)} /> : null}
+                {tab === "home" ? null : (
+                  <section className="h-full overflow-y-auto" data-pwa-scroll-view="" data-testid={`${tab}-scroll`} ref={tabScrollRef}>
+                    {tab === "activity" ? <ActivityTab /> : <SettingsTab onShowLabelsChange={setShowLabels} onSideMenuChange={setSideMenu} onStyleChange={setStyle} showLabels={showLabels} sideMenu={sideMenu} style={style} />}
+                  </section>
+                )}
+              </AppShell.Main>
+              <AppShell.Footer keyboardBehavior="hide">
+                <TabBar labels={showLabels ? "visible" : "hidden"}>
+                  <TabBar.Item active={tab === "home"} icon={<Home />} label="Home" onClick={() => selectTab("home")} />
+                  <TabBar.Item active={tab === "activity"} icon={<Inbox />} label="Activity" onClick={() => selectTab("activity")} />
+                  <TabBar.Item active={tab === "settings"} icon={<Settings />} label="Settings" onClick={() => selectTab("settings")} />
+                </TabBar>
+              </AppShell.Footer>
+            </AppShell>
+        {sideMenu ? <DemoMenu onOpenProject={openProject} projects={projects} selected={selected} /> : null}
+      </SideMenu>
       <UpdateExperience />
     </div>
   );
