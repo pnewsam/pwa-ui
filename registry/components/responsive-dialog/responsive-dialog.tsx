@@ -86,12 +86,12 @@ export function ResponsiveDialogContent({ className, children, ...props }: Respo
 
   return (
     <Dialog.Portal>
-      <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
+      <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[var(--pwa-backdrop-blur,2px)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 motion-reduce:transition-none" />
       <Dialog.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-5">
         <Dialog.Popup
           data-slot="responsive-dialog-content"
           className={cn(
-            "w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-background p-6 text-foreground shadow-[0_24px_70px_rgb(0_0_0/0.18)] outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:transition-none",
+            "w-full max-w-lg overflow-hidden rounded-[var(--pwa-surface-radius,1rem)] border border-border bg-background p-6 text-foreground shadow-[0_24px_70px_rgb(0_0_0/0.18)] outline-none transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] data-[ending-style]:scale-[0.97] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0 motion-reduce:transition-none",
             className,
           )}
           {...props}
@@ -117,7 +117,7 @@ export function ResponsiveDialogTitle(props: Dialog.Title.Props) {
 export function ResponsiveDialogDescription(props: Dialog.Description.Props) {
   const { mobile } = useResponsiveDialogContext();
   const { className, ...descriptionProps } = props;
-  return mobile ? <BottomSheetDescription {...props} /> : <Dialog.Description data-slot="responsive-dialog-description" {...descriptionProps} className={typeof className === "function" ? (state) => cn("text-sm leading-6 text-muted-foreground", className(state)) : cn("text-sm leading-6 text-muted-foreground", className)} />;
+  return mobile ? <BottomSheetDescription {...props} /> : <Dialog.Description data-slot="responsive-dialog-description" {...descriptionProps} className={typeof className === "function" ? (state) => cn("text-[length:var(--pwa-text-size-secondary,0.875rem)] leading-6 text-muted-foreground", className(state)) : cn("text-[length:var(--pwa-text-size-secondary,0.875rem)] leading-6 text-muted-foreground", className)} />;
 }
 
 export function ResponsiveDialogClose(props: Dialog.Close.Props) {

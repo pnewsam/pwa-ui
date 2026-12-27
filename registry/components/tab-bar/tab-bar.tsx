@@ -70,7 +70,7 @@ export function TabBarItem({ icon, activeIcon, label, active = false, badge, bad
           </span>
         ) : null}
       </span>
-      <span className="max-w-full truncate text-[0.65rem] font-medium leading-tight group-data-[labels=hidden]/tab-bar:sr-only">{label}</span>
+      <span className="max-w-full truncate text-[length:var(--pwa-tab-label-size,0.65rem)] font-medium leading-tight group-data-[labels=hidden]/tab-bar:sr-only">{label}</span>
     </>
   );
   const baseClassName = "relative flex min-h-12 min-w-[var(--pwa-touch-target,2.75rem)] cursor-pointer flex-col items-center justify-center gap-1 rounded-[0.625rem] px-2 py-1 text-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.98] active:bg-accent data-[active]:bg-accent/55 data-[active]:text-foreground disabled:pointer-events-none disabled:opacity-45 motion-reduce:transition-none motion-reduce:active:scale-100";

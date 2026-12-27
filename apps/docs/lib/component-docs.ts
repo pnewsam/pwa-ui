@@ -150,6 +150,37 @@ export function ProjectStack() {
     accessibility: "Only the active view is reachable. Push focuses an autofocus target or the new view container; pop returns focus to the pointer or keyboard trigger when it remains mounted, otherwise to the revealed view.",
   },
   {
+    slug: "list",
+    name: "List",
+    summary: "Touch-sized rows with an icon, title, description, and trailing content.",
+    description: "List renders rows that follow the active style: outlined cards in classic, plain rows in soft. Rows become buttons or links only when you give them an action.",
+    install: `pnpm dlx shadcn@latest add ${registryUrl}/list.json`,
+    usage: `import Link from "next/link"
+import { ChevronRight, Folder } from "lucide-react"
+import { List } from "@/components/ui/list"
+
+export function Projects({ projects }) {
+  return (
+    <List>
+      {projects.map((project) => (
+        <List.Item
+          key={project.id}
+          render={<Link href={project.href} />}
+          icon={<Folder />}
+          title={project.title}
+          description={project.note}
+          trailing={<ChevronRight />}
+        />
+      ))}
+    </List>
+  )
+}`,
+    anatomy: ["List", "List.Item"],
+    notes: ["A row is a button when it has onClick, a link with href or render, and otherwise plain content.", "Titles and descriptions truncate to one line.", "Row shape, spacing, and type size come from the active style. See the styles guide."],
+    platformCaveats: ["List renders every row. Use a virtualized list for very long collections."],
+    accessibility: "Uses list semantics, including in Safari, which drops them when list markers are hidden. Icons are decorative; put meaning in the title or description.",
+  },
+  {
     slug: "bottom-sheet",
     name: "BottomSheet",
     summary: "A swipeable, keyboard-aware mobile bottom sheet built on Base UI Drawer.",

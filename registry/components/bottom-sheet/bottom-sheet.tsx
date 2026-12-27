@@ -46,18 +46,18 @@ export function BottomSheetContent({
         <Drawer.Backdrop
           data-slot="bottom-sheet-backdrop"
           className={cn(
-            "fixed inset-0 z-50 bg-black/48 backdrop-blur-[2px] opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 data-[swiping]:duration-0 motion-reduce:transition-none",
+            "fixed inset-0 z-50 bg-[rgb(0_0_0/var(--pwa-backdrop-opacity,0.48))] backdrop-blur-[var(--pwa-backdrop-blur,2px)] opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 data-[swiping]:duration-0 motion-reduce:transition-none",
             backdropClassName,
           )}
         />
         <Drawer.Viewport
           data-slot="bottom-sheet-viewport"
-          className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center"
+          className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center p-[var(--pwa-sheet-inset,0px)]"
         >
           <Drawer.Popup
             data-slot="bottom-sheet-content"
             className={cn(
-              "pointer-events-auto relative flex max-h-[min(92dvh,56rem)] w-full flex-col overflow-hidden rounded-t-[1.75rem] border border-border/80 bg-background text-foreground shadow-[0_-18px_60px_rgb(0_0_0/0.18)] outline-none transition-[transform,translate] duration-[calc(var(--drawer-swipe-strength,1)*300ms)] ease-[cubic-bezier(0.32,0.72,0,1)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full data-[swiping]:duration-0 motion-reduce:transition-none sm:max-w-xl",
+              "pointer-events-auto relative flex max-h-[min(92dvh,56rem)] w-full flex-col overflow-hidden rounded-b-[var(--pwa-sheet-bottom-radius,0px)] rounded-t-[var(--pwa-sheet-radius,1.75rem)] border border-border/80 bg-background text-foreground shadow-[0_-18px_60px_rgb(0_0_0/0.18)] outline-none transition-[transform,translate] duration-[calc(var(--drawer-swipe-strength,1)*300ms)] ease-[cubic-bezier(0.32,0.72,0,1)] data-[ending-style]:translate-y-[calc(100%+var(--pwa-sheet-inset,0px))] data-[starting-style]:translate-y-[calc(100%+var(--pwa-sheet-inset,0px))] data-[swiping]:duration-0 motion-reduce:transition-none sm:max-w-xl",
               className,
             )}
             style={{
@@ -99,7 +99,7 @@ export function BottomSheetTitle({ className, ...props }: Drawer.Title.Props) {
 }
 
 export function BottomSheetDescription({ className, ...props }: Drawer.Description.Props) {
-  return <Drawer.Description data-slot="bottom-sheet-description" className={typeof className === "function" ? (state) => cn("text-sm leading-6 text-muted-foreground", className(state)) : cn("text-sm leading-6 text-muted-foreground", className)} {...props} />;
+  return <Drawer.Description data-slot="bottom-sheet-description" className={typeof className === "function" ? (state) => cn("text-[length:var(--pwa-text-size-secondary,0.875rem)] leading-6 text-muted-foreground", className(state)) : cn("text-[length:var(--pwa-text-size-secondary,0.875rem)] leading-6 text-muted-foreground", className)} {...props} />;
 }
 
 export function BottomSheetClose({ className, ...props }: Drawer.Close.Props) {

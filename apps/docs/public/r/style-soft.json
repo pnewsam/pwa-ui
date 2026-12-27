@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "style-soft",
+  "title": "Soft Style",
+  "description": "Larger type, rounder shapes, plain list rows, and inset sheets for every PWA UI component.",
+  "registryDependencies": [
+    "https://pwaui.com/r/pwa-base.json"
+  ],
+  "files": [
+    {
+      "path": "registry/styles/pwa-soft.css",
+      "content": "/*\n * Soft style: larger type, rounder shapes, and depth from shadow instead of\n * borders. Import it after pwa.css and set data-pwa-style=\"soft\" on <html>, so\n * sheets rendered in a portal pick it up too. Colors stay with your theme.\n */\n[data-pwa-style=\"soft\"] {\n  /* Type */\n  --pwa-text-size: 1.0625rem;\n  --pwa-text-size-secondary: 0.9375rem;\n  --pwa-text-weight: 400;\n  --pwa-title-size: 1.0625rem;\n  --pwa-tab-label-size: 0.6875rem;\n\n  /* Shape and depth */\n  --pwa-surface-radius: 1.5rem;\n  --pwa-control-radius: 9999px;\n  --pwa-surface-border-width: 0px;\n  --pwa-surface-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 6px 24px rgb(0 0 0 / 0.07);\n  --pwa-divider-width: 0px;\n\n  /* Lists */\n  --pwa-list-gap: 0px;\n  --pwa-list-item-height: 3.25rem;\n  --pwa-list-item-padding: 0.75rem;\n  --pwa-list-icon-size: 1.75rem;\n  --pwa-list-icon-background: transparent;\n  --pwa-list-glyph-size: 1.375rem;\n\n  /* Sheets */\n  --pwa-sheet-inset: 0.5rem;\n  --pwa-sheet-radius: 2.25rem;\n  --pwa-sheet-bottom-radius: 2.25rem;\n  --pwa-backdrop-opacity: 0.28;\n  --pwa-backdrop-blur: 0px;\n  --pwa-action-align: flex-start;\n}\n",
+      "type": "registry:style",
+      "target": "styles/pwa-soft.css"
+    }
+  ],
+  "type": "registry:style"
+}

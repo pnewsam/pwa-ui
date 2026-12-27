@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../../registry/styles/pwa.css";
+@import "../../../registry/styles/pwa-soft.css";
 @source "../../../registry";
 
 :root {
@@ -232,6 +233,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, pre:focus-visible { 
 .demo-phone { width: min(100%, 345px); border: 1px solid #d4d4d8; border-radius: 25px; background: white; box-shadow: 0 14px 35px rgb(24 24 27 / 10%); }
 .demo-phone-viewport { height: 100%; overflow: hidden; border-radius: 24px; background: inherit; }
 .demo-phone-tall { height: 365px; }
+.demo-phone-list { background: var(--background); }
 .demo-phone-short { height: 260px; }
 .demo-app-shell { --pwa-viewport-height: 100%; min-height: 0; }
 .demo-icon-button { display: grid; width: 42px; height: 42px; place-items: center; border: 0; border-radius: 11px; background: transparent; }
@@ -277,10 +279,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, pre:focus-visible { 
 .demo-settings-body div:nth-child(2) { width: 72%; }
 .demo-settings-body div:nth-child(3) { width: 86%; }
 .tab-bar-demo { display: grid; width: 100%; justify-items: center; gap: 16px; }
-.demo-segmented { --segment: 0; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-width: 0; margin: 0; border: 0; border-radius: 11px; background: #ececee; padding: 3px; }
+.demo-segmented { --segment: 0; --segments: 3; position: relative; display: grid; grid-template-columns: repeat(var(--segments), minmax(0, 1fr)); min-width: 0; border: 0; border-radius: calc(min(var(--pwa-control-radius, 8px), 22px) + 3px); background: #ececee; padding: 3px; }
+.demo-segmented[data-count="2"] { --segments: 2; }
 .demo-segmented:has(label:nth-of-type(2) :checked) { --segment: 1; }
 .demo-segmented:has(label:nth-of-type(3) :checked) { --segment: 2; }
-.demo-segmented::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 6px) / 3); border-radius: 8px; background: white; box-shadow: 0 1px 3px rgb(24 24 27 / 14%); transform: translateX(calc(var(--segment) * 100%)); transition: transform 250ms cubic-bezier(.32, .72, 0, 1); }
+.demo-segmented::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 6px) / var(--segments)); border-radius: min(var(--pwa-control-radius, 8px), 22px); background: white; box-shadow: 0 1px 3px rgb(24 24 27 / 14%); transform: translateX(calc(var(--segment) * 100%)); transition: transform 250ms cubic-bezier(.32, .72, 0, 1); }
 .demo-segmented label { position: relative; display: grid; min-height: 44px; place-items: center; border-radius: 8px; padding: 0 14px; font-size: 14px; font-weight: 550; cursor: pointer; }
 .demo-segmented label:has(:focus-visible) { outline: 2px solid var(--ring); }
 .demo-segmented input { position: absolute; inset: 0; margin: 0; appearance: none; outline: none; cursor: pointer; }

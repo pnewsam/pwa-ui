@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, ChevronRight, Home, Inbox, LoaderCircle, Plus, Settings, SlidersHorizontal, Sparkles } from "lucide-react";
+import { BookOpen, Bell, ChevronRight, CloudOff, Download, FolderOpen, Home, Inbox, Layers, LoaderCircle, Package, Plus, Settings, SlidersHorizontal, Smartphone, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { AppShell } from "../../../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../../../registry/components/bottom-sheet/bottom-sheet";
 import { InstallPrompt } from "../../../../../registry/components/install-prompt/install-prompt";
+import { List } from "../../../../../registry/components/list/list";
 import { NavigationBar } from "../../../../../registry/components/navigation-bar/navigation-bar";
 import { OfflineBanner } from "../../../../../registry/components/offline-banner/offline-banner";
 import { PullToRefresh } from "../../../../../registry/components/pull-to-refresh/pull-to-refresh";
@@ -21,12 +22,30 @@ import { useServiceWorkerUpdate } from "../../../../../registry/hooks/use-servic
 
 type DemoTab = "home" | "activity" | "settings";
 type DemoChrome = "default" | "floating" | "plain";
+type DemoStyle = "classic" | "soft";
 
 const chromeOptions: { value: DemoChrome; label: string }[] = [
   { value: "default", label: "Default" },
   { value: "floating", label: "Floating" },
   { value: "plain", label: "Plain" },
 ];
+
+const styleOptions: { value: DemoStyle; label: string }[] = [
+  { value: "classic", label: "Classic" },
+  { value: "soft", label: "Soft" },
+];
+
+const projectIcons: Record<string, LucideIcon> = {
+  "native-feel": Layers,
+  offline: CloudOff,
+  install: Download,
+  qa: Smartphone,
+  registry: Package,
+};
+
+const surface = "rounded-[var(--pwa-surface-radius,1rem)] border-[length:var(--pwa-surface-border-width,1px)] border-border/70 bg-background shadow-[var(--pwa-surface-shadow,none)]";
+const primaryText = "text-[length:var(--pwa-text-size,0.875rem)]";
+const secondaryText = "text-[length:var(--pwa-text-size-secondary,0.875rem)]";
 
 type Project = {
   id: string;
@@ -66,23 +85,12 @@ function ProjectList({ projects, refreshCount, onOpen, onRefresh }: {
         <p className="text-xs font-medium text-muted-foreground">{refreshCount ? `Refreshed ${refreshCount} time${refreshCount === 1 ? "" : "s"}` : "Today"}</p>
         <h1 className="mt-1 text-2xl font-medium tracking-[-0.035em]">Projects</h1>
       </div>
-      <div className="space-y-2 px-3 pb-8">
-        {projects.map((project) => (
-          <button
-            className="flex min-h-[4.75rem] w-full items-center gap-3 rounded-2xl border border-border/75 bg-background px-4 text-left shadow-[0_1px_1px_rgb(0_0_0/0.02)] transition-colors hover:bg-muted/45 focus-visible:ring-2 focus-visible:ring-ring"
-            key={project.id}
-            onClick={() => onOpen(project)}
-            type="button"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-zinc-900 text-xs font-semibold text-white">{project.title.slice(0, 1)}</span>
-            <span className="min-w-0 flex-1">
-              <strong className="block truncate text-sm font-medium">{project.title}</strong>
-              <small className="mt-0.5 block truncate text-xs text-muted-foreground">{project.note}</small>
-            </span>
-            <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
-          </button>
-        ))}
-      </div>
+      <List className="px-3 pb-8">
+        {projects.map((project) => {
+          const Icon = projectIcons[project.id] ?? FolderOpen;
+          return <List.Item description={project.note} icon={<Icon />} key={project.id} onClick={() => onOpen(project)} title={project.title} trailing={<ChevronRight aria-hidden="true" />} />;
+        })}
+      </List>
     </PullToRefresh>
   );
 }
@@ -112,14 +120,11 @@ function ActivityTab() {
       <FeelCaption href="/hooks/use-scroll-restoration">Switch tabs after scrolling. This view returns to the same position.</FeelCaption>
       <div className="px-4 pb-8 pt-5">
         <h1 className="text-2xl font-medium tracking-[-0.035em]">Activity</h1>
-        <div className="mt-5 space-y-2">
+        <List className="-mx-1 mt-5">
           {Array.from({ length: 22 }, (_, index) => (
-            <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border/70 bg-background p-3" key={index}>
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium">{index + 1}</span>
-              <span><strong className="block text-sm font-medium">Project update</strong><small className="text-xs text-muted-foreground">Native-feel checkpoint {index + 1}</small></span>
-            </div>
+            <List.Item description={`Native-feel checkpoint ${index + 1}`} icon={<Bell />} key={index} title="Project update" />
           ))}
-        </div>
+        </List>
       </div>
     </>
   );
@@ -135,9 +140,9 @@ function InstallExperience() {
     return <InstallPrompt icon={<Plus />} mode="manual" title="Install the demo" />;
   }
   return (
-    <div className="rounded-2xl border border-border/70 bg-background p-4">
-      <strong className="text-sm font-medium">{install.isInstalled ? "Running as an installed app" : "Install prompt unavailable here"}</strong>
-      <p className="mt-1 text-sm leading-5 text-muted-foreground">{install.isInstalled ? "The focused standalone window is active." : "Open this demo in a supported mobile browser to try its native or manual install path."}</p>
+    <div className={`${surface} p-4`}>
+      <strong className={`${primaryText} font-medium`}>{install.isInstalled ? "Running as an installed app" : "Install prompt unavailable here"}</strong>
+      <p className={`mt-1 leading-snug text-muted-foreground ${secondaryText}`}>{install.isInstalled ? "The focused standalone window is active." : "Open this demo in a supported mobile browser to try its native or manual install path."}</p>
     </div>
   );
 }
@@ -147,7 +152,7 @@ function NoteSheet() {
 
   return (
     <BottomSheet>
-      <BottomSheet.Trigger className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-border/70 bg-background px-4 text-left text-sm font-medium">
+      <BottomSheet.Trigger className={`flex min-h-14 w-full items-center gap-3 px-4 text-left font-medium ${surface} ${primaryText}`}>
         <span className="grid size-8 place-items-center rounded-xl bg-muted"><Plus className="size-4" /></span>
         New note
         <ChevronRight className="ml-auto size-4 text-muted-foreground" />
@@ -157,41 +162,56 @@ function NoteSheet() {
           <BottomSheet.Title>New project note</BottomSheet.Title>
           <BottomSheet.Description>The sheet follows the software keyboard instead of covering the field.</BottomSheet.Description>
         </BottomSheet.Header>
-        <label className="grid gap-2 text-sm font-medium">
+        <label className={`grid gap-2 font-medium ${secondaryText}`}>
           Note title
-          <input className="min-h-12 rounded-xl border border-input bg-background px-3 outline-none focus:ring-2 focus:ring-ring" onChange={(event) => setTitle(event.target.value)} placeholder="Device QA observations" value={title} />
+          <input className="min-h-12 rounded-xl border border-input bg-background px-3 text-base font-normal outline-none focus:ring-2 focus:ring-ring" onChange={(event) => setTitle(event.target.value)} placeholder="Device QA observations" value={title} />
         </label>
         <BottomSheet.Footer>
-          <BottomSheet.Close className="min-h-11 rounded-xl border border-border bg-muted/65 px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-offset-2">Cancel</BottomSheet.Close>
-          <BottomSheet.Close className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">Save note</BottomSheet.Close>
+          <BottomSheet.Close className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] border border-border bg-muted/65 px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-offset-2">Cancel</BottomSheet.Close>
+          <BottomSheet.Close className="min-h-12 rounded-[var(--pwa-control-radius,0.75rem)] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-transform active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100">Save note</BottomSheet.Close>
         </BottomSheet.Footer>
       </BottomSheet.Content>
     </BottomSheet>
   );
 }
 
-type ChromeSettings = {
+type AppearanceSettings = {
+  style: DemoStyle;
+  onStyleChange: (style: DemoStyle) => void;
   chrome: DemoChrome;
   showLabels: boolean;
   onChromeChange: (chrome: DemoChrome) => void;
   onShowLabelsChange: (showLabels: boolean) => void;
 };
 
-function ChromePicker({ chrome, showLabels, onChromeChange, onShowLabelsChange }: ChromeSettings) {
+function Segmented<Value extends string>({ legend, name, options, value, onChange }: {
+  legend: string;
+  name: string;
+  options: { value: Value; label: string }[];
+  value: Value;
+  onChange: (value: Value) => void;
+}) {
   return (
-    <div className="rounded-2xl border border-border/70 bg-background p-4">
-      <fieldset>
-        <legend className="text-sm font-medium">Navigation style</legend>
-        <div className="demo-segmented mt-3">
-          {chromeOptions.map((option) => (
-            <label key={option.value}>
-              <input checked={chrome === option.value} name="demo-chrome" onChange={() => onChromeChange(option.value)} type="radio" value={option.value} />
-              {option.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between text-sm font-medium">
+    <fieldset>
+      <legend className={`font-medium ${primaryText}`}>{legend}</legend>
+      <div className="demo-segmented mt-3" data-count={options.length}>
+        {options.map((option) => (
+          <label key={option.value}>
+            <input checked={value === option.value} name={name} onChange={() => onChange(option.value)} type="radio" value={option.value} />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function AppearancePicker({ style, chrome, showLabels, onStyleChange, onChromeChange, onShowLabelsChange }: AppearanceSettings) {
+  return (
+    <div className={`grid gap-5 p-4 ${surface}`}>
+      <Segmented legend="Style" name="demo-style" onChange={onStyleChange} options={styleOptions} value={style} />
+      <Segmented legend="Navigation" name="demo-chrome" onChange={onChromeChange} options={chromeOptions} value={chrome} />
+      <label className={`flex min-h-11 cursor-pointer items-center justify-between font-medium ${primaryText}`}>
         Show tab labels
         <input checked={showLabels} className="size-5 accent-primary" onChange={(event) => onShowLabelsChange(event.target.checked)} type="checkbox" />
       </label>
@@ -199,16 +219,16 @@ function ChromePicker({ chrome, showLabels, onChromeChange, onShowLabelsChange }
   );
 }
 
-function SettingsTab(chromeSettings: ChromeSettings) {
+function SettingsTab(appearance: AppearanceSettings) {
   return (
     <>
       <FeelCaption href="/components/bottom-sheet">Open the form to feel a keyboard-aware sheet composed from the same registry source.</FeelCaption>
       <div className="space-y-4 px-4 pb-8 pt-5">
         <div><p className="text-xs font-medium text-muted-foreground">Demo controls</p><h1 className="mt-1 text-2xl font-medium tracking-[-0.035em]">Settings</h1></div>
-        <ChromePicker {...chromeSettings} />
+        <AppearancePicker {...appearance} />
         <NoteSheet />
         <InstallExperience />
-        <Link className="flex min-h-12 items-center gap-3 rounded-2xl border border-border/70 bg-background px-4 text-sm font-medium" href="/guides/app-layout">
+        <Link className={`flex min-h-14 items-center gap-3 px-4 font-medium ${surface} ${primaryText}`} href="/guides/app-layout">
           <span className="grid size-8 place-items-center rounded-xl bg-muted"><BookOpen className="size-4" /></span>
           Read the composition guide
           <ChevronRight className="ml-auto size-4 text-muted-foreground" />
@@ -275,11 +295,18 @@ export default function DemoPage() {
   const [selected, setSelected] = React.useState<Project | null>(null);
   const [projects, setProjects] = React.useState(initialProjects);
   const [refreshCount, setRefreshCount] = React.useState(0);
+  const [style, setStyle] = React.useState<DemoStyle>("soft");
   const [chrome, setChrome] = React.useState<DemoChrome>("floating");
   const [showLabels, setShowLabels] = React.useState(true);
   const network = useNetworkStatus();
   const haptics = useHaptics();
   const { ref: tabScrollRef } = useScrollRestoration(`demo:${tab}`, { storage: "session" });
+
+  // Sheets render in a portal outside the frame, so the document carries the style too.
+  React.useLayoutEffect(() => {
+    if (style === "soft") document.documentElement.setAttribute("data-pwa-style", "soft");
+    return () => document.documentElement.removeAttribute("data-pwa-style");
+  }, [style]);
 
   async function refresh() {
     await new Promise((resolve) => setTimeout(resolve, 220));
@@ -309,7 +336,7 @@ export default function DemoPage() {
   const title = selected ? selected.title : tab === "home" ? "PWA UI Demo" : tab === "activity" ? "Activity" : "Settings";
 
   return (
-    <div className="relative h-full w-full sm:h-[min(52rem,calc(100dvh-3rem))] sm:max-w-[27rem] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-zinc-300 sm:shadow-[0_24px_80px_rgb(0_0_0/0.16)]" data-testid="demo-frame">
+    <div className="relative h-full w-full sm:h-[min(52rem,calc(100dvh-3rem))] sm:max-w-[27rem] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:border-zinc-300 sm:shadow-[0_24px_80px_rgb(0_0_0/0.16)]" data-pwa-style={style === "soft" ? "soft" : undefined} data-testid="demo-frame">
       <AppShell className={docked ? "h-full bg-zinc-50" : "h-full"}>
         <AppShell.Header className={docked ? "bg-background" : undefined}>
           {network.status === "offline" ? <OfflineBanner>Offline demo mode. Your current view still works.</OfflineBanner> : null}
@@ -325,7 +352,7 @@ export default function DemoPage() {
           {tab === "home" ? <StackNavigator backGesture="auto" entries={entries} onPop={() => setSelected(null)} /> : null}
           {tab === "home" ? null : (
             <section className="h-full overflow-y-auto" data-pwa-scroll-view="" data-testid={`${tab}-scroll`} ref={tabScrollRef}>
-              {tab === "activity" ? <ActivityTab /> : <SettingsTab chrome={chrome} onChromeChange={setChrome} onShowLabelsChange={setShowLabels} showLabels={showLabels} />}
+              {tab === "activity" ? <ActivityTab /> : <SettingsTab chrome={chrome} onChromeChange={setChrome} onShowLabelsChange={setShowLabels} onStyleChange={setStyle} showLabels={showLabels} style={style} />}
             </section>
           )}
         </AppShell.Main>

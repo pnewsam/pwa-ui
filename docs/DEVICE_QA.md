@@ -37,6 +37,7 @@ Run this checklist against a production build. Record the device, OS/browser ver
 - The backdrop dismisses once, Escape dismisses once, and focus returns to the trigger.
 - Slow and fast downward swipes feel controlled and do not scroll the page behind the sheet.
 - Long sheet content scrolls without starting a dismissal gesture unexpectedly.
+- With the soft style, an inset sheet clears the screen edges, closes fully off screen, and keeps its actions above the home indicator and keyboard.
 - Snap points settle correctly and nested sheets preserve the parent layer.
 - ResponsiveDialog is a sheet on narrow screens and a centered dialog on wide screens.
 - Resizing an open ResponsiveDialog preserves its open state and leaves only one focus trap.

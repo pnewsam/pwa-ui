@@ -17,6 +17,22 @@
       "type": "registry:style"
     },
     {
+      "name": "style-soft",
+      "title": "Soft Style",
+      "description": "Larger type, rounder shapes, plain list rows, and inset sheets for every PWA UI component.",
+      "registryDependencies": [
+        "https://pwaui.com/r/pwa-base.json"
+      ],
+      "files": [
+        {
+          "path": "registry/styles/pwa-soft.css",
+          "type": "registry:style",
+          "target": "styles/pwa-soft.css"
+        }
+      ],
+      "type": "registry:style"
+    },
+    {
       "name": "pwa-provider",
       "title": "PWA Provider",
       "description": "Shared visual viewport and software-keyboard CSS variables for application layouts.",
@@ -294,6 +310,25 @@
           "path": "registry/components/tab-bar/tab-bar-indicator.tsx",
           "type": "registry:component",
           "target": "components/ui/tab-bar-indicator.tsx"
+        }
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "list",
+      "title": "List",
+      "description": "Touch-sized rows with an icon, title, description, and trailing content.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/components/list/list.tsx",
+          "type": "registry:component",
+          "target": "components/ui/list.tsx"
         }
       ],
       "type": "registry:component"
