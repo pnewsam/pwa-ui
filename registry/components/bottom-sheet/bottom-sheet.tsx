@@ -5,6 +5,9 @@ import { Drawer } from "@base-ui/react/drawer";
 
 import { cn } from "@/lib/utils";
 
+/** Whether this is inside another open sheet, whose backdrop already covers the page. */
+const InsideSheetContext = React.createContext(false);
+
 export type BottomSheetProps = Drawer.Root.Props;
 
 export function BottomSheetRoot({ swipeDirection = "down", ...props }: BottomSheetProps) {
@@ -40,11 +43,14 @@ export function BottomSheetContent({
   style,
   ...props
 }: BottomSheetContentProps) {
+  const insideSheet = React.useContext(InsideSheetContext);
   return (
     <Drawer.VirtualKeyboardProvider>
       <Drawer.Portal>
         <Drawer.Backdrop
           data-slot="bottom-sheet-backdrop"
+          // Base UI also leaves the backdrop out inside SideMenu, where nothing else dims the page.
+          forceRender={!insideSheet}
           className={cn(
             "fixed inset-0 z-50 bg-[rgb(0_0_0/var(--pwa-backdrop-opacity,0.48))] backdrop-blur-[var(--pwa-backdrop-blur,2px)] opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 data-[swiping]:duration-0 motion-reduce:transition-none",
             backdropClassName,
@@ -77,7 +83,7 @@ export function BottomSheetContent({
                 contentClassName,
               )}
             >
-              {children}
+              <InsideSheetContext.Provider value>{children}</InsideSheetContext.Provider>
             </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>
@@ -95,7 +101,7 @@ export function BottomSheetFooter({ className, ...props }: React.ComponentPropsW
 }
 
 export function BottomSheetTitle({ className, ...props }: Drawer.Title.Props) {
-  return <Drawer.Title data-slot="bottom-sheet-title" className={typeof className === "function" ? (state) => cn("text-lg font-semibold tracking-[-0.025em]", className(state)) : cn("text-lg font-semibold tracking-[-0.025em]", className)} {...props} />;
+  return <Drawer.Title data-slot="bottom-sheet-title" className={typeof className === "function" ? (state) => cn("text-lg font-semibold", className(state)) : cn("text-lg font-semibold", className)} {...props} />;
 }
 
 export function BottomSheetDescription({ className, ...props }: Drawer.Description.Props) {

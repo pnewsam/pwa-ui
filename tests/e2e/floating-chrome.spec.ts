@@ -17,7 +17,7 @@ async function scrollToEnd(region: Locator) {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/demo");
+  await page.goto("/test-fixtures/field-notes");
   // Next's development badge sits on top of the first tab.
   await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
 });
@@ -28,14 +28,14 @@ test("navigation overlays content without hiding its first or last row", async (
 
   expect((await edges(activity)).top).toBe(0);
   expect((await edges(activity)).bottom).toBe(844);
-  expect((await edges(activity.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
+  expect((await edges(activity.getByRole("heading", { level: 1 }))).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
   await scrollToEnd(activity);
-  expect((await edges(activity.getByText("Native-feel checkpoint 22"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+  expect((await edges(activity.getByRole("listitem").last())).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
 
   await page.getByRole("button", { name: "Home" }).click();
   const list = page.getByTestId("demo-refresh");
   await expect(page.locator('[data-view-key="projects"]')).toHaveCSS("padding-top", "0px");
-  expect((await edges(list.getByRole("link").first())).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
+  expect((await edges(list.getByRole("heading", { level: 1 }))).top).toBeGreaterThanOrEqual((await edges(header(page))).bottom);
   await scrollToEnd(list);
   expect((await edges(list.getByRole("button").last())).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
 
@@ -46,8 +46,11 @@ test("navigation overlays content without hiding its first or last row", async (
 test("a scroll view inside Main clears the tab bar", async ({ page }) => {
   await page.goto("/test-fixtures/scroll-restoration");
   const scroller = page.getByTestId("tab-scroller");
-  await scrollToEnd(scroller);
-  expect((await edges(scroller.getByText("Feed item 30"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+  // Repeat, because the space for the tab bar is only added once the app is running.
+  await expect(async () => {
+    await scrollToEnd(scroller);
+    expect((await edges(scroller.getByText("Feed item 30"))).bottom).toBeLessThanOrEqual((await edges(footer(page))).top);
+  }).toPass({ timeout: 10_000 });
 });
 
 test("content insets follow chrome that changes height", async ({ page, context }) => {
@@ -57,7 +60,7 @@ test("content insets follow chrome that changes height", async ({ page, context 
   const initialTop = await padding("Top");
 
   await context.setOffline(true);
-  await expect(page.getByText("Offline demo mode. Your current view still works.")).toBeVisible();
+  await expect(page.getByText("You’re offline. Everything here still works.")).toBeVisible();
   await expect.poll(() => padding("Top")).toBeGreaterThan(initialTop + 40);
   await context.setOffline(false);
   await expect.poll(() => padding("Top")).toBe(initialTop);
@@ -68,11 +71,10 @@ test("content insets follow chrome that changes height", async ({ page, context 
 });
 
 test("touches between header controls reach the content", async ({ page }) => {
-  await page.getByRole("button", { name: "Settings" }).click();
   const slotAt = (x: number, y: number) => page.evaluate(([left, top]) => Boolean(document.elementFromPoint(left, top)?.closest('[data-slot="app-shell-main"]')), [x, y]);
-  expect(await slotAt(90, 28)).toBe(true);
-  await expect(page.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Docs", exact: true }).click({ trial: true });
+  // Content only extends under the header once the app is running.
+  await expect.poll(() => slotAt(90, 28)).toBe(true);
+  await page.getByRole("button", { name: "New project" }).click({ trial: true });
 });
 
 test("hidden tab labels keep their accessible names", async ({ page }) => {

@@ -31,7 +31,7 @@ export function AppShellHeader({ className, style, ...props }: React.ComponentPr
   );
 }
 
-export function AppShellMain({ className, ...props }: React.ComponentPropsWithoutRef<"main">) {
+export function AppShellMain({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
       data-slot="app-shell-main"
