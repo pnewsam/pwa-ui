@@ -326,9 +326,9 @@ export function ChatApp() {
             )}
             <p className="sr-only" role="status">{arriving ? "Writing a reply" : ""}</p>
           </AppShell.Main>
-          <AppShell.Footer>
+          <AppShell.Footer style={{ paddingBottom: "max(4px, var(--pwa-safe-bottom, 0px))" }}>
             <div data-chrome="overlay">
-              <form className="mx-3 mb-2 flex items-end gap-1 rounded-[1.625rem] border border-border bg-background p-1 pl-4 shadow-lg focus-within:border-foreground/30" onSubmit={(event) => { event.preventDefault(); send(draft); }}>
+              <form className="mx-3 flex items-end gap-1 rounded-[1.625rem] border border-border bg-background p-1 pl-4 shadow-lg focus-within:border-foreground/30" onSubmit={(event) => { event.preventDefault(); send(draft); }}>
                 <textarea
                   aria-label="Message"
                   className="type-body field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none bg-transparent py-2.5 outline-none placeholder:text-muted-foreground"
