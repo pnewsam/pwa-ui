@@ -4,3 +4,7 @@ packages:
 onlyBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# satori 0.33.5 pins a vulnerable fflate release.
+overrides:
+  "fflate@>=0.7.0 <0.7.5": "0.7.5"
