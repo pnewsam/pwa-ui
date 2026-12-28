@@ -48,9 +48,25 @@ test.describe("AI chat", () => {
     await expect(page.getByTestId("reply").last()).toContainText("prepared questions");
   });
 
+  test("copying a reply from the menu confirms success", async ({ page }) => {
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    }));
+    await page.getByRole("button", { name: "Reply actions" }).click();
+    await page.getByRole("menuitem", { name: "Copy" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-copied", /Toss hot pasta/);
+    await expect(page.locator('[data-slot="toast"]')).toContainText("Reply copied");
+  });
+
+  test("copy failures explain how to copy manually", async ({ page }) => {
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+    await page.getByRole("button", { name: "Copy reply" }).click();
+    await expect(page.locator('[data-slot="toast"]')).toContainText("Couldn’t copy reply");
+  });
+
   test("a reply can be shortened, and answers kept brief", async ({ page }) => {
     await page.getByRole("button", { name: "Reply actions" }).click();
-    await page.getByRole("button", { name: "Make it shorter" }).click();
+    await page.getByRole("menuitem", { name: "Make it shorter" }).click();
     await expect(page.getByTestId("reply")).toContainText("Wednesday: spinach and feta omelette");
     await expect(page.getByTestId("reply")).not.toContainText("Toss hot pasta");
 
@@ -74,6 +90,19 @@ test.describe("AI chat", () => {
 test.describe("Money", () => {
   test.beforeEach(({ page }) => open(page, "/demo/money"));
 
+  test("the activity menu filters payments by direction", async ({ page }) => {
+    await page.getByRole("button", { name: "Activity" }).click();
+    const filter = page.getByRole("button", { name: /Filter payments/ });
+    await filter.click();
+    await page.getByRole("menuitem", { name: "Incoming" }).click();
+    await expect(page.getByText("Paycheck")).toBeVisible();
+    await expect(page.getByText("Corner Coffee")).toHaveCount(0);
+    await filter.click();
+    await page.getByRole("menuitem", { name: "Outgoing" }).click();
+    await expect(page.getByText("Paycheck")).toHaveCount(0);
+    await expect(page.getByText("Corner Coffee")).toBeVisible();
+  });
+
   test("sending money updates the balance and the list", async ({ page }) => {
     await expect(page.getByTestId("balance")).toHaveText("$4,218.60");
     await page.getByRole("button", { name: "Send", exact: true }).click();
@@ -85,12 +114,12 @@ test.describe("Money", () => {
     await amount.fill("18.60");
     await expectAccessible(page);
     await page.getByRole("button", { name: "Send $18.60 to Priya" }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "Send money" })).toBeHidden();
     await expect(page.getByTestId("balance")).toHaveText("$4,200.00");
-    await expect(page.getByText("$18.60 sent to Priya")).toBeVisible();
+    await expect(page.locator('[data-slot="toast"]').filter({ hasText: "$18.60 sent to Priya" })).toBeVisible();
 
     await page.getByRole("button", { name: /^Priya/ }).click();
-    await expect(page.getByRole("heading", { name: "Priya" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Priya", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Back to payments" }).click();
     await page.getByRole("button", { name: "Activity" }).click();
     await expect(page.getByRole("heading", { name: "Thursday" })).toBeVisible();
@@ -130,10 +159,27 @@ test.describe("Social", () => {
     await expect(page.locator('[data-slot="tab-bar"]')).toBeVisible();
   });
 
+  test("a wide screen opens a post menu and Undo restores the hidden post", async ({ page }) => {
+    await page.setViewportSize({ width: 1120, height: 900 });
+    const more = page.getByRole("button", { name: "More for Theo Lind’s post" });
+    await expect(more).toHaveAttribute("aria-haspopup", "menu");
+    await more.click();
+    await page.getByRole("menuitem", { name: "Hide post" }).click();
+    await expect(more).toHaveCount(0);
+    const toast = page.locator('[data-slot="toast"]');
+    await expect(toast).toContainText("Post hidden");
+    const frame = await page.getByTestId("demo-frame").boundingBox();
+    const bounds = await toast.boundingBox();
+    expect(bounds && frame && bounds.y + bounds.height < frame.y + frame.height).toBe(true);
+    await toast.getByRole("button", { name: "Undo" }).click();
+    await expect(more).toBeVisible();
+  });
+
   test("posts can be saved and hidden, and alerts are marked as seen", async ({ page }) => {
     await page.getByRole("button", { name: "More for Theo Lind’s post" }).click();
     await page.getByRole("button", { name: "Save post" }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.locator('[data-slot="toast"]')).toContainText("Post saved");
+    await expect(page.getByRole("dialog", { name: "Post by Theo Lind" })).toBeHidden();
     await page.getByRole("button", { name: "More for Noor Haddad’s post" }).click();
     await page.getByRole("button", { name: "Hide post" }).click();
     await expect(page.getByRole("article", { name: "Post by Noor Haddad" })).toHaveCount(0);

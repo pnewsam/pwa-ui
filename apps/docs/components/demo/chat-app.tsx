@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUp, BookOpen, Check, ChevronDown, Copy, Ellipsis, Menu, RotateCcw, Scissors, Search, Square, SquarePen, Trash2 } from "lucide-react";
+import { ArrowUp, BookOpen, Check, ChevronDown, Copy, Ellipsis, Menu as MenuIcon, RotateCcw, Scissors, Search, Square, SquarePen, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-import { ActionSheet } from "../../../../registry/components/action-sheet/action-sheet";
+import { Menu } from "../../../../registry/components/menu/menu";
+import { useToast } from "../../../../registry/components/toast/toast";
 import { AppShell } from "../../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../../registry/components/bottom-sheet/bottom-sheet";
 import { KeyboardAvoidingView } from "../../../../registry/components/keyboard-avoiding-view/keyboard-avoiding-view";
@@ -50,36 +51,30 @@ function Blocks({ blocks }: { blocks: Block[] }) {
 }
 
 function MessageActions({ message, onRetry, onShorten, onDelete }: { message: Assistant; onRetry: () => void; onShorten: () => void; onDelete: () => void }) {
-  const [copied, setCopied] = React.useState(false);
+  const toast = useToast();
 
-  React.useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  function copy() {
-    // The browser may refuse. Then the icon simply does not change to a tick.
-    navigator.clipboard?.writeText(toPlainText(blocksOf(message))).then(() => setCopied(true), () => {});
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(toPlainText(blocksOf(message)));
+      toast.add({ type: "success", title: "Reply copied", timeout: 2000 });
+    } catch {
+      toast.add({ type: "error", title: "Couldn’t copy reply", description: "Select the text and copy it manually." });
+    }
   }
 
   return (
     <div className="-ml-3 mt-1.5 flex">
-      <button aria-label="Copy reply" className={iconButton} onClick={copy} type="button">{copied ? <Check aria-hidden="true" className="size-[1.125rem]" /> : <Copy aria-hidden="true" className="size-[1.125rem]" />}</button>
+      <button aria-label="Copy reply" className={iconButton} onClick={copy} type="button"><Copy aria-hidden="true" className="size-[1.125rem]" /></button>
       <button aria-label="Try again" className={iconButton} onClick={onRetry} type="button"><RotateCcw aria-hidden="true" className="size-[1.125rem]" /></button>
-      <ActionSheet>
-        <ActionSheet.Trigger aria-label="Reply actions" className={iconButton} data-slot="action-sheet-trigger"><Ellipsis aria-hidden="true" className="size-5" /></ActionSheet.Trigger>
-        <ActionSheet.Content>
-          <ActionSheet.Header className="px-4"><ActionSheet.Title>Reply</ActionSheet.Title></ActionSheet.Header>
-          <ActionSheet.Group>
-            <ActionSheet.Item onClick={copy}><Copy aria-hidden="true" />Copy</ActionSheet.Item>
-            {message.short ? null : <ActionSheet.Item onClick={onShorten}><Scissors aria-hidden="true" />Make it shorter</ActionSheet.Item>}
-            <ActionSheet.Item onClick={onDelete} variant="destructive"><Trash2 aria-hidden="true" />Delete reply</ActionSheet.Item>
-          </ActionSheet.Group>
-          <ActionSheet.Cancel>Cancel</ActionSheet.Cancel>
-        </ActionSheet.Content>
-      </ActionSheet>
-      <span className="sr-only" role="status">{copied ? "Copied" : ""}</span>
+      <Menu>
+        <Menu.Trigger aria-label="Reply actions" className={iconButton}><Ellipsis aria-hidden="true" className="size-5" /></Menu.Trigger>
+        <Menu.Content label="Reply actions" side="top">
+          <Menu.Item onSelect={copy}><Copy aria-hidden="true" />Copy</Menu.Item>
+          {message.short ? null : <Menu.Item onSelect={onShorten}><Scissors aria-hidden="true" />Make it shorter</Menu.Item>}
+          <Menu.Separator />
+          <Menu.Item onSelect={onDelete} variant="destructive"><Trash2 aria-hidden="true" />Delete reply</Menu.Item>
+        </Menu.Content>
+      </Menu>
     </div>
   );
 }
@@ -236,7 +231,7 @@ export function ChatApp() {
           <AppShell.Header>
             <OfflineNotice />
             <NavigationBar>
-              <NavigationBar.Leading><SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><Menu aria-hidden="true" className="size-5" /></NavigationBar.Action>} /></NavigationBar.Leading>
+              <NavigationBar.Leading><SideMenu.Trigger render={<NavigationBar.Action aria-label="Open menu"><MenuIcon aria-hidden="true" className="size-5" /></NavigationBar.Action>} /></NavigationBar.Leading>
               <NavigationBar.Title><LengthPicker onChange={setLength} value={length} /></NavigationBar.Title>
               <NavigationBar.Trailing><NavigationBar.Action aria-label="New chat" onClick={startChat}><SquarePen aria-hidden="true" className="size-5" /></NavigationBar.Action></NavigationBar.Trailing>
             </NavigationBar>

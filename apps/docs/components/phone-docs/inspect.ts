@@ -34,7 +34,7 @@ function slugForElement(element: Element) {
 }
 
 function outlineFor(element: Element, slug: string) {
-  if (slug === "side-menu" || slug === "bottom-sheet" || slug === "action-sheet") {
+  if (slug === "menu" || slug === "side-menu" || slug === "bottom-sheet" || slug === "action-sheet") {
     const content = `[data-slot="${slug}-content"]`;
     // A backdrop fills the screen, so outline the sheet or menu in front of it.
     const covers = /-(backdrop|viewport)$/.test(element.getAttribute("data-slot") ?? "");
@@ -81,8 +81,14 @@ const routes: Record<string, Route[]> = {
     { app: "chat", steps: [{ click: 'button[aria-label$="change answer length"]' }], show: slot("bottom-sheet-content") },
   ],
   "action-sheet": [
-    { app: "social", steps: [{ tab: "Home" }, { click: slot("action-sheet-trigger") }], show: slot("action-sheet-content") },
-    { app: "chat", steps: [{ click: slot("action-sheet-trigger") }], show: slot("action-sheet-content") },
+    { app: "social", steps: [{ tab: "Home" }, { click: '[data-slot="menu-trigger"][aria-haspopup="dialog"]' }], show: slot("action-sheet-content") },
+  ],
+  menu: [
+    { app: "money", steps: [{ tab: "Activity" }, { click: slot("menu-trigger") }], show: slot("menu-content") },
+    { app: "chat", steps: [{ click: slot("menu-trigger") }], show: slot("menu-content") },
+  ],
+  toast: [
+    { app: "money", steps: [{ tab: "Home" }], show: slot("toast") },
   ],
   list: [{ app: "money", steps: [{ tab: "Home" }], show: slot("list") }, { app: "social", steps: [{ tab: "Alerts" }], show: slot("list") }],
   "tab-bar": [{ app: "money", steps: [], show: slot("tab-bar") }, { app: "social", steps: [{ tab: "Home" }], show: slot("tab-bar") }],
@@ -108,7 +114,7 @@ export function findAppFor(slug: string, current: DemoAppId) {
   return found?.find(({ app }) => app === current)?.app ?? found?.[0].app;
 }
 
-const overlay = '[data-slot="side-menu-content"], [data-slot="bottom-sheet-content"], [data-slot="action-sheet-content"]';
+const overlay = '[data-slot="menu-content"], [data-slot="side-menu-content"], [data-slot="bottom-sheet-content"], [data-slot="action-sheet-content"]';
 
 function findControl(document: Document, step: Step) {
   if ("click" in step) return document.querySelector<HTMLElement>(step.click);
@@ -156,6 +162,10 @@ export async function revealInDemo(document: Document, app: DemoAppId, slug: str
     }
   }
 
+  // Preview a notification without changing the sample balance.
+  if (slug === "toast" && !signal.aborted && document.defaultView) {
+    document.dispatchEvent(new document.defaultView.Event("demo:preview-toast"));
+  }
   const element = await waitFor(() => document.querySelector(route.show), signal);
   if (element && inScrollingContent.has(slug)) element.scrollIntoView({ block: "center" });
   return element && !signal.aborted ? { slug, element, parents: findTarget(element)?.parents ?? [] } : null;

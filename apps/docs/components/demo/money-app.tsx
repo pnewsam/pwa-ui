@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDownLeft, ArrowUpRight, Bike, Briefcase, Check, Coffee, Download, Home, Plus, Receipt, RefreshCw, ShoppingBasket, TrainFront, Tv, UserRound, Utensils, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Bike, Briefcase, Check, ChevronDown, Coffee, Download, Home, Plus, Receipt, RefreshCw, ShoppingBasket, TrainFront, Tv, UserRound, Utensils, type LucideIcon } from "lucide-react";
 
+import { Menu } from "../../../../registry/components/menu/menu";
+import { useToast } from "../../../../registry/components/toast/toast";
 import { AppShell } from "../../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../../registry/components/bottom-sheet/bottom-sheet";
 import { InstallPrompt } from "../../../../registry/components/install-prompt/install-prompt";
@@ -202,16 +204,34 @@ function HomeScreen({ balance, payments, onOpen, onRefresh, onSend, onAdd, onSee
   );
 }
 
+const paymentFilters = ["All", "Incoming", "Outgoing"] as const;
+
 function ActivityScreen({ payments, onOpen }: { payments: Payment[]; onOpen: (payment: Payment) => void }) {
-  const days = [...new Set(payments.map(({ day }) => day))];
+  const [filter, setFilter] = React.useState<(typeof paymentFilters)[number]>("All");
+  const visible = payments.filter(({ amount }) => filter === "All" || (filter === "Incoming" ? amount > 0 : amount < 0));
+  const days = [...new Set(visible.map(({ day }) => day))];
   return (
     <>
-      <LargeTitle>Activity</LargeTitle>
+      <div className="flex items-center justify-between pr-4">
+        <LargeTitle>Activity</LargeTitle>
+        <Menu>
+          <Menu.Trigger className="type-secondary flex items-center gap-1 px-2 font-medium text-primary" aria-label={`Filter payments: ${filter}`}>
+            {filter}<ChevronDown aria-hidden="true" className="size-4" />
+          </Menu.Trigger>
+          <Menu.Content label="Filter payments" align="end">
+            {paymentFilters.map((option) => (
+              <Menu.Item key={option} onSelect={() => setFilter(option)}>
+                {option}{filter === option && <Check aria-label="Selected" className="ml-auto" />}
+              </Menu.Item>
+            ))}
+          </Menu.Content>
+        </Menu>
+      </div>
       <div className="space-y-6 pb-8">
         {days.map((day) => (
           <section key={day}>
             <h2 className="type-headline px-5 pb-1">{day}</h2>
-            <PaymentList label={day} onOpen={onOpen} payments={payments.filter((payment) => payment.day === day)} />
+            <PaymentList label={day} onOpen={onOpen} payments={visible.filter((payment) => payment.day === day)} />
           </section>
         ))}
       </div>
@@ -258,17 +278,11 @@ export function MoneyApp() {
   const [refreshes, setRefreshes] = React.useState(0);
   const [style, setStyle] = React.useState<DemoStyle>("soft");
   const [sampleUpdate, setSampleUpdate] = React.useState(false);
-  const [notice, setNotice] = React.useState("");
+  const toast = useToast();
   const { ref: accountRef } = useScrollRestoration("demo-money:account", { storage: "session" });
   const opened = payments.find(({ id }) => id === openId) ?? null;
   const openingTotal = openingPayments.reduce((total, { amount }) => total + amount, 0);
   const balance = openingBalance - openingTotal + payments.reduce((total, { amount }) => total + amount, 0);
-
-  React.useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 3000);
-    return () => clearTimeout(timer);
-  }, [notice]);
 
   function add(payment: Omit<Payment, "id" | "day" | "time">) {
     setPayments((current) => [{ ...payment, id: `added-${current.length}`, day: "Today", time: "Just now" }, ...current]);
@@ -283,12 +297,18 @@ export function MoneyApp() {
   function send(personId: string, amount: number) {
     const person = people.find(({ id }) => id === personId) ?? people[0];
     add({ name: person.name, amount: -amount, category: "To a friend", Icon: UserRound, tint: person.color, person: person.id });
-    setNotice(`${formatAmount(amount)} sent to ${person.name}`);
+    toast.add({ type: "success", title: `${formatAmount(amount)} sent to ${person.name}` });
   }
+
+  React.useEffect(() => {
+    const preview = () => toast.add({ id: "preview", type: "info", title: "You’re viewing a demo account" });
+    document.addEventListener("demo:preview-toast", preview);
+    return () => document.removeEventListener("demo:preview-toast", preview);
+  }, [toast]);
 
   function topUp() {
     add({ name: "Added money", amount: 5000, category: "From savings", Icon: ArrowDownLeft, tint: tints.green });
-    setNotice("$50.00 added");
+    toast.add({ type: "success", title: "$50.00 added" });
   }
 
   function selectTab(next: Tab) {
@@ -325,9 +345,6 @@ export function MoneyApp() {
           </TabBar>
         </AppShell.Footer>
       </AppShell>
-      <div className="pointer-events-none absolute inset-x-4 bottom-[calc(var(--pwa-tab-bar-height)+var(--pwa-safe-bottom)+1.75rem)] z-30 flex justify-center" role="status">
-        {notice ? <p className="type-secondary demo-notice flex min-h-11 items-center gap-2 rounded-full bg-foreground px-4 font-medium text-background shadow-lg"><Check aria-hidden="true" className="size-4" />{notice}</p> : null}
-      </div>
     </DemoFrame>
   );
 }

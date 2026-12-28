@@ -5,6 +5,7 @@ const phone = 'iframe[title="PWA UI demo app"]';
 /** In small groups, so that slow machines stay within the time limit. */
 const inPhone = [
   ["AppShell", "PullToRefresh", "StackNavigator"],
+  ["Menu", "Toast"],
   ["SideMenu", "BottomSheet", "ActionSheet"],
   ["List", "NavigationBar", "TabBar"],
   ["KeyboardAvoidingView", "InstallPrompt", "UpdatePrompt"],
@@ -240,7 +241,7 @@ test.describe("desktop", () => {
     await expect(page.locator(phone)).toBeVisible();
   });
 
-  for (const [slug, name] of [["keyboard-avoiding-view", "KeyboardAvoidingView"], ["action-sheet", "ActionSheet"], ["side-menu", "SideMenu"], ["update-prompt", "UpdatePrompt"]]) {
+  for (const [slug, name] of [["toast", "Toast"], ["menu", "Menu"], ["keyboard-avoiding-view", "KeyboardAvoidingView"], ["action-sheet", "ActionSheet"], ["side-menu", "SideMenu"], ["update-prompt", "UpdatePrompt"]]) {
     test(`a direct link points at ${name}, and keeps pointing at it`, async ({ page }) => {
       await page.goto("about:blank");
       await page.goto(`/#${slug}`);

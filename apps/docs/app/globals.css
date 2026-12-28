@@ -85,9 +85,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 [data-demo-app="money"] { --primary: oklch(.44 .09 160); --ring: oklch(.44 .09 160); }
 [data-demo-app="social"] { --primary: oklch(.5 .17 12); --ring: oklch(.5 .17 12); }
-.demo-notice { animation: demo-notice-in 220ms cubic-bezier(.22, 1, .36, 1); }
-@keyframes demo-notice-in { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .demo-notice { animation: none; } }
+/* Keep the portaled stack inside the phone and above its tabs or composer. */
+.demo-toasts {
+  max-width: 27rem;
+  margin-bottom: calc(var(--pwa-tab-bar-height, 4rem) + .5rem);
+}
+@media (min-width: 40rem) {
+  .demo-toasts { margin-bottom: calc(max(1.5rem, 50dvh - 26rem) + var(--pwa-tab-bar-height, 4rem) + .5rem); }
+}
 
 .docs-root { min-height: 100dvh; }
 .docs-header {
