@@ -36,10 +36,15 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e
-      - run: pnpm test:pwa
+      # Automatic releases check out the exact commit that already passed CI.
+      - run: pnpm registry:build
+        if: github.event_name == 'workflow_run'
+      - name: Validate a manual deployment
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          pnpm check
+          pnpm exec playwright install --with-deps chromium webkit
+          PWA_UI_E2E_PRODUCTION=1 pnpm test:e2e
       - run: pnpm --filter @pwa-ui/docs build:sites
       - name: Deploy to Cloudflare Workers
         run: pnpm --filter @pwa-ui/docs exec wrangler deploy

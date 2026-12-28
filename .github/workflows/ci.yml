@@ -13,7 +13,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -26,12 +30,26 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm registry:validate
+      - name: Check source and registry
+        if: matrix.shard == 1
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm registry:validate
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e
-      - run: pnpm test:pwa
+      # The production suite includes the manifest and service worker checks.
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        env:
+          PWA_UI_E2E_PRODUCTION: "1"
       - run: pnpm --filter @pwa-ui/docs build:sites
+        if: matrix.shard == 2
+
+  # Keep the required branch protection check stable across all shards.
+  validate:
+    needs: checks
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.checks.result }}" = "success"
