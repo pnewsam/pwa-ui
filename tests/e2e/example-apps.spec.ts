@@ -39,28 +39,29 @@ test.describe("AI chat keyboard", () => {
       }, { height, offsetTop, event });
     }
 
-    const resting = 852 - 34 - 8; // Screen height minus the safe area and composer margin.
+    const resting = 852 - 34; // The safe area already provides enough clearance.
+    const keyboardGap = 4;
     await expect.poll(bottom).toBeCloseTo(resting, 0);
     await input.fill("Three days in Lisbon");
     await input.press("Enter");
     await expect.poll(distance).toBeLessThan(2);
     await viewport(500, 0, "resize");
-    await expect.poll(bottom).toBeCloseTo(500 - 8, 0);
+    await expect.poll(bottom).toBeCloseTo(500 - keyboardGap, 0);
     await expect.poll(distance).toBeLessThan(2);
     await viewport(500, 94, "scroll");
-    await expect.poll(bottom).toBeCloseTo(594 - 8, 0);
+    await expect.poll(bottom).toBeCloseTo(594 - keyboardGap, 0);
     await expect.poll(() => messages.evaluate((view) => view.getBoundingClientRect().top)).toBe(94);
     await input.fill("one\ntwo\nthree");
     await expect.poll(distance).toBeLessThan(2);
     await messages.evaluate((view) => { view.scrollTop = 100; });
     await expect.poll(distance).toBeGreaterThan(100);
     await viewport(416, 40, "resize");
-    await expect.poll(bottom).toBeCloseTo(456 - 8, 0);
+    await expect.poll(bottom).toBeCloseTo(456 - keyboardGap, 0);
     await expect.poll(() => messages.evaluate((view) => view.scrollTop)).toBe(100);
     await input.blur();
     // Focus may leave before the keyboard finishes dismissing.
     await viewport(620, 0, "resize");
-    await expect.poll(bottom).toBeCloseTo(620 - 8, 0);
+    await expect.poll(bottom).toBeCloseTo(620 - keyboardGap, 0);
     await viewport(852, 0, "resize");
     await expect.poll(bottom).toBeCloseTo(resting, 0);
     await expect.poll(() => messages.evaluate((view) => view.scrollTop)).toBe(100);
@@ -73,7 +74,7 @@ test.describe("AI chat keyboard", () => {
     });
     await input.focus();
     await viewport(480, 72, "resize");
-    await expect.poll(bottom).toBeCloseTo(552 - 8, 0);
+    await expect.poll(bottom).toBeCloseTo(552 - keyboardGap, 0);
     await expect.poll(distance).toBeLessThan(2);
   });
 });
