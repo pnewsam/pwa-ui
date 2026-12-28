@@ -28,16 +28,13 @@ async function dispatchSwipe(stack: Locator, ratio: number, options: { cancel?: 
   await stack.dispatchEvent(options.cancel ? "pointercancel" : "pointerup", { ...init, buttons: 0, clientX: endX, clientY: endY });
 }
 
-test("renders the documentation index with component and hook links", async ({ page, isMobile }) => {
-  await page.goto("/introduction");
-  await expect(page.getByRole("heading", { name: /Build mobile web apps/ })).toBeVisible();
-  if (isMobile) await page.getByRole("button", { name: "Open navigation" }).click();
-  await expect(page.getByRole("link", { name: "App layout", exact: true })).toBeVisible();
-  for (const name of ["PWAProvider", "AppShell", "BottomSheet", "ActionSheet", "NavigationBar", "TabBar", "SideMenu", "List", "KeyboardAvoidingView", "InstallPrompt", "UpdatePrompt"]) {
-    await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
-  }
-  for (const name of ["useNetworkStatus", "useScrollRestoration"]) {
-    await expect(page.getByRole("link", { name, exact: true }).first()).toBeVisible();
+test("renders the component and hook index inside the demo", async ({ page }) => {
+  await page.goto("/components");
+  await expect(page).toHaveURL(/\/#components$/);
+  const panel = page.getByRole("complementary", { name: "Components" });
+  await expect(panel.getByRole("link", { name: "App layout" })).toBeVisible();
+  for (const name of ["PWAProvider", "AppShell", "BottomSheet", "ActionSheet", "NavigationBar", "TabBar", "SideMenu", "List", "KeyboardAvoidingView", "InstallPrompt", "UpdatePrompt", "useNetworkStatus", "useScrollRestoration"]) {
+    await expect(panel.getByRole("button", { name: new RegExp("^" + name) })).toBeVisible();
   }
 });
 
@@ -97,8 +94,14 @@ for (const path of ["/", "/introduction", "/demo", "/demo/money", "/demo/social"
   test(`${path} has no automatically detectable accessibility violations`, async ({ page }) => {
     await expect(async () => {
       await page.goto(path);
-      expect(new URL(page.url()).pathname).toBe(path);
+      if (/^\/(introduction|guides|components|hooks|resources)/.test(path)) {
+        expect(new URL(page.url()).hash).toBe("#" + path.split("/").pop());
+        await expect(page.locator(".pd-panel article, .pd-panel .example-panel")).toBeVisible();
+      } else {
+        expect(new URL(page.url()).pathname).toBe(path);
+      }
     }).toPass();
+    await page.locator(".pd-panel").evaluateAll((panels) => Promise.all(panels.flatMap((panel) => panel.getAnimations().map(({ finished }) => finished))));
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map(({ id, impact, nodes }) => ({ id, impact, targets: nodes.map((node) => node.target) }))).toEqual([]);
   });
@@ -121,9 +124,8 @@ test("documents installable hook usage and source", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "useNetworkStatus", exact: true })).toBeVisible();
   await expect(page.locator("#installation").getByText("pnpm dlx shadcn@latest add https://pwaui.com/r/use-network-status.json")).toBeVisible();
 
-  await page.locator("#installation").getByRole("button", { name: "Manual", exact: true }).click();
-  await expect(page.locator("#installation").getByText("Copy and paste the hook into your project.")).toBeVisible();
-  await expect(page.locator("#installation").getByRole("button", { name: "Copy hooks/use-network-status.ts" })).toBeVisible();
+  await page.getByText("Source", { exact: true }).click();
+  await expect(page.locator(".pd-panel").getByRole("button", { name: "Copy hooks/use-network-status.ts" })).toBeVisible();
 });
 
 test("documents the priority-one install prompt composition", async ({ page }) => {
@@ -133,8 +135,8 @@ test("documents the priority-one install prompt composition", async ({ page }) =
   await page.getByRole("button", { name: "Install", exact: true }).click();
   await expect(page.getByText("Install action selected.")).toBeVisible();
 
-  const installation = page.locator("#installation");
-  await installation.getByRole("button", { name: "Manual", exact: true }).click();
+  const installation = page.locator(".pd-panel");
+  await installation.getByText("Source", { exact: true }).click();
   await installation.getByRole("button", { name: "hooks/use-install-prompt.ts", exact: true }).click();
   await expect(installation.getByRole("button", { name: "Copy hooks/use-install-prompt.ts" })).toBeVisible();
 });
@@ -428,6 +430,7 @@ test("documents the controlled stack and NavigationBar composition", async ({ pa
   await page.goto("/components/stack-navigator");
   await expect(page.getByRole("heading", { name: "StackNavigator", exact: true })).toBeVisible();
   await expect(page.locator("#installation").getByText("pnpm dlx shadcn@latest add https://pwaui.com/r/stack-navigator.json")).toBeVisible();
+  await page.getByText("Good to know", { exact: true }).click();
   await expect(page.getByText("backGesture defaults to auto", { exact: false })).toBeVisible();
 
   const preview = page.locator(".example-preview");
@@ -439,7 +442,7 @@ test("documents the controlled stack and NavigationBar composition", async ({ pa
 
   await expect(async () => {
     await page.goto("/guides/app-layout#stacked-navigation");
-    expect(new URL(page.url()).pathname).toBe("/guides/app-layout");
+    expect(new URL(page.url()).hash).toBe("#app-layout");
   }).toPass();
   await expect(page.getByRole("heading", { name: "Stacked navigation" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Edge-swipe back policy" })).toBeVisible();
@@ -449,7 +452,7 @@ test("documents the controlled stack and NavigationBar composition", async ({ pa
 test("opens and dismisses the keyboard-aware bottom sheet", async ({ page }) => {
   await page.goto("/components/bottom-sheet");
   await expect(page.getByRole("heading", { name: "BottomSheet", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Installation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Usage" })).toBeVisible();
   await expect(page.locator("#installation").getByText("pnpm dlx shadcn@latest add https://pwaui.com/r/bottom-sheet.json")).toBeVisible();
   await page.getByRole("button", { name: "Open bottom sheet" }).click();
   await expect(page.getByRole("dialog", { name: "Choose a workspace" })).toBeVisible();
@@ -479,22 +482,15 @@ test("publishes router-composable navigation source", async ({ page }) => {
   await page.goto("/components/navigation-bar");
   await expect(page.locator("#usage").getByText('render={<Link href="/settings" />}')).toBeVisible();
 
-  const installation = page.locator("#installation");
-  await installation.getByRole("button", { name: "Manual", exact: true }).click();
+  const installation = page.locator(".pd-panel");
+  await installation.getByText("Source", { exact: true }).click();
   await expect(installation.getByText('import { useRender } from "@base-ui/react/use-render";')).toBeVisible();
 });
 
 test("shows every copy-pasteable source file in a registry item", async ({ page }) => {
   await page.goto("/components/action-sheet");
-  const installation = page.locator("#installation");
-  const manualTab = installation.getByRole("button", { name: "Manual", exact: true });
-  await expect(manualTab).toBeVisible();
-  await expect(async () => {
-    await manualTab.click();
-    await expect(manualTab).toHaveAttribute("aria-pressed", "true");
-  }).toPass();
-
-  await expect(installation.getByText("Copy and paste the component into your project.")).toBeVisible();
+  const installation = page.locator(".pd-panel");
+  await installation.getByText("Source", { exact: true }).click();
   const sourceToolbar = installation.locator(".component-source-panel .code-block-toolbar");
   await expect(sourceToolbar).toHaveCount(1);
   await expect(sourceToolbar.locator(".code-block-path")).toHaveCount(0);
@@ -506,11 +502,25 @@ test("shows every copy-pasteable source file in a registry item", async ({ page 
   await expect(installation.getByRole("button", { name: "Copy components/ui/bottom-sheet.tsx" })).toBeVisible();
 });
 
-test("opens both documentation resources", async ({ page }) => {
+test("legacy resource links open the corresponding guide in the home panel", async ({ page }) => {
   await page.goto("/resources/device-qa");
-  await expect(page.getByRole("heading", { name: "Device QA", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: /Registry source/ }).last().click();
-  await expect(page).toHaveURL(/\/resources\/registry$/);
-  await expect(page.getByRole("heading", { name: "Registry source", exact: true })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Device QA" })).toBeVisible();
+  await page.getByRole("link", { name: "Registry source" }).click();
+  await expect(page).toHaveURL(/\/#registry$/);
   await expect(page.getByRole("link", { name: /Registry index/ })).toHaveAttribute("href", "/r/registry.json");
+  await expect(page.locator("iframe")).toBeAttached();
+});
+
+test("all guides fit the mobile panel and keep the same demo mounted", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#components");
+  const panel = page.locator(".pd-panel-body");
+  const phone = await page.locator("iframe").elementHandle();
+  for (const title of ["Introduction", "App layout", "Styles", "Browser support", "Platform limitations", "Accessibility", "Device QA", "Registry source", "Release status"]) {
+    await panel.locator(".pd-links").getByRole("link", { name: title, exact: true }).click();
+    await expect(page.getByRole("complementary", { name: title, exact: true })).toBeVisible();
+    await expect(panel.locator("article")).toBeVisible();
+    expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  }
+  expect(await phone.evaluate((frame) => frame.isConnected)).toBe(true);
 });

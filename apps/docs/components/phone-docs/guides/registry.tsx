@@ -1,18 +1,12 @@
 import { ArrowUpRight, Braces, PackageOpen } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata("Registry source", "Install and inspect the published PWA UI shadcn registry.", "/resources/registry");
 
 export default function RegistryResourcePage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Resources <span>/</span> Registry source</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Resource</p>
-        <h1>Registry source</h1>
-        <p>The published registry is generated from this project and served with the documentation site. Inspect the index or install individual primitives into your own codebase.</p>
+      <header className="docs-page-header">
+        <p>The published registry is generated from this project and served from pwaui.com. Inspect the index or install individual primitives into your own codebase.</p>
       </header>
 
       <section className="docs-section">
@@ -63,13 +57,8 @@ export default function RegistryResourcePage() {
 
       <section className="docs-section">
         <h2>Available items</h2>
-        <p>Every component in the sidebar is published independently, along with useNetworkStatus, useScrollRestoration, and the soft style. Other hooks install with the components that use them.</p>
+        <p>Every component in the catalog is published independently, along with useNetworkStatus, useScrollRestoration, and the soft style. Other hooks install with the components that use them.</p>
       </section>
-
-      <nav className="docs-pagination" aria-label="Documentation pagination">
-        <a href="/resources/device-qa"><small>Previous resource</small><strong>← Device QA</strong></a>
-        <span />
-      </nav>
     </article>
   );
 }

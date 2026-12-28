@@ -139,3 +139,20 @@
   .pd-phone, .pd-popup, .pd-outline, .pd-section summary svg, .pd-switch i, .pd-switch i::after { transition: none; }
   .pd-panel { animation: none; }
 }
+
+.pd-panel-body .docs-article { overflow-wrap: anywhere; }
+.pd-panel-body .docs-page-header p { font-size: 16px; line-height: 1.5; }
+.pd-panel-body .docs-section { padding-top: 26px; }
+.pd-panel-body .docs-section h2 { margin-bottom: 10px; font-size: 18px; }
+.pd-panel-body .docs-section > p { margin-bottom: 14px; }
+.pd-panel-body .docs-section .code-block { margin: 14px 0; }
+.pd-panel-body .docs-demo-callout { grid-template-columns: auto minmax(0, 1fr); }
+.pd-panel-body .docs-demo-callout > a { grid-column: 1 / -1; justify-content: center; }
+.pd-panel-body .docs-principles { grid-template-columns: 1fr; margin: 16px 0; }
+.pd-panel-body .docs-principles > div + div { border-top: 1px solid var(--docs-line); border-left: 0; }
+.pd-panel-body .example-preview { grid-template-columns: minmax(0, 1fr); min-height: 300px; padding: 16px 10px; }
+.pd-panel-body .component-source-meta { flex-direction: column; align-items: flex-start; }
+.pd-section p + .component-source-panel { margin-top: 12px; }
+.pd-panel-body pre.docs-callout { white-space: pre-wrap; }
+.pd-panel-body .docs-section p a { text-decoration: underline; text-underline-offset: 3px; }
+.pd-panel-body section + .docs-article { margin-top: 24px; }

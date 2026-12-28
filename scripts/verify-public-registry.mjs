@@ -17,8 +17,9 @@ async function fetchRequired(path, expectedType) {
 
 await Promise.all([
   fetchRequired("/", "text/html"),
-  fetchRequired("/components/app-shell", "text/html"),
-  fetchRequired("/hooks/use-scroll-restoration", "text/html"),
+  fetchRequired("/demo", "text/html"),
+  fetchRequired("/demo/money", "text/html"),
+  fetchRequired("/demo/social", "text/html"),
   fetchRequired("/robots.txt", "text/plain"),
   fetchRequired("/sitemap.xml", "application/xml"),
 ]);

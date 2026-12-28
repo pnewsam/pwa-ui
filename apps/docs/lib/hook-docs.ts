@@ -89,7 +89,3 @@ export function TabbedScreen() {
 
 export type HookDoc = (typeof hookDocs)[number];
 export type HookSlug = HookDoc["slug"];
-
-export function getHookDoc(slug: string) {
-  return hookDocs.find((hook) => hook.slug === slug);
-}

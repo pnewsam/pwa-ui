@@ -36,10 +36,11 @@ test("promotes a responsive showcase without leaking app containment into docs",
   await page.goBack();
   await expect(page.locator('[data-slot="app-shell"]')).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/\/introduction$/);
-  await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
-  await page.evaluate(() => window.scrollTo(0, 300));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/#introduction$/);
+  const panel = page.locator(".pd-panel-body");
+  await expect(panel.locator("article")).toBeVisible();
+  await panel.evaluate((element) => { element.scrollTop = 300; });
+  await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 });
 
 test("drives the native-feel showcase flow on a phone viewport", async ({ page, context }) => {

@@ -4,7 +4,7 @@ import * as React from "react";
 import { BatteryFull, BookOpen, ChevronRight, Code2, Download, LayoutGrid, Signal, Wifi } from "lucide-react";
 
 import { demoApps, getDemoAppByPath, type DemoAppId } from "@/lib/demo-apps";
-import { DocsPanel, type PanelView } from "./docs-panel";
+import { DocsPanel, guides, type PanelView } from "./docs-panel";
 import { findAppFor, findTarget, findTargetAt, getDoc, revealInDemo, type Part, type Target } from "./inspect";
 import { draw, measure, mix, type Box } from "./outline";
 
@@ -21,6 +21,7 @@ function viewFromHash(): PanelView | null {
   if (id === "components") return { kind: "list" };
   // "installation" was a section of the previous homepage.
   if (id === "install" || id === "installation") return { kind: "install" };
+  if (guides.some(({ slug }) => slug === id)) return { kind: "guide", slug: id };
   return getDoc(id) ? { kind: "doc", slug: id } : null;
 }
 
@@ -34,7 +35,7 @@ function appFromHash() {
 
 function hashFor(view: PanelView | null, app: DemoAppId) {
   if (!view) return app === demoApps[0].id ? window.location.pathname : `#${app}`;
-  return view.kind === "doc" ? `#${view.slug}` : view.kind === "list" ? "#components" : "#install";
+  return "slug" in view ? `#${view.slug}` : view.kind === "list" ? "#components" : "#install";
 }
 
 export function PhoneDocs() {
@@ -136,6 +137,16 @@ export function PhoneDocs() {
     // The floating buttons are hidden while the panel is open, so wait for them to return.
     requestAnimationFrame(() => (opener?.isConnected ? opener : frameRef.current)?.focus());
   }, [show]);
+
+  React.useEffect(() => {
+    function followHash() {
+      const next = viewFromHash();
+      if (next) navigate(next);
+      else chooseApp(appFromHash() ?? demoApps[0].id);
+    }
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, [chooseApp, navigate]);
 
   // Listen inside the phone. It is same-origin, so the demo itself needs no changes.
   React.useEffect(() => {
@@ -278,7 +289,7 @@ export function PhoneDocs() {
     <div
       className="pd-root"
       data-panel={view ? "open" : undefined}
-      onKeyDown={(event) => { if (event.key === "Escape" && view) close(); }}
+      onKeyDown={(event) => { if (event.key === "Escape" && view && !event.defaultPrevented && event.currentTarget.contains(event.target as Node)) close(); }}
     >
       {/* Named, because the app inside the phone has a header and main area of its own. */}
       <header aria-label="PWA UI" className="pd-title" ref={titleRef}>
@@ -356,8 +367,7 @@ export function PhoneDocs() {
       <nav aria-label="Use the library" className="pd-actions">
         <button onClick={() => navigate({ kind: "install" })} type="button"><Download aria-hidden="true" size={17} />Install</button>
         <button onClick={() => navigate({ kind: "list" })} type="button"><LayoutGrid aria-hidden="true" size={17} />Components</button>
-        {/* A plain link, so the written docs can be reached without JavaScript. */}
-        <a href="/introduction"><BookOpen aria-hidden="true" size={17} />Docs</a>
+        <a href="#introduction"><BookOpen aria-hidden="true" size={17} />Docs</a>
         <a href="https://github.com/pnewsam/pwa-ui"><Code2 aria-hidden="true" size={17} />GitHub</a>
       </nav>
 

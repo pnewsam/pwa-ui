@@ -65,6 +65,8 @@ test("leaving the demo removes its style from the document", async ({ page }) =>
 test("styled pages have no detectable accessibility violations", async ({ page }) => {
   for (const path of ["/test-fixtures/field-notes", "/guides/styles", "/components/list"]) {
     await page.goto(path);
+    if (!path.startsWith("/test-fixtures")) await expect(page.locator(".pd-panel article, .pd-panel .example-panel")).toBeVisible();
+    await page.locator(".pd-panel").evaluateAll((panels) => Promise.all(panels.flatMap((panel) => panel.getAnimations().map(({ finished }) => finished))));
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
   }
