@@ -335,6 +335,62 @@ export function Composer() {
     accessibility: "The component is layout-only. Preserve normal focus order and label all form controls inside it.",
   },
   {
+    slug: "menu",
+    name: "Menu",
+    summary: "Open actions above or below a trigger, with an optional mobile action sheet.",
+    description: "Place a menu next to the item it affects. The popup flips when space runs out and scrolls when neither side can fit all the actions.",
+    install: `pnpm dlx shadcn@latest add ${registryUrl}/menu.json`,
+    usage: `"use client"
+
+import { Menu } from "@/components/ui/menu"
+
+export function NoteMenu({ onArchive, onDelete }) {
+  return (
+    <Menu mobileSheet>
+      <Menu.Trigger>Note actions</Menu.Trigger>
+      <Menu.Content label="Note actions" side="top" align="end">
+        <Menu.Item onSelect={onArchive}>Archive</Menu.Item>
+        <Menu.Separator />
+        <Menu.Item variant="destructive" onSelect={onDelete}>Delete</Menu.Item>
+      </Menu.Content>
+    </Menu>
+  )
+}`,
+    anatomy: ["Menu", "Trigger", "Content", "Item", "Separator"],
+    notes: ["Content defaults to side=bottom and align=start. Use top for a dropup.", "Pass open and onOpenChange to control visibility. Items close on selection unless closeOnSelect is false.", "Place icons before the item text. Disabled items cannot be selected."],
+    platformCaveats: ["mobileSheet switches to ActionSheet below 640 CSS pixels. Omit it to keep the anchored menu on phones."],
+    accessibility: "Give Content a descriptive label. Arrow keys move through popup actions and Escape returns focus to the trigger. The mobile sheet uses dialog navigation.",
+  },
+  {
+    slug: "toast",
+    name: "Toast",
+    summary: "Brief notifications with optional actions and swipe dismissal.",
+    description: "Mount one provider around your app and call useToast from its descendants. Notifications stack above the bottom safe area.",
+    install: `pnpm dlx shadcn@latest add ${registryUrl}/toast.json`,
+    usage: `"use client"
+
+import { ToastProvider, useToast } from "@/components/ui/toast"
+
+function Notify() {
+  const toast = useToast()
+  return (
+    <button onClick={() => toast.add({
+      title: "Changes saved",
+      type: "success",
+      description: "Your draft is available offline.",
+    })}>Show notification</button>
+  )
+}
+
+export function Example() {
+  return <ToastProvider aboveTabBar><Notify /></ToastProvider>
+}`,
+    anatomy: ["ToastProvider", "useToast", "Viewport", "Title", "Description", "Action", "Close"],
+    notes: ["Use type info, success, warning or error. Pass actionProps with children and onClick for a button.", "The default limit is three. Set timeout in milliseconds or use zero for persistent messages.", "Swipe left or right to dismiss. Use close(id) or update(id, options) with the ID returned by add."],
+    platformCaveats: ["aboveTabBar reserves --pwa-tab-bar-height. Mount PWAProvider for keyboard measurements."],
+    accessibility: "Notifications are polite by default. Reserve high priority for urgent messages and keep essential actions available elsewhere.",
+  },
+  {
     slug: "install-prompt",
     name: "InstallPrompt",
     summary: "A persistent, accessible invitation to install the PWA, with a manual path where the browser offers no prompt.",

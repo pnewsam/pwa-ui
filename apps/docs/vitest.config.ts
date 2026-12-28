@@ -11,6 +11,10 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        find: "@/components/ui/action-sheet",
+        replacement: path.resolve(__dirname, "../../registry/components/action-sheet/action-sheet.tsx"),
+      },
+      {
         find: "@/components/ui/bottom-sheet",
         replacement: path.resolve(__dirname, "../../registry/components/bottom-sheet/bottom-sheet.tsx"),
       },
