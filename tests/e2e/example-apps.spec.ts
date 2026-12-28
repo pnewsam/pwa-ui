@@ -19,6 +19,64 @@ async function expectAccessible(page: Page) {
 test.describe("AI chat", () => {
   test.beforeEach(({ page }) => open(page, "/demo"));
 
+  test("chat follows the visible viewport and preserves the reader’s position", async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 852 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addStyleTag({ content: ":root { --pwa-safe-bottom: 34px; }" });
+    const input = page.getByRole("textbox", { name: "Message" });
+    const messages = page.getByTestId("chat-scroll");
+    const composer = page.locator("form").filter({ has: input });
+    const bottom = () => composer.evaluate((form) => form.getBoundingClientRect().bottom);
+    const distance = () => messages.evaluate((view) => view.scrollHeight - view.clientHeight - view.scrollTop);
+    // A real iOS keyboard can pan the visual viewport without resizing the layout.
+    async function viewport(height: number, offsetTop: number, event: "resize" | "scroll") {
+      await page.evaluate(({ height, offsetTop, event }) => {
+        const visual = window.visualViewport!;
+        Object.defineProperties(visual, {
+          height: { configurable: true, value: height },
+          offsetTop: { configurable: true, value: offsetTop },
+        });
+        visual.dispatchEvent(new Event(event));
+      }, { height, offsetTop, event });
+    }
+
+    await input.fill("Three days in Lisbon");
+    await input.press("Enter");
+    await expect.poll(distance).toBeLessThan(2);
+    const resting = await bottom();
+    await viewport(500, 0, "resize");
+    await expect.poll(bottom).toBeCloseTo(500 - 8, 0);
+    await expect.poll(distance).toBeLessThan(2);
+    await viewport(500, 94, "scroll");
+    await expect.poll(bottom).toBeCloseTo(594 - 8, 0);
+    await expect.poll(() => messages.evaluate((view) => view.getBoundingClientRect().top)).toBe(94);
+    await input.fill("one\ntwo\nthree");
+    await expect.poll(distance).toBeLessThan(2);
+    await messages.evaluate((view) => { view.scrollTop = 100; });
+    await expect.poll(distance).toBeGreaterThan(100);
+    await viewport(416, 40, "resize");
+    await expect.poll(bottom).toBeCloseTo(456 - 8, 0);
+    await expect.poll(() => messages.evaluate((view) => view.scrollTop)).toBe(100);
+    await input.blur();
+    // Focus may leave before the keyboard finishes dismissing.
+    await viewport(620, 0, "resize");
+    await expect.poll(bottom).toBeCloseTo(620 - 8, 0);
+    await viewport(852, 0, "resize");
+    await expect.poll(bottom).toBeCloseTo(resting, 0);
+    await expect.poll(() => messages.evaluate((view) => view.scrollTop)).toBe(100);
+
+    await messages.evaluate((view) => {
+      return new Promise<void>((resolve) => {
+        view.addEventListener("scroll", () => resolve(), { once: true });
+        view.scrollTop = view.scrollHeight;
+      });
+    });
+    await input.focus();
+    await viewport(480, 72, "resize");
+    await expect.poll(bottom).toBeCloseTo(552 - 8, 0);
+    await expect.poll(distance).toBeLessThan(2);
+  });
+
   test("a question gets a reply that arrives gradually and stays in view", async ({ page }) => {
     await page.getByRole("button", { name: "New chat" }).click();
     await expectAccessible(page);

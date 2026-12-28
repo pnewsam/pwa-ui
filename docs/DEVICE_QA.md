@@ -75,6 +75,8 @@ Run this checklist against a production build. Record the device, OS/browser ver
 - The focused input remains visible when the keyboard opens.
 - A pinned action/footer clears the keyboard and bottom safe area.
 - Closing the keyboard restores the layout without a jump or permanent blank space.
+- In the installed iPhone chat, open the keyboard at the end of a long conversation, type several lines, and toggle the emoji keyboard. The last message stays above the composer without a second home-indicator gap.
+- Scroll up to read an older reply. Pan, dismiss, and reopen the keyboard. The composer stays at the visible bottom and the chat keeps your reading position. Scroll back to the end and confirm new replies follow again.
 - Repeat with rotation while a field is focused.
 
 ## Installation, updates, and lifecycle

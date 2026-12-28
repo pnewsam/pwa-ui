@@ -11,6 +11,7 @@ import { BottomSheet } from "../../../../registry/components/bottom-sheet/bottom
 import { KeyboardAvoidingView } from "../../../../registry/components/keyboard-avoiding-view/keyboard-avoiding-view";
 import { NavigationBar } from "../../../../registry/components/navigation-bar/navigation-bar";
 import { SideMenu } from "../../../../registry/components/side-menu/side-menu";
+import { useVisualViewport } from "@/hooks/use-visual-viewport";
 import { demoApps } from "@/lib/demo-apps";
 import { countWords, initialChats, replyTo, suggestions, takeWords, toPlainText, type Block, type Chat, type Message } from "./chat-data";
 import { DemoFrame, OfflineNotice } from "./demo-frame";
@@ -142,6 +143,28 @@ function ChatMenu({ chats, currentId, onOpen, onNew }: { chats: Chat[]; currentI
   );
 }
 
+// Safari can pan the visible area separately from resizing it. Keep the header,
+// scroll view, and composer in that same area, including during keyboard dismissal.
+function ChatViewport({ children }: { children: React.ReactNode }) {
+  const viewport = useVisualViewport();
+  const unzoomed = viewport.supported && Math.abs(viewport.scale - 1) < 0.01;
+  const gap = unzoomed ? Math.max(0, window.innerHeight - viewport.height) : 0;
+  const style = {
+    top: Math.max(0, Math.min(viewport.offsetTop, gap)),
+    ...(!unzoomed && { height: "100%" }),
+    // The keyboard already covers the home indicator. Restore the inset as it closes.
+    "--pwa-safe-bottom": gap > 0 ? `max(0px, env(safe-area-inset-bottom, 0px) - ${gap}px)` : undefined,
+  } as React.CSSProperties;
+
+  return (
+    <DemoFrame app="chat">
+      <KeyboardAvoidingView behavior="height" className="max-h-full w-full max-sm:fixed max-sm:inset-x-0" style={style}>
+        {children}
+      </KeyboardAvoidingView>
+    </DemoFrame>
+  );
+}
+
 export function ChatApp() {
   const [chats, setChats] = React.useState(initialChats);
   const [currentId, setCurrentId] = React.useState(initialChats[0].id);
@@ -153,6 +176,7 @@ export function ChatApp() {
   const scrollRef = React.useRef<HTMLElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
   const followRef = React.useRef(false);
+  const lastTopRef = React.useRef(0);
   const chat = chats.find(({ id }) => id === currentId) ?? chats[0];
   const arrivingId = arriving?.id;
 
@@ -165,11 +189,29 @@ export function ChatApp() {
     return () => clearInterval(timer);
   }, [arrivingId]);
 
+  function followEnd(view: HTMLElement) {
+    if (!followRef.current) return;
+    view.scrollTop = view.scrollHeight;
+    lastTopRef.current = view.scrollTop;
+  }
+
   // Follow the reply down, unless the reader has scrolled away from the end.
   React.useLayoutEffect(() => {
     const view = scrollRef.current;
-    if (view && followRef.current) view.scrollTop = view.scrollHeight;
+    if (view) followEnd(view);
   }, [arriving, chat.messages.length]);
+
+  // The visible height also changes when the composer grows or the keyboard moves.
+  React.useLayoutEffect(() => {
+    const view = scrollRef.current;
+    if (!view) return;
+    const observer = new ResizeObserver(() => {
+      if (view.scrollHeight <= view.clientHeight) followRef.current = true;
+      followEnd(view);
+    });
+    observer.observe(view);
+    return () => observer.disconnect();
+  }, []);
 
   const newId = () => `message-${nextIdRef.current++}`;
 
@@ -211,6 +253,7 @@ export function ChatApp() {
   function open(id: string) {
     setArriving(null);
     followRef.current = false;
+    lastTopRef.current = 0;
     setCurrentId(id);
     scrollRef.current?.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -225,7 +268,7 @@ export function ChatApp() {
   }
 
   return (
-    <DemoFrame app="chat">
+    <ChatViewport>
       <SideMenu>
         <AppShell className="h-full">
           <AppShell.Header>
@@ -240,7 +283,10 @@ export function ChatApp() {
             data-testid="chat-scroll"
             onScroll={(event) => {
               const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
-              followRef.current = scrollHeight - scrollTop - clientHeight < 48;
+              // A resize can increase the distance to the end without the reader moving.
+              if (scrollHeight - scrollTop - clientHeight < 48) followRef.current = true;
+              else if (scrollTop < lastTopRef.current) followRef.current = false;
+              lastTopRef.current = scrollTop;
             }}
             ref={scrollRef}
           >
@@ -281,7 +327,7 @@ export function ChatApp() {
             <p className="sr-only" role="status">{arriving ? "Writing a reply" : ""}</p>
           </AppShell.Main>
           <AppShell.Footer>
-            <KeyboardAvoidingView data-chrome="overlay">
+            <div data-chrome="overlay">
               <form className="mx-3 mb-2 flex items-end gap-1 rounded-[1.625rem] border border-border bg-background p-1 pl-4 shadow-lg focus-within:border-foreground/30" onSubmit={(event) => { event.preventDefault(); send(draft); }}>
                 <textarea
                   aria-label="Message"
@@ -303,11 +349,11 @@ export function ChatApp() {
                   <button aria-label="Send" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-default disabled:bg-muted disabled:text-muted-foreground" disabled={!draft.trim()} key="send" type="submit"><ArrowUp aria-hidden="true" className="size-5" /></button>
                 )}
               </form>
-            </KeyboardAvoidingView>
+            </div>
           </AppShell.Footer>
         </AppShell>
         <ChatMenu chats={chats} currentId={chat.id} onNew={startChat} onOpen={open} />
       </SideMenu>
-    </DemoFrame>
+    </ChatViewport>
   );
 }
