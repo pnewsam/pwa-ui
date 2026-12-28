@@ -17,7 +17,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        # WebKit takes longer per test, so split it across two runners.
+        include:
+          - browser: chromium
+            shard: 1/1
+          - browser: webkit
+            shard: 1/2
+          - browser: webkit
+            shard: 2/2
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,20 +38,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Check source and registry
-        if: matrix.shard == 1
+        if: matrix.browser == 'chromium'
         run: |
           pnpm lint
           pnpm typecheck
           pnpm test
           pnpm registry:validate
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       # The production suite includes the manifest and service worker checks.
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: pnpm test:e2e --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
         env:
           PWA_UI_E2E_PRODUCTION: "1"
       - run: pnpm --filter @pwa-ui/docs build:sites
-        if: matrix.shard == 2
+        if: matrix.shard == '1/2'
 
   # Keep the required branch protection check stable across all shards.
   validate:
