@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "title": "Toast",
+  "description": "Stackable swipe-to-dismiss notifications with actions and safe-area spacing.",
+  "dependencies": [
+    "@base-ui/react"
+  ],
+  "registryDependencies": [
+    "utils",
+    "https://pwaui.com/r/pwa-base.json"
+  ],
+  "files": [
+    {
+      "path": "registry/components/toast/toast.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { Toast as BaseToast } from \"@base-ui/react/toast\";\nimport { cn } from \"@/lib/utils\";\n\nconst tones = {\n  success: [\"✓\", \"bg-emerald-100 text-emerald-800\"],\n  error: [\"×\", \"bg-red-100 text-red-800\"],\n  warning: [\"!\", \"bg-amber-100 text-amber-900\"],\n  info: [\"i\", \"bg-blue-100 text-blue-800\"],\n} as const;\n\nexport type ToastVariant = keyof typeof tones;\nexport const useToast = BaseToast.useToastManager;\n\nexport type ToastProviderProps = BaseToast.Provider.Props & {\n  aboveTabBar?: boolean;\n  viewportClassName?: string;\n};\n\nexport function ToastProvider({ children, aboveTabBar, viewportClassName, limit = 3, ...props }: ToastProviderProps) {\n  return (\n    <BaseToast.Provider limit={limit} {...props}>\n      {children}\n      <ToastViewport aboveTabBar={aboveTabBar} viewportClassName={viewportClassName} />\n    </BaseToast.Provider>\n  );\n}\n\nfunction ToastViewport({ aboveTabBar, viewportClassName }: Pick<ToastProviderProps, \"aboveTabBar\" | \"viewportClassName\">) {\n  const { toasts, close } = useToast();\n  return (\n    <BaseToast.Portal>\n      <BaseToast.Viewport\n        data-slot=\"toast-viewport\"\n        className={cn(\n          \"pointer-events-none fixed inset-x-0 z-[60] mx-auto flex max-h-[70dvh] max-w-md flex-col-reverse gap-2 px-4 outline-none\",\n          \"bottom-[calc(1rem+var(--pwa-safe-bottom,env(safe-area-inset-bottom,0px))+var(--pwa-keyboard-height,0px))]\",\n          aboveTabBar && \"mb-[var(--pwa-tab-bar-height,4rem)]\",\n          viewportClassName,\n        )}\n      >\n        {toasts.map((toast) => {\n          const variant = toast.type && Object.hasOwn(tones, toast.type) ? toast.type as ToastVariant : \"info\";\n          const [symbol, color] = tones[variant];\n          return (\n            <BaseToast.Root\n              key={toast.id}\n              toast={toast}\n              data-slot=\"toast\"\n              swipeDirection={[\"left\", \"right\"]}\n              className=\"pointer-events-auto flex shrink-0 touch-pan-y items-center gap-2 rounded-[var(--pwa-surface-radius,1rem)] border border-border/70 bg-background py-2 pr-1 pl-4 text-foreground shadow-lg transition-opacity data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[limited]:hidden motion-reduce:transition-none\"\n              style={{ transform: \"translateX(var(--toast-swipe-movement-x, 0px))\" }}\n            >\n              <span aria-hidden className={cn(\"grid size-6 shrink-0 place-items-center rounded-full text-sm font-bold\", color)}>{symbol}</span>\n              <BaseToast.Content className=\"min-w-0 flex-1 text-sm wrap-anywhere\">\n                <BaseToast.Title className=\"font-semibold\"><span className=\"sr-only\">{variant}: </span>{toast.title}</BaseToast.Title>\n                <BaseToast.Description className=\"text-muted-foreground\" />\n              </BaseToast.Content>\n              <BaseToast.Action onClick={() => close(toast.id)} className=\"min-h-11 cursor-pointer px-2 text-sm font-semibold text-primary\" />\n              <BaseToast.Close aria-label=\"Dismiss notification\" className=\"size-11 shrink-0 cursor-pointer rounded-full text-xl text-muted-foreground hover:bg-accent\">×</BaseToast.Close>\n            </BaseToast.Root>\n          );\n        })}\n      </BaseToast.Viewport>\n    </BaseToast.Portal>\n  );\n}\n\nexport const Toast = { Provider: ToastProvider, useToast };\n",
+      "type": "registry:component",
+      "target": "components/ui/toast.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

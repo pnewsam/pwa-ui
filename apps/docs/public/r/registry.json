@@ -300,6 +300,56 @@
       "type": "registry:component"
     },
     {
+      "name": "menu",
+      "title": "Menu",
+      "description": "Anchored dropdown or dropup actions with an optional mobile action sheet.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://pwaui.com/r/pwa-base.json"
+      ],
+      "files": [
+        {
+          "path": "registry/components/menu/menu.tsx",
+          "type": "registry:component",
+          "target": "components/ui/menu.tsx"
+        },
+        {
+          "path": "registry/components/action-sheet/action-sheet.tsx",
+          "type": "registry:component",
+          "target": "components/ui/action-sheet.tsx"
+        },
+        {
+          "path": "registry/components/bottom-sheet/bottom-sheet.tsx",
+          "type": "registry:component",
+          "target": "components/ui/bottom-sheet.tsx"
+        }
+      ],
+      "type": "registry:component"
+    },
+    {
+      "name": "toast",
+      "title": "Toast",
+      "description": "Stackable swipe-to-dismiss notifications with actions and safe-area spacing.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://pwaui.com/r/pwa-base.json"
+      ],
+      "files": [
+        {
+          "path": "registry/components/toast/toast.tsx",
+          "type": "registry:component",
+          "target": "components/ui/toast.tsx"
+        }
+      ],
+      "type": "registry:component"
+    },
+    {
       "name": "install-prompt",
       "title": "Install Prompt",
       "description": "An accessible, persistent invitation to install a supported PWA.",

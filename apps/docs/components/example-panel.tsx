@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
+import { Menu as ActionMenu } from "../../../registry/components/menu/menu";
+import { ToastProvider, useToast } from "../../../registry/components/toast/toast";
 import { ActionSheet } from "../../../registry/components/action-sheet/action-sheet";
 import { AppShell } from "../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../registry/components/bottom-sheet/bottom-sheet";
@@ -179,6 +181,45 @@ function BottomSheetDemo() {
         </BottomSheet.Content>
       </BottomSheet>
       <p className="demo-caption">Opens as a touch-first drawer with focus management and swipe dismissal.</p>
+    </div>
+  );
+}
+
+function MenuDemo() {
+  const [selection, setSelection] = React.useState("Choose a project action.");
+  return (
+    <div className="demo-center">
+      <div className="flex flex-wrap justify-center gap-2">
+        {(["Dropdown", "Dropup", "Adaptive"] as const).map((name) => (
+          <ActionMenu key={name} mobileSheet={name === "Adaptive"}>
+            <ActionMenu.Trigger className="demo-button">{name}</ActionMenu.Trigger>
+            <ActionMenu.Content label="Project actions" side={name === "Dropup" ? "top" : "bottom"}>
+              <ActionMenu.Item onSelect={() => setSelection("Share selected")}><Share2 /> Share</ActionMenu.Item>
+              <ActionMenu.Item onSelect={() => setSelection("Download selected")}><Download /> Download</ActionMenu.Item>
+              <ActionMenu.Separator />
+              <ActionMenu.Item variant="destructive" onSelect={() => setSelection("Delete selected")}><Trash2 /> Delete</ActionMenu.Item>
+            </ActionMenu.Content>
+          </ActionMenu>
+        ))}
+      </div>
+      <p className="demo-caption" role="status">{selection}</p>
+    </div>
+  );
+}
+
+function ToastDemo() {
+  const { add } = useToast();
+  return (
+    <div className="demo-center">
+      <div className="flex flex-wrap justify-center gap-2">
+        <button className="demo-button" onClick={() => add({ type: "success", title: "Note archived", actionProps: {
+          children: "Undo", onClick: () => add({ title: "Note restored", type: "info" }),
+        } })}>Success</button>
+        <button className="demo-button" onClick={() => add({ type: "info", title: "Syncing notes" })}>Info</button>
+        <button className="demo-button" onClick={() => add({ type: "warning", title: "Low storage", description: "Free up space to save more notes." })}>Warning</button>
+        <button className="demo-button" onClick={() => add({ type: "error", title: "Sync failed", description: "Your edits are saved on this device." })}>Error</button>
+      </div>
+      <p className="demo-caption">Try several notifications, then swipe one away.</p>
     </div>
   );
 }
@@ -369,6 +410,8 @@ function ComponentDemo({ slug }: { slug: ComponentSlug }) {
     case "list": return <ListDemo />;
     case "side-menu": return <SideMenuDemo />;
     case "bottom-sheet": return <BottomSheetDemo />;
+    case "menu": return <MenuDemo />;
+    case "toast": return <ToastProvider><ToastDemo /></ToastProvider>;
     case "action-sheet": return <ActionSheetDemo />;
     case "navigation-bar": return <NavigationBarDemo />;
     case "tab-bar": return <TabBarDemo />;

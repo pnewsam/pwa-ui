@@ -45,6 +45,8 @@ pnpm dlx shadcn@latest add pnewsam/pwa-ui/app-shell#v0.1.0-beta.1
 - `PWAProvider` — shared viewport and keyboard layout variables.
 - `AppShell` — application chrome around independently scrolling content.
 - `BottomSheet` — swipeable, keyboard-aware Base UI Drawer composition.
+- `Menu` — anchored actions with automatic placement and an optional mobile action sheet.
+- `Toast` — stackable, swipeable notifications with optional actions.
 - `ActionSheet` — grouped touch actions with destructive and cancel treatments.
 - `List` — touch-sized rows with icons, descriptions, and trailing content.
 - `SideMenu` — full-height navigation that slides in over the app.
