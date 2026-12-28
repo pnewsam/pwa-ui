@@ -1,13 +1,4 @@
-/* eslint-disable @next/next/no-html-link-for-pages -- Hosted vinext navigation requires native document requests. */
-
 import { CodeBlock } from "@/components/code-block";
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata(
-  "Styles",
-  "Restyle every PWA UI component at once with a style, and adjust single components with props.",
-  "/guides/styles",
-);
 
 const customExample = `:root {
   --pwa-surface-radius: 1.25rem;
@@ -33,10 +24,7 @@ const tokens = [
 export default function StylesGuidePage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Guides <span>/</span> Styles</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Guide</p>
-        <h1>Styles</h1>
+      <header className="docs-page-header">
         <p>A style sets the shape, type size, and depth of every component at once. Your shadcn theme still owns color.</p>
       </header>
 
@@ -71,11 +59,6 @@ export default function StylesGuidePage() {
         </div>
         <p>The full list is in <code>styles/pwa-soft.css</code>.</p>
       </section>
-
-      <nav className="docs-pagination" aria-label="Documentation pagination">
-        <a href="/guides/app-layout"><small>Previous</small><strong>← App layout</strong></a>
-        <a href="/components/pwa-provider"><small>Next</small><strong>PWAProvider →</strong></a>
-      </nav>
     </article>
   );
 }

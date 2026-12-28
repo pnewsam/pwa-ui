@@ -196,8 +196,8 @@ test.describe("desktop", () => {
   });
 
   test("the back button leaves the page rather than going back through apps", async ({ page }) => {
-    await page.goto("/introduction");
-    await page.getByRole("link", { name: /PWA UI.*home/ }).click();
+    await page.goto("/demo");
+    await page.goto("/");
     const app = page.frameLocator(phone);
     await expect(app.getByRole("textbox", { name: "Message" })).toBeVisible();
     await expect(async () => {
@@ -205,7 +205,7 @@ test.describe("desktop", () => {
       await expect(app.getByTestId("balance")).toBeVisible({ timeout: 2000 });
     }).toPass();
     await page.goBack();
-    await expect(page).toHaveURL(/\/introduction$/);
+    await expect(page).toHaveURL(/\/demo$/);
   });
 
   test("a component opens the app that shows it", async ({ page }) => {
@@ -235,9 +235,12 @@ test.describe("desktop", () => {
 
   test("the written docs are one click away", async ({ page }) => {
     await page.getByRole("link", { name: "Docs", exact: true }).click();
-    await expect(page).toHaveURL(/\/introduction$/);
-    await expect(page.getByRole("heading", { name: /Build mobile web apps/ })).toBeVisible();
-    await page.getByRole("link", { name: /PWA UI.*home/ }).click();
+    await expect(page).toHaveURL(/#introduction$/);
+    await expect(page.getByRole("heading", { name: "Introduction" })).toBeVisible();
+    await page.getByRole("link", { name: "Styles", exact: true }).click();
+    await expect(page.getByRole("complementary", { name: "Styles" })).toBeVisible();
+    await page.getByRole("button", { name: "Close panel" }).click();
+    await expect(page).toHaveURL(/#money$/);
     await expect(page.locator(phone)).toBeVisible();
   });
 

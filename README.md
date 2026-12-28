@@ -2,7 +2,7 @@
 
 Source-owned React components for mobile-first PWAs and app-like web applications.
 
-[Documentation](https://pwaui.com) · [Components](https://pwaui.com/components/app-shell) · [Issues](https://github.com/pnewsam/pwa-ui/issues) · [Releases](https://github.com/pnewsam/pwa-ui/releases)
+[Documentation](https://pwaui.com) · [Components](https://pwaui.com/#components) · [Issues](https://github.com/pnewsam/pwa-ui/issues) · [Releases](https://github.com/pnewsam/pwa-ui/releases)
 
 PWA UI follows the shadcn distribution model: install the source into an application, then own and adapt it there. Base UI supplies accessible behavior where a mature primitive already exists; PWA UI adds safe areas, dynamic viewports, mobile navigation chrome, software-keyboard behavior, installation, updates, and offline feedback.
 
@@ -32,7 +32,7 @@ Import the generated base stylesheet once from your global application entry:
 import "@/styles/pwa.css"
 ```
 
-Mount `PWAProvider` once near the application root. For a full-screen app shell, opt into document containment with `data-pwa-app-root` on `html` and `data-pwa-app-mount` on the element containing the shell. See the [app layout guide](https://pwaui.com/guides/app-layout) for the complete composition. Direct registry URLs such as `https://pwaui.com/r/app-shell.json` remain supported.
+Mount `PWAProvider` once near the application root. For a full-screen app shell, opt into document containment with `data-pwa-app-root` on `html` and `data-pwa-app-mount` on the element containing the shell. See the [app layout guide](https://pwaui.com/#app-layout) for the complete composition. Direct registry URLs such as `https://pwaui.com/r/app-shell.json` remain supported.
 
 Because this repository is also a shadcn source registry, you can install directly from GitHub. Pin the release tag when you need reproducible source:
 
@@ -59,7 +59,7 @@ Two hooks are published on their own: `useNetworkStatus` and `useScrollRestorati
 
 ## Styles
 
-A style changes the shape, type size, and depth of every component at once. Classic is the default. Install `@pwa-ui/style-soft`, import `styles/pwa-soft.css` after `styles/pwa.css`, and set `data-pwa-style="soft"` on `<html>` for larger type, plain rows, and inset sheets. See the [styles guide](https://pwaui.com/guides/styles).
+A style changes the shape, type size, and depth of every component at once. Classic is the default. Install `@pwa-ui/style-soft`, import `styles/pwa-soft.css` after `styles/pwa.css`, and set `data-pwa-style="soft"` on `<html>` for larger type, plain rows, and inset sheets. See the [styles guide](https://pwaui.com/#styles).
 
 ## Develop
 

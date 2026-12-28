@@ -1,7 +1,3 @@
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata("Browser support", "The PWA UI beta browser policy, feature degradations, and current device-verification status.", "/resources/browser-support");
-
 const rows = [
   ["Core layout and navigation", "Targeted", "Targeted", "Targeted", "Targeted"],
   ["BottomSheet and dialogs", "Targeted", "Targeted", "Targeted", "Targeted"],
@@ -13,10 +9,7 @@ const rows = [
 export default function BrowserSupportPage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Resources <span>/</span> Browser support</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Resource</p>
-        <h1>Browser support</h1>
+      <header className="docs-page-header">
         <p>PWA UI targets current stable Chromium, Safari, and Firefox releases. Platform-specific capabilities degrade honestly when a browser does not expose them.</p>
       </header>
 
@@ -26,7 +19,7 @@ export default function BrowserSupportPage() {
         <div className="docs-table-wrap" tabIndex={0} aria-label="Browser support matrix; scroll horizontally to see every browser">
           <table className="docs-table">
             <thead><tr><th>Capability</th><th>Desktop Chromium</th><th>Android Chrome</th><th>iOS Safari</th><th>Firefox</th></tr></thead>
-            <tbody>{rows.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell}>{cell}</td>)}</tr>)}</tbody>
+            <tbody>{rows.map((row) => <tr key={row[0]}>{row.map((cell, column) => <td key={column}>{cell}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </section>

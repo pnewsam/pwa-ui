@@ -1,11 +1,4 @@
 import { CodeBlock } from "@/components/code-block";
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata(
-  "App layout",
-  "Compose PWAProvider, AppShell, StackNavigator, NavigationBar, and TabBar into a predictable full-screen application frame.",
-  "/guides/app-layout",
-);
 
 const composition = `PWAProvider
 └── Application root containment
@@ -133,10 +126,7 @@ const responsibilities = [
 export default function AppLayoutGuidePage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Guides <span>/</span> App layout</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Guide</p>
-        <h1>App layout</h1>
+      <header className="docs-page-header">
         <p>Build a full-screen application frame with persistent navigation, one predictable scroll region, and safe-area behavior that is applied exactly once.</p>
       </header>
 
@@ -157,7 +147,7 @@ export default function AppLayoutGuidePage() {
         <div className="docs-table-wrap" tabIndex={0} aria-label="App layout component responsibilities; scroll horizontally to see every column">
           <table className="docs-table">
             <thead><tr><th>Layer</th><th>Owns</th><th>Does not own</th></tr></thead>
-            <tbody>{responsibilities.map((row) => <tr key={row[0]}>{row.map((cell) => <td key={cell}>{cell}</td>)}</tr>)}</tbody>
+            <tbody>{responsibilities.map((row) => <tr key={row[0]}>{row.map((cell, column) => <td key={column}>{cell}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </section>
@@ -241,11 +231,6 @@ export default function AppLayoutGuidePage() {
           <li>Using <code>100vh</code> wrappers outside the shell that can exceed the usable mobile visual viewport.</li>
         </ul>
       </section>
-
-      <nav className="docs-pagination" aria-label="Documentation pagination">
-        <a href="/introduction"><small>Previous</small><strong>← Introduction</strong></a>
-        <a href="/guides/styles"><small>Next</small><strong>Styles →</strong></a>
-      </nav>
     </article>
   );
 }

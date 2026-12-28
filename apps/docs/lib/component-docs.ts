@@ -460,7 +460,3 @@ export function AppUpdatePrompt() {
 
 export type ComponentDoc = (typeof componentDocs)[number];
 export type ComponentSlug = ComponentDoc["slug"];
-
-export function getComponentDoc(slug: string) {
-  return componentDocs.find((component) => component.slug === slug);
-}

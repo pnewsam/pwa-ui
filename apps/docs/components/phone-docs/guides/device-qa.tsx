@@ -1,13 +1,9 @@
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata("Device QA", "A practical device and browser checklist for validating PWA UI components.", "/resources/device-qa");
-
 const sections = [
   {
     title: "Required surfaces",
     items: [
       "Recent Face ID iPhone in Safari.",
-      "The same iPhone with the docs app installed to the Home Screen.",
+      "The same iPhone with PWA UI installed to the Home Screen.",
       "Android Chrome on a current device or emulator.",
       "The same Android surface with the PWA installed.",
       "Desktop Chrome, Safari, and Firefox at a narrow viewport.",
@@ -71,10 +67,7 @@ const sections = [
 export default function DeviceQaPage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Resources <span>/</span> Device QA</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Resource</p>
-        <h1>Device QA</h1>
+      <header className="docs-page-header">
         <p>Run this checklist against a production build and record the device, OS and browser version, display mode, date, tester, and any linked issue.</p>
       </header>
 
@@ -86,11 +79,6 @@ export default function DeviceQaPage() {
           </section>
         ))}
       </div>
-
-      <nav className="docs-pagination" aria-label="Documentation pagination">
-        <span />
-        <a href="/resources/registry"><small>Next resource</small><strong>Registry source →</strong></a>
-      </nav>
     </article>
   );
 }

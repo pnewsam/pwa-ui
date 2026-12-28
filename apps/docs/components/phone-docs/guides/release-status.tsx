@@ -1,14 +1,7 @@
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata("Release status", "Current PWA UI maturity, validation status, known limits, and stability policy.", "/resources/release-status");
-
 export default function ReleaseStatusPage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Resources <span>/</span> Release status</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Resource</p>
-        <h1>Release status</h1>
+      <header className="docs-page-header">
         <p><span className="docs-status">v0.1 public beta</span></p>
         <p>PWA UI is publicly available for evaluation and early use. Beta APIs may still change in response to field testing; the project does not yet make a stable compatibility guarantee.</p>
       </header>

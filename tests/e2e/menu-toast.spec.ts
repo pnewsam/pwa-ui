@@ -2,6 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("menu supports both placements, keyboard selection and focus restoration", async ({ page }) => {
   await page.goto("/components/menu");
+  // The linked demo opens its own menu and takes focus while the panel slides in.
+  await expect(page.frameLocator("iframe").locator('[data-slot="menu-content"]')).toBeVisible();
+  await page.locator(".pd-panel").evaluate((panel) => Promise.all(panel.getAnimations().map(({ finished }) => finished)));
   const trigger = page.getByRole("button", { name: "Dropdown", exact: true });
   await trigger.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   await trigger.press("ArrowDown");

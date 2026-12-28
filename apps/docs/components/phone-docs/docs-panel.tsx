@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import * as React from "react";
 import { ArrowLeft, Check, ChevronRight, Copy, X } from "lucide-react";
 
@@ -9,15 +10,33 @@ import { componentDocs } from "@/lib/component-docs";
 import { hookDocs } from "@/lib/hook-docs";
 import { getDoc, isInDemo, type Doc } from "./inspect";
 
-export type PanelView = { kind: "list" } | { kind: "install" } | { kind: "doc"; slug: string };
+const ExamplePanel = dynamic(() => import("@/components/example-panel").then((module) => module.ExamplePanel));
+const HookExamplePanel = dynamic(() => import("@/components/hook-example-panel").then((module) => module.HookExamplePanel));
 
-const guides = [
-  { href: "/introduction", title: "Introduction" },
-  { href: "/guides/app-layout", title: "App layout" },
-  { href: "/guides/styles", title: "Styles" },
-  { href: "/resources/browser-support", title: "Browser support" },
-  { href: "/resources/accessibility", title: "Accessibility" },
-];
+export const guides = [
+  { slug: "introduction", title: "Introduction", Article: dynamic(() => import("./guides/introduction")) },
+  { slug: "app-layout", title: "App layout", Article: dynamic(() => import("./guides/app-layout")) },
+  { slug: "styles", title: "Styles", Article: dynamic(() => import("./guides/styles")) },
+  { slug: "browser-support", title: "Browser support", Article: dynamic(() => import("./guides/browser-support")) },
+  { slug: "platform-limitations", title: "Platform limitations", Article: dynamic(() => import("./guides/platform-limitations")) },
+  { slug: "accessibility", title: "Accessibility", Article: dynamic(() => import("./guides/accessibility")) },
+  { slug: "device-qa", title: "Device QA", Article: dynamic(() => import("./guides/device-qa")) },
+  { slug: "registry", title: "Registry source", Article: dynamic(() => import("./guides/registry")) },
+  { slug: "release-status", title: "Release status", Article: dynamic(() => import("./guides/release-status")) },
+] as const;
+
+export type PanelView = { kind: "list" } | { kind: "install" } | { kind: "doc"; slug: string } | { kind: "guide"; slug: string };
+
+function GuideLinks() {
+  return (
+    <section>
+      <h3>Guides and resources</h3>
+      <ul className="pd-links">
+        {guides.map(({ slug, title }) => <li key={slug}><a href={`#${slug}`}>{title}</a></li>)}
+      </ul>
+    </section>
+  );
+}
 
 function withCode(text: string) {
   return text.split(/`([^`]+)`/).map((part, index) => index % 2 === 1 ? <code key={index}>{part}</code> : part);
@@ -53,10 +72,7 @@ function ListView({ onOpen }: { onOpen: (slug: string) => void }) {
         <h3>Hooks</h3>
         <DocRows docs={hookDocs} onOpen={onOpen} />
       </section>
-      <section>
-        <h3>Guides</h3>
-        <ul className="pd-links">{guides.map(({ href, title }) => <li key={href}><a href={href}>{title}</a></li>)}</ul>
-      </section>
+      <GuideLinks />
     </>
   );
 }
@@ -121,9 +137,12 @@ function DocView({ doc }: { doc: Doc }) {
   return (
     <>
       <p className="pd-lead">{doc.description}</p>
-      <InstallCommand command={doc.install} />
+      <div id="installation"><InstallCommand command={doc.install} /></div>
       <h3>Usage</h3>
-      <CodeBlock code={doc.usage} language="tsx" />
+      <div id="usage"><CodeBlock code={doc.usage} language="tsx" /></div>
+      <div id="preview">
+        {isHook ? <HookExamplePanel slug={doc.slug} code={doc.usage} /> : <ExamplePanel slug={doc.slug} code={doc.usage} />}
+      </div>
       {isHook ? (
         <>
           <h3>Returns</h3>
@@ -131,12 +150,25 @@ function DocView({ doc }: { doc: Doc }) {
         </>
       ) : null}
       <div className="pd-sections">
+        {!isHook ? (
+          <Section title="Anatomy">
+            <div className="docs-anatomy">{doc.anatomy.map((part) => <code key={part}>{part}</code>)}</div>
+            <a className="pd-full-link" href="#app-layout">See how components fit together</a>
+          </Section>
+        ) : null}
+        {"support" in doc ? (
+          <Section title="Transition support">
+            <dl>{doc.support.map((row) => <div key={row.platform}><dt>{row.platform} · {row.availability}</dt><dd>{row.notes}</dd></div>)}</dl>
+          </Section>
+        ) : null}
         <Section title="Good to know"><ul className="pd-notes">{doc.notes.map((note) => <li key={note}>{withCode(note)}</li>)}</ul></Section>
         {"platformCaveats" in doc ? <Section title="Platform limitations"><ul className="pd-notes">{doc.platformCaveats.map((caveat) => <li key={caveat}>{withCode(caveat)}</li>)}</ul></Section> : null}
         {"accessibility" in doc ? <Section title="Accessibility"><p>{withCode(doc.accessibility)}</p></Section> : null}
-        <Section title="Source"><ComponentSource slug={doc.slug} /></Section>
+        <Section title="Source">
+          <p>Copy each file to the path shown, including any supporting files.</p>
+          <ComponentSource slug={doc.slug} />
+        </Section>
       </div>
-      <a className="pd-full-link" href={`/${isHook ? "hooks" : "components"}/${doc.slug}`}>Open the full page</a>
     </>
   );
 }
@@ -149,7 +181,8 @@ export function DocsPanel({ view, onNavigate, onClose }: {
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const bodyRef = React.useRef<HTMLDivElement>(null);
   const doc = view.kind === "doc" ? getDoc(view.slug) : undefined;
-  const viewKey = view.kind === "doc" ? view.slug : view.kind;
+  const guide = view.kind === "guide" ? guides.find(({ slug }) => slug === view.slug) : undefined;
+  const viewKey = "slug" in view ? view.slug : view.kind;
 
   React.useEffect(() => {
     bodyRef.current?.scrollTo(0, 0);
@@ -159,13 +192,16 @@ export function DocsPanel({ view, onNavigate, onClose }: {
   return (
     <aside aria-labelledby="pd-panel-title" className="pd-panel">
       <header>
-        {view.kind === "doc" ? <button aria-label="All components" className="pd-icon-button" onClick={() => onNavigate({ kind: "list" })} type="button"><ArrowLeft aria-hidden="true" size={18} /></button> : null}
-        <h2 id="pd-panel-title" ref={headingRef} tabIndex={-1}>{doc?.name ?? (view.kind === "install" ? "Install" : "Components")}</h2>
+        {"slug" in view ? <button aria-label="All components" className="pd-icon-button" onClick={() => onNavigate({ kind: "list" })} type="button"><ArrowLeft aria-hidden="true" size={18} /></button> : null}
+        <h2 id="pd-panel-title" ref={headingRef} tabIndex={-1}>{guide?.title ?? doc?.name ?? (view.kind === "install" ? "Install" : "Components")}</h2>
         <button aria-label="Close panel" className="pd-icon-button" onClick={onClose} type="button"><X aria-hidden="true" size={18} /></button>
       </header>
       <div className="pd-panel-body" ref={bodyRef}>
         {view.kind === "list" ? <ListView onOpen={(slug) => onNavigate({ kind: "doc", slug })} /> : null}
         {view.kind === "install" ? <InstallView /> : null}
+        {guide?.slug === "introduction" ? <GuideLinks /> : null}
+        {guide ? <guide.Article /> : null}
+        {guide && guide.slug !== "introduction" ? <GuideLinks /> : null}
         {doc ? <DocView doc={doc} key={doc.slug} /> : null}
       </div>
     </aside>

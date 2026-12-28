@@ -57,14 +57,14 @@ function AppShellDemo() {
             <NavigationBar.Trailing><NavigationBar.Action aria-label="Notifications"><Bell size={17} /></NavigationBar.Action></NavigationBar.Trailing>
           </NavigationBar>
         </AppShell.Header>
-        <AppShell.Main className="demo-feed">
+        <div className="demo-feed min-h-0 flex-1 overflow-y-auto" data-pwa-scroll-view="" role="region" aria-label="Example feed" tabIndex={0}>
           <p className="demo-overline">Friday, August 15</p>
           <h3>Good morning.</h3>
           <div className="demo-card demo-card-dark"><small>Next up</small><strong>Plan the product review</strong><span>10:30 AM · Studio</span></div>
           <div className="demo-card"><small>Later</small><strong>Check release notes</strong><span>2 items remaining</span></div>
-        </AppShell.Main>
+        </div>
         <AppShell.Footer>
-          <TabBar>
+          <TabBar aria-label="Example tabs">
             <TabBar.Item icon={<Home size={19} />} label="Home" active />
             <TabBar.Item icon={<Search size={19} />} label="Search" />
             <TabBar.Item icon={<User size={19} />} label="Profile" />
@@ -258,7 +258,7 @@ function NavigationBarDemo() {
             <NavigationBar.Trailing><NavigationBar.Action className="px-4">Done</NavigationBar.Action></NavigationBar.Trailing>
           </NavigationBar>
         </AppShell.Header>
-        {/* A plain scroll view: the docs page already owns the main landmark. */}
+        {/* A plain scroll view: the phone already owns the main landmark. */}
         <div aria-label="Example content" className="min-h-0 flex-1 overflow-y-auto" data-pwa-scroll-view="" role="region" tabIndex={0}>
           <div className="tab-demo-feed">
             {Array.from({ length: 9 }, (_, index) => <span key={index}>Setting {index + 1}</span>)}
@@ -330,7 +330,7 @@ function TabBarDemo() {
   return (
     <DemoPhone className="demo-phone-tall">
       <AppShell className="demo-app-shell">
-        {/* A plain scroll view: the docs page already owns the main landmark. */}
+        {/* A plain scroll view: the phone already owns the main landmark. */}
         <div aria-label="Example content" className="min-h-0 flex-1 overflow-y-auto" data-pwa-scroll-view="" role="region" tabIndex={0}>
           <div className="tab-demo-feed">
             <strong>{active}</strong>
@@ -338,7 +338,7 @@ function TabBarDemo() {
           </div>
         </div>
         <AppShell.Footer>
-          <TabBar>{items.map((item) => <TabBar.Item key={item.label} icon={item.icon} label={item.label} badge={item.badge} badgeLabel={item.badgeLabel} active={active === item.label} onClick={() => setActive(item.label)} />)}</TabBar>
+          <TabBar aria-label="Example tabs">{items.map((item) => <TabBar.Item key={item.label} icon={item.icon} label={item.label} badge={item.badge} badgeLabel={item.badgeLabel} active={active === item.label} onClick={() => setActive(item.label)} />)}</TabBar>
         </AppShell.Footer>
       </AppShell>
     </DemoPhone>

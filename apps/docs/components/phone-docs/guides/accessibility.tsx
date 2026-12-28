@@ -1,14 +1,7 @@
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata("Accessibility", "Accessibility behavior, adopter responsibilities, and validation expectations for PWA UI.", "/resources/accessibility");
-
 export default function AccessibilityPage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Resources <span>/</span> Accessibility</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Resource</p>
-        <h1>Accessibility</h1>
+      <header className="docs-page-header">
         <p>PWA UI supplies accessible structure and interaction defaults, but accessibility remains a property of the finished application—not a component-library certification.</p>
       </header>
 

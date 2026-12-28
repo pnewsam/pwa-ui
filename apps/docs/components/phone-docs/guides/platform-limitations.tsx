@@ -1,15 +1,8 @@
-import { createPageMetadata } from "@/lib/site-metadata";
-
-export const metadata = createPageMetadata("Platform limitations", "The platform behavior PWA UI cannot change: iOS gaps, Android viewport policy, connectivity hints, safe areas, and external dependencies.", "/resources/platform-limitations");
-
 export default function PlatformLimitationsPage() {
   return (
     <article className="docs-article">
-      <div className="docs-breadcrumbs">Docs <span>/</span> Resources <span>/</span> Platform limitations</div>
-      <header className="docs-page-header component-header">
-        <p className="docs-kicker">Resource</p>
-        <h1>Platform limitations</h1>
-        <p>PWA UI is a web component layer. Some behavior belongs to the browser, the operating system, or a dependency, and no amount of component code can recover it. Each component page repeats the caveats that apply to it; this page collects them in one place.</p>
+      <header className="docs-page-header">
+        <p>PWA UI is a web component layer. Some behavior belongs to the browser, the operating system, or a dependency, and no amount of component code can recover it. The component details also list the limitations that apply to each component.</p>
       </header>
 
       <section className="docs-section" id="ios">
@@ -29,7 +22,7 @@ export default function PlatformLimitationsPage() {
         <div className="docs-callout docs-callout--warning" role="note">
           With <code>interactive-widget=overlays-content</code> the visual viewport does not shrink, so <code>--pwa-keyboard-height</code> stays at 0, <code>data-pwa-keyboard-open</code> is never set, and <code>KeyboardAvoidingView</code> does not move. Choose <code>resizes-content</code> or the default <code>resizes-visual</code> when your layout depends on keyboard detection.
         </div>
-        <p>iOS Safari ignores <code>interactive-widget</code> entirely and always reports a shrinking visual viewport, so the keyboard hooks work there regardless of the policy you set. See <a className="docs-inline-link" href="/resources/browser-support">Browser support</a> for the full tradeoff.</p>
+        <p>iOS Safari ignores <code>interactive-widget</code> entirely and always reports a shrinking visual viewport, so the keyboard hooks work there regardless of the policy you set. See <a className="docs-inline-link" href="#browser-support">Browser support</a> for the full tradeoff.</p>
       </section>
 
       <section className="docs-section" id="connectivity">

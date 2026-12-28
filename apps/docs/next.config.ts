@@ -2,6 +2,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/introduction", destination: "/#introduction", permanent: true },
+      { source: "/components", destination: "/#components", permanent: true },
+      ...["components", "hooks", "guides", "resources"].map((section) => ({
+        source: `/${section}/:slug`,
+        destination: "/#:slug",
+        permanent: true,
+      })),
+    ];
+  },
   async headers() {
     return [
       {

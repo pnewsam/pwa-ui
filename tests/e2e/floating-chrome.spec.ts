@@ -89,22 +89,27 @@ test("hidden tab labels keep their accessible names", async ({ page }) => {
 test("the active pill slides to the chosen tab and labels are not clipped", async ({ page }) => {
   const bar = page.locator('[data-slot="tab-bar"]');
   const pill = bar.locator('[data-slot="tab-bar-indicator"]');
-  const start = (await pill.boundingBox())?.x ?? 0;
-  const frames = await bar.evaluate(async (element) => {
-    const seen: number[] = [];
-    const indicator = element.querySelector('[data-slot="tab-bar-indicator"]');
-    element.querySelector<HTMLElement>('[data-slot="tab-bar-item"]:last-child')?.click();
-    const until = performance.now() + 600;
-    while (performance.now() < until) {
-      await new Promise(requestAnimationFrame);
-      seen.push(indicator?.getBoundingClientRect().left ?? 0);
-    }
-    return seen;
+  await expect(pill).toBeVisible();
+  const { start, intermediate, end } = await pill.evaluate(async (indicator) => {
+    await document.fonts.ready;
+    const left = () => indicator.getBoundingClientRect().left;
+    const start = left();
+    indicator.parentElement!.querySelector<HTMLElement>('[data-slot="tab-bar-item"]:last-child')!.click();
+    await new Promise(requestAnimationFrame);
+
+    // Sample the transition itself, even when the runner drops frames.
+    const slide = indicator.getAnimations().find((animation) => (animation as CSSTransition).transitionProperty === "transform");
+    if (!slide?.effect) throw new Error("The tab indicator did not start a slide.");
+    slide.pause();
+    slide.currentTime = Number(slide.effect.getTiming().duration) / 4;
+    const intermediate = left();
+    slide.finish();
+    return { start, intermediate, end: left() };
   });
-  const end = frames.at(-1) ?? 0;
   const target = await page.getByRole("button", { name: "Settings" }).boundingBox();
   expect(end).toBeCloseTo(target?.x ?? 0, 0);
-  expect(frames.some((left) => left > start + 5 && left < end - 5)).toBe(true);
+  expect(intermediate).toBeGreaterThan(start + 5);
+  expect(intermediate).toBeLessThan(end - 5);
 
   const clipped = await bar.locator('[data-slot="tab-bar-item"] > span:first-child').evaluateAll((labels) => labels.filter((label) => label.scrollHeight > label.clientHeight).length);
   expect(clipped).toBe(0);

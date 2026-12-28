@@ -12,9 +12,11 @@ PWA UI uses an intentionally gated release flow. Deployment, tagging, directory 
 - Physical iOS and Android results are recorded in `docs/DEVICE_QA.md`.
 - The changelog and documentation release status match the intended tag.
 
-## Manual production deployment
+## Production deployment
 
-The GitHub deployment workflow is intentionally `workflow_dispatch` only. Configure a protected `production` environment with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then run the workflow after CI passes.
+A successful CI push run on `main` triggers deployment of that exact commit. CI splits the production browser suite across three runners. The required `validate` job checks that all three passed. Automatic deployments rebuild the registry and Worker, then check the live site and a clean install.
+
+Manual GitHub deployments run the full checks before publishing. Both paths use the `production` environment with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 To deploy from a trusted local environment:
 
