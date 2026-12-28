@@ -16,12 +16,11 @@ async function expectAccessible(page: Page) {
   expect(results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 }
 
-test.describe("AI chat", () => {
-  test.beforeEach(({ page }) => open(page, "/demo"));
+test.describe("AI chat keyboard", () => {
+  test.use({ viewport: { width: 393, height: 852 }, reducedMotion: "reduce" });
 
   test("chat follows the visible viewport and preserves the reader’s position", async ({ page }) => {
-    await page.setViewportSize({ width: 393, height: 852 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/demo");
     await page.addStyleTag({ content: ":root { --pwa-safe-bottom: 34px; }" });
     const input = page.getByRole("textbox", { name: "Message" });
     const messages = page.getByTestId("chat-scroll");
@@ -40,10 +39,11 @@ test.describe("AI chat", () => {
       }, { height, offsetTop, event });
     }
 
+    const resting = 852 - 34 - 8; // Screen height minus the safe area and composer margin.
+    await expect.poll(bottom).toBeCloseTo(resting, 0);
     await input.fill("Three days in Lisbon");
     await input.press("Enter");
     await expect.poll(distance).toBeLessThan(2);
-    const resting = await bottom();
     await viewport(500, 0, "resize");
     await expect.poll(bottom).toBeCloseTo(500 - 8, 0);
     await expect.poll(distance).toBeLessThan(2);
@@ -76,6 +76,10 @@ test.describe("AI chat", () => {
     await expect.poll(bottom).toBeCloseTo(552 - 8, 0);
     await expect.poll(distance).toBeLessThan(2);
   });
+});
+
+test.describe("AI chat", () => {
+  test.beforeEach(({ page }) => open(page, "/demo"));
 
   test("a question gets a reply that arrives gradually and stays in view", async ({ page }) => {
     await page.getByRole("button", { name: "New chat" }).click();
