@@ -3,7 +3,8 @@
 import * as React from "react";
 import { ArrowUp, Bell, Bookmark, BookmarkCheck, Ellipsis, EyeOff, Heart, House, MessageCircle, Plus, Trash2, UserPlus, UserRound } from "lucide-react";
 
-import { ActionSheet } from "../../../../registry/components/action-sheet/action-sheet";
+import { Menu } from "../../../../registry/components/menu/menu";
+import { useToast } from "../../../../registry/components/toast/toast";
 import { AppShell } from "../../../../registry/components/app-shell/app-shell";
 import { BottomSheet } from "../../../../registry/components/bottom-sheet/bottom-sheet";
 import { KeyboardAvoidingView } from "../../../../registry/components/keyboard-avoiding-view/keyboard-avoiding-view";
@@ -83,17 +84,13 @@ const alerts: { id: string; by: PersonId; text: string; time: string; Icon: type
 function PostMenu({ post, onSave, onRemove }: { post: Post; onSave: () => void; onRemove: () => void }) {
   const own = post.by === "you";
   return (
-    <ActionSheet>
-      <ActionSheet.Trigger aria-label={`More for ${own ? "your" : `${people[post.by].name}’s`} post`} className={`${iconButton} -mr-2.5`} data-slot="action-sheet-trigger"><Ellipsis aria-hidden="true" className="size-5" /></ActionSheet.Trigger>
-      <ActionSheet.Content>
-        <ActionSheet.Header className="px-4"><ActionSheet.Title>{own ? "Your post" : `Post by ${people[post.by].name}`}</ActionSheet.Title></ActionSheet.Header>
-        <ActionSheet.Group>
-          <ActionSheet.Item onClick={onSave}>{post.saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />}{post.saved ? "Remove from saved" : "Save post"}</ActionSheet.Item>
-          <ActionSheet.Item onClick={onRemove} variant="destructive">{own ? <Trash2 aria-hidden="true" /> : <EyeOff aria-hidden="true" />}{own ? "Delete post" : "Hide post"}</ActionSheet.Item>
-        </ActionSheet.Group>
-        <ActionSheet.Cancel>Cancel</ActionSheet.Cancel>
-      </ActionSheet.Content>
-    </ActionSheet>
+    <Menu mobileSheet>
+      <Menu.Trigger aria-label={`More for ${own ? "your" : `${people[post.by].name}’s`} post`} className={`${iconButton} -mr-2.5`}><Ellipsis aria-hidden="true" className="size-5" /></Menu.Trigger>
+      <Menu.Content label={own ? "Your post" : `Post by ${people[post.by].name}`} align="end">
+        <Menu.Item onSelect={onSave}>{post.saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />}{post.saved ? "Remove from saved" : "Save post"}</Menu.Item>
+        <Menu.Item onSelect={onRemove} variant="destructive">{own ? <Trash2 aria-hidden="true" /> : <EyeOff aria-hidden="true" />}{own ? "Delete post" : "Hide post"}</Menu.Item>
+      </Menu.Content>
+    </Menu>
   );
 }
 
@@ -194,6 +191,7 @@ function CommentBox({ onSend }: { onSend: (text: string) => void }) {
 
 export function SocialApp() {
   const [tab, setTab] = React.useState<Tab>("home");
+  const toast = useToast();
   const [posts, setPosts] = React.useState(openingPosts);
   const [openId, setOpenId] = React.useState<string | null>(null);
   const [seenAlerts, setSeenAlerts] = React.useState(false);
@@ -203,16 +201,33 @@ export function SocialApp() {
   const own = posts.filter(({ by }) => by === "you");
   const saved = posts.filter((post) => post.saved);
 
-  const change = (id: string, update: Partial<Post>) => setPosts((current) => current.map((post) => post.id === id ? { ...post, ...update } : post));
+  function change(id: string, update: Partial<Post>) {
+    setPosts((current) => current.map((post) => post.id === id ? { ...post, ...update } : post));
+    if (update.saved !== undefined) {
+      toast.add({ title: update.saved ? "Post saved" : "Removed from saved", type: "success", timeout: 2200 });
+    }
+  }
 
   function add(post: Pick<Post, "by" | "text" | "likes">) {
     const id = `post-${nextIdRef.current++}`;
     setPosts((current) => [{ ...post, id, time: "Just now", comments: [] }, ...current]);
   }
 
-  function remove(id: string) {
+  function remove(post: Post) {
+    const nextId = posts[posts.indexOf(post) + 1]?.id;
     setOpenId(null);
-    setPosts((current) => current.filter((post) => post.id !== id));
+    setPosts((current) => current.filter((item) => item.id !== post.id));
+    toast.add({
+      title: post.by === "you" ? "Post deleted" : "Post hidden",
+      actionProps: {
+        children: "Undo",
+        onClick: () => setPosts((current) => {
+          const next = current.findIndex((item) => item.id === nextId);
+          const index = next < 0 ? current.length : next;
+          return [...current.slice(0, index), post, ...current.slice(index)];
+        }),
+      },
+    });
   }
 
   async function refresh() {
@@ -227,7 +242,7 @@ export function SocialApp() {
     if (next === "alerts") setSeenAlerts(true);
   }
 
-  const actionsFor = (post: Post): PostActions => ({ onOpen: () => setOpenId(post.id), onChange: (update) => change(post.id, update), onRemove: () => remove(post.id) });
+  const actionsFor = (post: Post): PostActions => ({ onOpen: () => setOpenId(post.id), onChange: (update) => change(post.id, update), onRemove: () => remove(post) });
   const cards = (items: Post[]) => <div className="divide-y divide-border/70">{items.map((post) => <PostCard key={post.id} post={post} {...actionsFor(post)} />)}</div>;
 
   const roots: Record<Tab, StackNavigatorEntry> = {
