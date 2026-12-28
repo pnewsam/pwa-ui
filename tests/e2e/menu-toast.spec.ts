@@ -7,7 +7,9 @@ test("menu supports both placements, keyboard selection and focus restoration", 
   await trigger.press("ArrowDown");
   const popup = page.getByRole("menu", { name: "Project actions" });
   await expect(popup).toHaveAttribute("data-side", "bottom");
+  await expect(popup.getByRole("menuitem", { name: "Share" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
+  await expect(popup.getByRole("menuitem", { name: "Download" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Download selected")).toBeVisible();
   await expect(trigger).toBeFocused();
@@ -25,7 +27,10 @@ test("menu supports both placements, keyboard selection and focus restoration", 
 test("adaptive menu reuses actions in a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/components/menu");
-  await page.getByRole("button", { name: "Adaptive" }).click();
+  // The server renders a menu until the client evaluates the viewport query.
+  const trigger = page.getByRole("button", { name: "Adaptive" });
+  await expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+  await trigger.click();
   const sheet = page.getByRole("dialog", { name: "Project actions" });
   await sheet.getByRole("button", { name: "Share" }).click();
   await expect(sheet).toBeHidden();
